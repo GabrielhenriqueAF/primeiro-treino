@@ -190,7 +190,7 @@ a.botao { text-decoration: none; }
 .titulo-aba { padding-top: 10px; }
 .titulo-aba + .apoio, .titulo-parte + .apoio { margin-top: 6px; }
 .titulo-parte { margin-top: 36px; font-size: 24px; font-weight: 800; }
-.marca { color: var(--destaque); }
+.marca { color: var(--destaque); white-space: nowrap; }
 .biblioteca { padding: 4px 20px; }
 .biblioteca details + details { border-top: 1px solid var(--linha); }
 .biblioteca summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; cursor: pointer; list-style: none; }
@@ -246,6 +246,13 @@ main.pergunta { min-height: 100dvh; padding-top: calc(48px + env(safe-area-inset
 
 .resumo small { display: block; font-size: 15px; color: var(--tinta-2); }
 .nota { margin-top: 18px; }
+.opcao small { white-space: pre-line; }
+.explica { margin: 14px 0 10px; border-top: 1px solid var(--linha); }
+.explica summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 0; line-height: 1.3; cursor: pointer; list-style: none; font-weight: 600; }
+.explica summary::-webkit-details-marker { display: none; }
+.explica summary::after { content: "+"; font-size: 22px; line-height: 1; }
+.explica[open] summary::after { content: "−"; }
+.explica p { margin-bottom: 12px; }
 .opcoes.duas { grid-template-columns: 1fr 1fr; }
 .opcoes.duas .opcao { gap: 10px; padding: 12px 14px; }
 .opcao:has(input:disabled) { opacity: .5; cursor: default; }

@@ -3,7 +3,7 @@
 import { agendaServe } from './agenda.js';
 import { FOCOS, focosDoLocal } from './catalogo.js';
 import { PRAZOS, ciclo } from './ciclo.js';
-import { avaliarSeguranca } from './seguranca.js';
+import { VERSAO_SAUDE, avaliarSeguranca } from './seguranca.js';
 
 const lerNumero = (texto) => {
   const limpo = String(texto ?? '').trim().replace(/\s*(kg|cm|m)$/i, '').replace(',', '.');
@@ -57,8 +57,8 @@ const podeSeios = (r) => r.sexo !== 'M' && podeTerMeta(r);
 const cabe = (r, focos) => focos.every((f) => (f === 'seios' ? podeSeios(r) : focosDoLocal(r.local).includes(f)));
 export const divisoesPara = (r) => ORDEM[r.sexo ?? 'X'].map((id) => DIVISOES.find((d) => d.id === id)).filter((d) => cabe(r, d.focos));
 
-/** Sem equipamento não há exercício para variar mais dias; antes dos 18, um dia a menos por cautela. */
-export const maxDias = ({ local, idade }) => (local === 'N' ? 3 : idade < 18 ? 4 : 5);
+/** Sem equipamento não há exercício para variar mais dias; antes dos 18, as recomendações falam em até 3 (docs/estudos.md). */
+export const maxDias = ({ local, idade }) => (local === 'N' || idade < 18 ? 3 : 5);
 
 function focosValidos(r) {
   const validos = [...new Set(r.focos ?? [])].filter((f) => (FOCOS[f] || f === 'seios') && cabe(r, [f]));
@@ -79,6 +79,8 @@ export function fecharPerfil(r, hoje, anterior = null) {
   const focos = focosValidos(r);
   const prazo = PRAZOS.includes(r.prazo) ? r.prazo : null;
   const mesmoCiclo = !!anterior?.inicioCiclo && anterior.prazo === prazo && mesmaLista(anterior.focos ?? [], focos) && !ciclo(anterior, hoje)?.acabou;
+  const agenda = agendaServe(r.agenda) && r.agenda.dias.length === dias ? r.agenda : null;
+  const mesmosDias = !!agenda && !!anterior?.agenda && mesmaLista(anterior.agenda.dias, agenda.dias);
   // O seio só diminui junto com o peso do corpo. O objetivo da pessoa fica guardado para quando ela trocar de foco.
   const paraEmagrecer = focos.includes('seios');
   return {
@@ -88,11 +90,13 @@ export function fecharPerfil(r, hoje, anterior = null) {
     local: r.local,
     dias,
     focos,
-    agenda: agendaServe(r.agenda) && r.agenda.dias.length === dias ? r.agenda : null,
+    agenda,
+    agendaDesde: mesmosDias ? anterior.agendaDesde : agenda && hoje,
     prazo,
     inicioCiclo: prazo ? (mesmoCiclo ? anterior.inicioCiclo : hoje) : null,
     saude: r.saude,
-    liberado: !!anterior?.liberado && mesmaLista(anterior.saude, r.saude),
+    versaoSaude: r.versaoSaude ?? VERSAO_SAUDE,
+    liberado: !!anterior?.liberado && mesmaLista(anterior.saude, r.saude) && anterior.versaoSaude === r.versaoSaude,
     incomodos: r.incomodos,
     altura: doCorpo('altura'),
     peso: doCorpo('peso'),

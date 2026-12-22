@@ -1,6 +1,6 @@
 import { diaDaSemana } from './agenda.js';
 import { diasEntre, segundaDaSemana, somarDias } from './datas.js';
-import { nomesDosTreinos, proximoTreino, repeteMusculo } from './plano.js';
+import { nomesDosTreinos, pedeDescanso, proximoTreino } from './plano.js';
 
 export const marcarPresenca = (checkins, data) => (checkins.includes(data) ? checkins : [...checkins, data].sort());
 
@@ -25,32 +25,41 @@ export function semanasSeguidas(checkins, hoje, meta) {
 
 const diasTreinados = (sessoes) => new Set(sessoes.filter((s) => s.status === 'concluida').map((s) => s.data));
 
-/** Faltou em algum dia marcado desta semana? Os dias antes do primeiro treino da vida não contam. */
-function devendo({ agenda }, sessoes, hoje) {
-  const treinados = [...diasTreinados(sessoes)].sort();
-  const segunda = segundaDaSemana(hoje);
-  const desde = treinados[0] > segunda ? treinados[0] : segunda;
+/** Dias em que a pessoa treinou, no app ou marcados à mão. Treino que ficou pela metade não conta: ele pode ser refeito. */
+function diasDePresenca({ sessoes, checkins = [] }) {
+  const comTreino = new Set(sessoes.map((s) => s.data));
+  return [...new Set([...diasTreinados(sessoes), ...checkins.filter((d) => !comTreino.has(d))])].sort();
+}
+
+/** Faltou em algum dia marcado desta semana? Os dias antes do primeiro treino e antes de escolher a agenda não contam. */
+function devendo(estado, hoje) {
+  const { agenda, agendaDesde } = estado.perfil;
+  const treinados = diasDePresenca(estado);
+  const desde = [segundaDaSemana(hoje), treinados[0] ?? '', agendaDesde ?? ''].sort().at(-1);
   const marcados = agenda.dias.filter((d) => d >= diaDaSemana(desde) && d < diaDaSemana(hoje)).length;
   return marcados > treinados.filter((d) => d >= desde).length;
 }
 
 const treinouOntemEAnteontem = (sessoes, hoje) => [1, 2].every((n) => diasTreinados(sessoes).has(somarDias(hoje, -n)));
 
-export function situacaoHoje({ perfil, sessoes, emAndamento }, hoje) {
+export function situacaoHoje(estado, hoje) {
+  const { perfil, sessoes, emAndamento } = estado;
   if (emAndamento) return 'continuar';
   const ultima = sessoes.findLast((s) => s.status === 'concluida');
   if (ultima?.data === hoje) return 'concluido';
   if (!ultima) return 'treinar';
-  if (diasEntre(ultima.data, hoje) === 1 && repeteMusculo(perfil, ultima.treino, proximoTreino(perfil, sessoes))) return 'descanso';
-  if (perfil.agenda && !perfil.agenda.dias.includes(diaDaSemana(hoje)) && (!devendo(perfil, sessoes, hoje) || treinouOntemEAnteontem(sessoes, hoje))) return 'folga';
+  if (diasEntre(ultima.data, hoje) === 1 && pedeDescanso(perfil, ultima, proximoTreino(perfil, sessoes))) return 'descanso';
+  if (perfil.agenda && !perfil.agenda.dias.includes(diaDaSemana(hoje)) && (!devendo(estado, hoje) || treinouOntemEAnteontem(sessoes, hoje))) return 'folga';
   return 'treinar';
 }
 
-/** Quando treinar de novo depois de fazer `treino` em `data`. */
+export const motivoDoDescanso = ({ idade }) => (idade < 18 ? 'Antes dos 18 anos, o app deixa um dia de descanso entre os treinos.' : 'O treino de hoje repetiria os músculos de ontem.');
+
+/** Quando treinar de novo depois de fazer `treino` (o código ou a sessão) em `data`. */
 export function proximaData(perfil, data, treino) {
   const nomes = nomesDosTreinos(perfil.local, perfil.dias, perfil.focos);
-  const seguinte = nomes[(nomes.indexOf(treino) + 1) % nomes.length];
-  let dia = somarDias(data, repeteMusculo(perfil, treino, seguinte) ? 2 : 1);
+  const seguinte = nomes[(nomes.indexOf(treino.treino ?? treino) + 1) % nomes.length];
+  let dia = somarDias(data, pedeDescanso(perfil, treino, seguinte) ? 2 : 1);
   while (perfil.agenda && !perfil.agenda.dias.includes(diaDaSemana(dia))) dia = somarDias(dia, 1);
   return dia;
 }

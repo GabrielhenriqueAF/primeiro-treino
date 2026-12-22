@@ -4,8 +4,8 @@ import { mudar, usarLoja } from '../loja.js';
 import { apagar, corrigir, dicaDeProteina, somarDia } from '../regras/alimentos.js';
 import { hojeLocal, somarDias } from '../regras/datas.js';
 import { calcularMetas } from '../regras/nutricao.js';
-import { inteiro, nomeDoDia } from '../textos.js';
-import { Barra, Folha, Icone, ir } from './comum.js';
+import { ajusteDaMeta, contaDoObjetivo, inteiro, nomeDoDia } from '../textos.js';
+import { Barra, Folha, Icone, PerguntaDeSaude, ir } from './comum.js';
 import { Quantidade } from './quantidade.js';
 
 export const REFEICOES = [['cafe', 'Café da manhã'], ['almoco', 'Almoço'], ['lanche', 'Lanche'], ['jantar', 'Jantar']];
@@ -36,20 +36,28 @@ const SEM_META = {
   outro: 'Pelo que você marcou nas perguntas de saúde, sua meta precisa ser feita com um nutricionista.',
 };
 function SemMeta({ motivo }) {
+  if (motivo === 'saudeAntiga') return html`<section class="cartao"><${PerguntaDeSaude} /></section>`;
   if (motivo !== 'faltamDados') return html`<p class="aviso">${SEM_META[motivo] ?? SEM_META.outro} Você ainda pode anotar o que come.</p>`;
   return html`<section class="cartao"><h2>Quanto você precisa comer?</h2><p class="apoio" style="margin-top:6px">Com sua altura, peso e rotina, o app calcula proteína, carboidrato e gordura do dia.</p>
     <button class="botao" style="margin-top:16px" onClick=${() => ir('perguntas/corpo')}>Calcular minha meta</button></section>`;
 }
 
-const OBJETIVO = { gordura: 'tiramos 15%, para perder gordura aos poucos', musculo: 'somamos 10%, para ganhar músculo', saude: 'não tiramos nem somamos nada' };
-const POR_KG = { gordura: '1,8 g', musculo: '1,6 g', saude: '1,2 g' };
+const POR_KG = { gordura: '1,6 g', musculo: '1,6 g', saude: '1,2 g' };
+const SEM_CORTE = {
+  idade: 'A partir dos 65 anos, cortar calorias sem acompanhamento pode levar músculo embora. Por isso a sua meta é de manter o peso. Para emagrecer, procure um nutricionista ou médico.',
+  pesoBaixo: 'Seu peso está baixo para a sua altura e idade. Por isso a sua meta é de manter o peso, sem cortar calorias. Para mudar isso, converse com um nutricionista ou médico.',
+  esperaMedico: 'Enquanto o médico não libera seus treinos, a meta é de manter o peso, sem cortar calorias.',
+  pesoNormal: 'Seu peso é normal para a sua altura. Por isso a meta não corta calorias. Se quiser emagrecer mesmo assim, mude o seu objetivo em Ajustes.',
+};
+const PESO_ABAIXO = 'Seu peso está abaixo do esperado para a sua altura. Converse com um médico ou nutricionista antes de seguir esta meta.';
 const ComoCalculamos = ({ metas, perfil, aoFechar }) => html`<${Folha} titulo="Como calculamos" aoFechar=${aoFechar}>
   <ol class="lista-passos"><li><span>Seu corpo gasta umas <b>${inteiro(metas.repouso)} kcal</b> por dia só para funcionar. A conta usa idade, altura, peso e sexo (fórmula de Mifflin-St Jeor).</span></li>
     <li><span>Somamos o gasto da sua rotina.</span></li>
-    <li><span>Pelo seu objetivo, ${OBJETIVO[metas.objetivoUsado]}.</span></li>
-    <li><span>A proteína é de ${POR_KG[metas.objetivoUsado]} por quilo. Para quem está acima do peso, a conta usa um peso menor, de referência para a altura. A gordura é 30% das calorias. O resto é carboidrato.</span></li></ol>
-  ${metas.objetivoUsado !== perfil.objetivo && html`<p class="aviso">Seu peso já está baixo para a sua altura, então a conta não corta calorias.</p>`}
-  <p class="apoio pequeno" style="margin-top:16px">É uma estimativa para adultos saudáveis, não uma dieta. Um nutricionista ajusta para você.</p>
+    <li><span>Pelo seu objetivo, ${contaDoObjetivo(metas)}.</span></li>
+    <li><span>A proteína é de ${POR_KG[metas.objetivoUsado]} por quilo. Para quem está acima do peso, a conta usa um peso menor, de referência para a altura. A gordura fica em 30% das calorias, de preferência de azeite, castanhas e peixes. O resto é carboidrato.</span></li></ol>
+  <p class="aviso">É uma estimativa: pode errar uns 15% para mais ou para menos. Use por 3 a 4 semanas e veja a balança. ${ajusteDaMeta(metas.semCorte)}</p>
+  ${perfil.idade >= 19 && !perfil.saude.length && html`<p class="apoio pequeno" style="margin-top:16px"><b>E suplemento?</b> Não precisa para começar. A creatina é o que tem mais estudo e ajuda um pouco na força, mas é opcional. Se você toma remédio contínuo ou pode estar grávida, fale antes com um médico.</p>`}
+  <p class="apoio pequeno" style="margin-top:16px">Vale para adultos saudáveis e não é uma dieta. Um nutricionista ajusta para você.</p>
   <div class="escolhas"><button class="botao" onClick=${aoFechar}>Entendi</button></div><//>`;
 
 function Refeicao({ id, nome, itens, aoAbrir }) {
@@ -80,8 +88,10 @@ export function Comida() {
     ${!metas.ok && html`<${SemMeta} motivo=${metas.motivo} />`}
     <section class="cartao"><ul class="nutrientes">${NUTRIENTES.map(([k, nome, unidade, meta, explica]) => html`<${Nutriente} key=${k} nome=${nome} unidade=${unidade} comeu=${total[k]} meta=${metas.ok && metas[meta]} explica=${explica} />`)}</ul>
       ${dica && html`<p class="dica">${dica}</p>`}
+      ${(metas.pesoAbaixo || metas.semCorte) && html`<p class="aviso">${metas.pesoAbaixo ? PESO_ABAIXO : SEM_CORTE[metas.semCorte]}</p>`}
       ${metas.ok && html`<button class="botao texto" onClick=${() => setConta(true)}>Como calculamos</button>`}</section>
     ${REFEICOES.map(([id, nome]) => html`<${Refeicao} key=${id} id=${id} nome=${nome} itens=${itens.filter((i) => i.refeicao === id)} aoAbrir=${setAberto} />`)}
+    <p class="apoio pequeno nota">Anotar é opcional. Se contar calorias causa ansiedade ou culpa, pare: comer uma fonte de proteína em cada refeição já ajuda.</p>
     ${conta && html`<${ComoCalculamos} metas=${metas} perfil=${estado.perfil} aoFechar=${() => setConta(false)} />`}
     ${aberto && html`<${Quantidade} alimento=${paraCorrigir(aberto, estado.produtos)} gramas=${aberto.gramas} botao="Salvar" aoFechar=${fechar}
       aoConfirmar=${(g, medida) => { mudar((e) => corrigir(e, dia, aberto.uid, g, medida)); fechar(); }}>

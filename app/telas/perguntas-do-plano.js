@@ -2,19 +2,20 @@
 import { html, useEffect, useRef, useState } from '../lib/preact-htm.js';
 import { avisosDaAgenda, DIAS_DA_SEMANA, agendaServe, sugestaoDeDias } from '../regras/agenda.js';
 import { FOCOS, focosDoLocal } from '../regras/catalogo.js';
+import { resumoDaDivisao } from '../regras/plano.js';
 import { divisoesPara, maxDias } from '../regras/respostas.js';
-import { plural } from '../textos.js';
+import { comidaParaSeios, plural } from '../textos.js';
 import { Escolha, Folha, Icone } from './comum.js';
 
 const MAX_FOCOS = 3;
 const igual = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
 
 /** O que dá para esperar, dito antes de a pessoa escolher. */
-const SobreSeios = ({ aoUsar, aoFechar }) => html`<${Folha} titulo="O que o treino consegue fazer" aoFechar=${aoFechar}><div class="texto-longo">
+const SobreSeios = ({ r, aoUsar, aoFechar }) => html`<${Folha} titulo="O que o treino consegue fazer" aoFechar=${aoFechar}><div class="texto-longo">
     <p>Nenhum exercício tira gordura de um lugar só. Isso já foi testado em 13 estudos, com mais de mil pessoas.</p>
     <p>O seio é feito de gordura e de glândula. Quando a pessoa emagrece no corpo todo, ele pode diminuir, mas quanto muda varia muito. Não dá para prometer.</p>
     <h3>O que o app vai montar</h3>
-    <ul><li>Treino do corpo todo, sem deixar o peito de fora.</li><li>Seu objetivo passa a ser <b>perder gordura</b>, e a meta de comida acompanha.</li><li>Caminhadas, começando com o que der e chegando a 30 a 50 minutos em 5 dias da semana.</li></ul>
+    <ul><li>Treino do corpo todo, sem deixar o peito de fora.</li><li>${comidaParaSeios(r)}</li><li>Caminhadas, começando com o que der e chegando a 150 minutos por semana: uns 20 a 30 por dia.</li></ul>
     <p class="aviso">O peso dos seios causa dor nas costas, no pescoço ou nos ombros? Converse com um médico. Existe tratamento para isso.</p></div>
   <div class="escolhas"><button class="botao" onClick=${aoUsar}>Montar este plano</button><button class="botao claro" onClick=${aoFechar}>Escolher outro</button></div><//>`;
 
@@ -50,24 +51,17 @@ export function Foco({ r, responder }) {
       opcoes=${[...divisoes.map((d) => [d.id, d.nome, d.texto]), ['musculo', 'Escolher músculo por músculo', `Até ${MAX_FOCOS} partes do corpo`]]} />
     ${r.local === 'N' && html`<p class="aviso">Só com o peso do corpo não há exercício suficiente para dar destaque a costas, peito, ombros e braços. Para isso, volte e escolha academia ou halteres.</p>`}
     <p class="apoio pequeno nota">Todas servem para qualquer pessoa. Nos estudos, homens e mulheres ganham músculo em proporção parecida. O resto do corpo continua no plano.</p>
-    ${seios && html`<${SobreSeios} aoFechar=${() => setSeios(false)} aoUsar=${() => responder({ focos: ['seios'] })} />`}`;
+    ${seios && html`<${SobreSeios} r=${r} aoFechar=${() => setSeios(false)} aoUsar=${() => responder({ focos: ['seios'] })} />`}`;
 }
-
-const DIAS = [
-  [2, '2 dias', 'O corpo todo em cada treino. Já dá resultado.'],
-  [3, '3 dias', 'O mais indicado para começar'],
-  [4, '4 dias', 'Parte de cima num dia, parte de baixo no outro'],
-  [5, '5 dias', 'Cada dia com os seus músculos'],
-];
-const DIAS_SEM_PESO = { 3: 'O corpo todo, com um dia de descanso entre os treinos' };
 
 export function Dias({ r, responder }) {
   const [cinco, setCinco] = useState(false);
   const maximo = maxDias(r);
-  const opcoes = DIAS.filter(([n]) => n <= maximo).map(([n, nome, texto]) => [n, nome, (r.local === 'N' && DIAS_SEM_PESO[n]) || texto]);
+  const opcoes = [2, 3, 4, 5].filter((n) => n <= maximo).map((n) => [n, `${n} dias`, resumoDaDivisao({ local: r.local, dias: n, focos: r.focos ?? [] })]);
   return html`<${Escolha} opcoes=${opcoes} valor=${r.dias} aoEscolher=${(dias) => (dias === 5 ? setCinco(true) : responder({ dias }))} />
-    ${maximo === 3 && html`<p class="apoio pequeno nota">Sem aparelho nem halteres, treinar mais dias só repetiria os mesmos exercícios. Por isso o máximo aqui é 3.</p>`}
-    ${maximo === 4 && html`<p class="apoio pequeno nota">Antes dos 18 anos, o app fica em até 4 dias. É uma cautela, para sobrar tempo de recuperar.</p>`}
+    <p class="apoio pequeno nota"><b>Nunca treinou?</b> Comece com 2 ou 3 dias. Já dá resultado, e é mais fácil não faltar. Cada letra é um treino diferente: você faz o A, depois o B, e assim por diante.</p>
+    ${r.idade < 18 ? html`<p class="apoio pequeno nota">Antes dos 18 anos, o máximo é 3 dias, com um dia de descanso entre os treinos. É o que recomendam as entidades que estudam treino para jovens.</p>`
+      : maximo === 3 && html`<p class="apoio pequeno nota">Sem aparelho nem halteres, treinar mais dias só repetiria os mesmos exercícios. Por isso o máximo aqui é 3.</p>`}
     ${cinco && html`<${Folha} titulo="Antes de escolher 5 dias" aoFechar=${() => setCinco(false)}>
       <p>O que mais conta é o total de séries na semana, não o número de dias. Quando o total é igual, treinar mais vezes dá resultado parecido.</p>
       <ul class="lista-pontos"><li><b>Vale a pena</b> se você gosta de treinos divididos e consegue ir quase sempre.</li><li><b>Não vale</b> se você costuma faltar: com 5 dias, cada falta deixa uma parte do corpo para trás.</li><li>Dor forte, cansaço que não passa ou sono ruim são sinais para diminuir.</li></ul>
@@ -94,9 +88,9 @@ export function Quando({ r, responder }) {
 }
 
 const PRAZOS = [
-  [8, '8 semanas', 'Para pegar o jeito e a rotina. A força costuma melhorar primeiro.'],
-  [12, '12 semanas', 'Com esse tempo, os estudos já medem músculo novo'],
-  [24, '24 semanas', 'Para uma mudança maior, com calma'],
+  [8, '8 semanas', 'Você já deve levantar mais peso e fazer melhor os exercícios. No espelho, ainda muda pouco.'],
+  [12, '12 semanas', 'Muita gente já nota diferença, mais nos braços, peito e costas. As pernas demoram mais.'],
+  [24, '24 semanas', 'O ganho continua, mais devagar do que no começo. Isso é normal.'],
   [null, 'Sem prazo', 'Treinar e ir vendo'],
 ];
 export const Prazo = ({ r, responder }) => html`<${Escolha} opcoes=${PRAZOS} valor=${r.prazo} aoEscolher=${(prazo) => responder({ prazo })} />

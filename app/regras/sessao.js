@@ -12,6 +12,8 @@ const TOQUE_DUPLO_MS = 700;
 const LIMITE_PARADO_MS = 6 * 3600 * 1000;
 /** Pelo menos 6 treinos, ou duas semanas inteiras de quem treina mais dias. */
 export const sessoesDeAdaptacao = (dias) => Math.max(6, dias * 2);
+/** A primeira versão não guardava as séries de base. Nela, a adaptação acabava no sexto treino. */
+const ADAPTACAO_ANTIGA = 6;
 const PAUSA_LONGA_DIAS = 14;
 
 const concluidas = (sessoes) => sessoes.filter((s) => s.status === 'concluida');
@@ -21,7 +23,13 @@ export function voltandoDePausa(sessoes, hoje) {
   return !!ultima && diasEntre(ultima.data, hoje) > PAUSA_LONGA_DIAS;
 }
 
-export const seriesBase = (sessoes, hoje, dias = 3) => (concluidas(sessoes).length < sessoesDeAdaptacao(dias) || voltandoDePausa(sessoes, hoje) ? 2 : 3);
+/** Já passou dos treinos de adaptação? Quem passou não volta a eles por escolher mais dias. */
+export function adaptado(sessoes, dias) {
+  const feitas = concluidas(sessoes);
+  return feitas.length >= sessoesDeAdaptacao(dias) || feitas.some((s) => s.base >= 3) || feitas.filter((s) => !s.base).length >= ADAPTACAO_ANTIGA;
+}
+
+export const seriesBase = (sessoes, hoje, dias = 3) => (!adaptado(sessoes, dias) || voltandoDePausa(sessoes, hoje) ? 2 : 3);
 
 const comSessao = (estado, mudancas) => ({ ...estado, emAndamento: { ...estado.emAndamento, ...mudancas } });
 const trocarItem = (itens, i, ...novos) => [...itens.slice(0, i), ...novos, ...itens.slice(i + 1)];
@@ -189,7 +197,7 @@ export function sentiDor(estado, id = estado.emAndamento.itens[estado.emAndament
 }
 
 const GRUPOS_GRANDES = ['quad', 'post', 'gluteo', 'peito', 'costas'];
-export const segundosDeDescanso = (grupo) => (GRUPOS_GRANDES.includes(grupo) ? 90 : 60);
+export const segundosDeDescanso = (grupo) => (GRUPOS_GRANDES.includes(grupo) ? 90 : 75);
 
 /** Descanso em curso, contado da última série feita. null quando já acabou. */
 export function descansoAtual({ itens }, agora) {
@@ -215,7 +223,7 @@ export function encerrar(estado, agora) {
   const previstas = s.planejadas ?? seriesDe(s.itens);
   if (!feitas) return { ...estado, emAndamento: null };
   const status = feitas * 2 >= previstas ? 'concluida' : 'parcial';
-  const sessao = { data: s.data, inicio: s.inicio, fim: agora.getTime(), treino: s.treino, status, itens: s.itens };
+  const sessao = { data: s.data, inicio: s.inicio, fim: agora.getTime(), treino: s.treino, status, base: s.base, itens: s.itens };
   return { ...estado, emAndamento: null, sessoes: [...estado.sessoes, sessao], progresso: guardarPesos(estado.progresso, s.itens) };
 }
 

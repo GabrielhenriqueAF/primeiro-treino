@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { avisoDePoucos, dicaDoDia, tempoEstimado, dataPorExtenso, listaDeIncomodos, nomeDoDia, resumoDoItem, musculosDoDia, resumoFeito, nomeDoFoco } from '../app/textos.js';
+import { avisoDePoucos, dicaDoDia, tempoEstimado, dataPorExtenso, listaDeIncomodos, nomeDoDia, resumoDoItem, musculosDoDia, resumoDoDia, resumoFeito, nomeDoFoco } from '../app/textos.js';
 import { somarDia } from '../app/regras/alimentos.js';
 
 const it = (o) => ({ grupo: 'quad', tipo: 'peso', previstas: 2, meta: 10, ...o });
@@ -52,14 +52,21 @@ test('nome do foco', () => {
   assert.equal(nomeDoFoco([]), 'Corpo todo por igual');
   assert.equal(nomeDoFoco(['gluteo', 'coxa']), 'Glúteo e coxas');
   assert.equal(nomeDoFoco(['costas', 'ombro', 'braco']), 'Costas, ombros e braços');
-  assert.equal(nomeDoFoco(['seios']), 'Perder gordura, com o corpo todo');
+  assert.equal(nomeDoFoco(['seios']), 'Corpo todo e caminhada');
 });
 test('músculos do dia, sem repetir a coxa e no máximo 4', () => {
   const itens = (...g) => g.map((grupo) => ({ grupo }));
   assert.equal(musculosDoDia(itens('gluteo', 'quad', 'post', 'pant')), 'Glúteo, coxa e panturrilha');
   assert.equal(musculosDoDia(itens('peito', 'peito', 'ombro', 'triceps')), 'Peito, ombro e tríceps');
-  assert.equal(musculosDoDia(itens('quad', 'peito', 'costas', 'post', 'ombro', 'abdomen')), 'Corpo todo');
+  assert.equal(musculosDoDia(itens('peito', 'ombro', 'quad', 'peito', 'ombro', 'triceps', 'abdomen')), 'Peito, ombro, coxa e tríceps');
   assert.equal(musculosDoDia([]), '');
+});
+test('a linha embaixo do nome diz os músculos; no corpo todo, diz por onde começa', () => {
+  const fichas = { 'leg-press': { nome: 'Leg press' } };
+  const itens = [{ id: 'leg-press', grupo: 'quad' }, { id: 'x', grupo: 'peito' }];
+  assert.equal(resumoDoDia('Treino A: corpo todo', itens, fichas), 'Começa com leg press');
+  assert.equal(resumoDoDia('Treino C: pernas e costas', itens, fichas), 'Coxa e peito');
+  assert.equal(resumoDoDia('Treino A: corpo todo', [], fichas), '');
 });
 test('o que foi feito em um exercício, em uma linha', () => {
   const s = (reps, peso = null) => ({ reps, peso });

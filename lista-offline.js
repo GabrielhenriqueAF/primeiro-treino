@@ -1,5 +1,5 @@
 // Gerado por "npm run preparar". Não edite.
-self.VERSAO = '0f7cb5b18c58';
+self.VERSAO = '37b3afedcbdd';
 self.VERSAO_MIDIA = 'fccbf16c1767';
 self.CASCA = [
  "app/aparelho.js",

@@ -3,7 +3,8 @@
 // Dias da semana: 1 = segunda ... 7 = domingo.
 
 import { paraDate, somarDias } from './datas.js';
-import { nomesDosTreinos, proximoTreino, repeteMusculo } from './plano.js';
+import { nomesDosTreinos, pedeDescanso, proximoTreino } from './plano.js';
+import { avaliarSeguranca } from './seguranca.js';
 
 export const DIAS_DA_SEMANA = [
   { n: 1, curto: 'Seg', nome: 'segunda', ics: 'MO' }, { n: 2, curto: 'Ter', nome: 'terça', ics: 'TU' }, { n: 3, curto: 'Qua', nome: 'quarta', ics: 'WE' },
@@ -31,8 +32,8 @@ function* planejados({ perfil, sessoes }, hoje) {
   for (let data = anterior?.data === hoje ? somarDias(hoje, 1) : hoje; ; data = somarDias(data, 1)) {
     if (!perfil.agenda.dias.includes(diaDaSemana(data))) continue;
     const treino = nomes[i % nomes.length];
-    // O mesmo músculo em dias seguidos: esse dia vira descanso, como na tela de hoje.
-    if (anterior && somarDias(anterior.data, 1) === data && repeteMusculo(perfil, anterior.treino, treino)) continue;
+    // Dias seguidos que pedem descanso no meio: o segundo vira descanso, como na tela de hoje.
+    if (anterior && somarDias(anterior.data, 1) === data && pedeDescanso(perfil, anterior, treino)) continue;
     anterior = { data, treino };
     yield anterior;
     i++;
@@ -66,7 +67,9 @@ export function avisosDaAgenda(perfil) {
   const primeiro = pulados.flat().sort()[0];
   if (!primeiro) return [];
   const [de, para] = [somarDias(primeiro, -1), primeiro].map((data) => nomesDosDias([diaDaSemana(data)]));
-  const seguidos = `${de.replace(/^./, (l) => l.toUpperCase())} e ${para} são dias seguidos e`;
+  const dias = `${de.replace(/^./, (l) => l.toUpperCase())} e ${para} são dias seguidos`;
+  if (perfil.idade < 18) return [`${dias}. Antes dos 18 anos, o app deixa um dia de descanso entre os treinos e vai pular o segundo. Se puder, escolha dias separados.`];
+  const seguidos = `${dias} e`;
   return [pulados.slice(1).every((p) => p.length)
     ? `${seguidos} repetem os mesmos músculos. O app vai pedir para descansar no segundo dia, toda semana. Se puder, deixe um dia de folga no meio.`
     : `${seguidos}, em algumas semanas, vão repetir os mesmos músculos. Nessas semanas, o app vai pedir para descansar no segundo dia.`];
@@ -105,6 +108,9 @@ export function arquivoIcs(agenda, hoje, { minutosAntes = 30, agora = new Date()
     'END:VEVENT', 'END:VCALENDAR', '',
   ].join('\r\n');
 }
+
+/** O estado como a tela deve mostrar: quem ainda não pode treinar pelo app não vê treino com data. */
+export const agendaVisivel = (estado) => (avaliarSeguranca(estado.perfil).podeTreinar ? estado : { ...estado, perfil: { ...estado.perfil, agenda: null } });
 
 /** Uma semana de treinos a partir de hoje, na ordem em que serão feitos. Sem dias marcados, `data` é null. */
 export function semanaDoPlano({ perfil, sessoes }, hoje) {

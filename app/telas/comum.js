@@ -41,6 +41,11 @@ export const Escolha = ({ opcoes, valor, aoEscolher }) => html`<div class="opcoe
 /** Avisa quando as restrições deixam o treino pequeno demais. */
 export const AvisoDePoucos = ({ itens }) => { const texto = avisoDePoucos(itens.length); return texto && html`<p class="aviso">${texto}</p>`; };
 
+/** Quem respondeu a lista de saúde antiga responde a nova uma vez, antes do próximo treino. */
+export const PerguntaDeSaude = ({ titulo = 'h2' }) => html`<${titulo}>Antes, uma pergunta de saúde<//>
+  <p class="apoio" style="margin-top:8px">A lista de saúde ganhou perguntas novas. Responda uma vez e o app segue com o seu plano. Seu histórico continua aqui.</p>
+  <button class="botao" style="margin-top:18px" onClick=${() => ir('perguntas/saude')}>Responder agora</button>`;
+
 /** Um exercício numa lista: imagem, nome e uma linha de apoio. */
 export const LinhaExercicio = ({ id, texto, aoTocar }) => html`<li><button class="exercicio" onClick=${aoTocar}>
   <img src=${`./midia/parado/${id}.webp`} alt="" loading="lazy" /><span><b>${FICHAS[id].nome}</b><small>${texto ?? FICHAS[id].achar}</small></span></button></li>`;

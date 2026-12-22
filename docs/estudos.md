@@ -1,100 +1,186 @@
 # Estudos usados nas regras do app
 
-Consulta em 22/12/2026. Li a página ou o resumo de cada fonte, não os artigos inteiros. Isto orienta as regras gerais e não substitui a revisão de um profissional de educação física, de um fisioterapeuta e de um nutricionista.
+O estudo completo sobre a divisão da semana, em texto corrido, está em [estudo-da-divisao-abc.md](estudo-da-divisao-abc.md). Esta página é a lista curta: cada regra, a fonte e o quanto dá para confiar.
 
-## Musculação
+Consulta em 22/12/2026. Esta é a segunda versão: refiz a pesquisa sobre a divisão em treinos A, B e C e conferi de novo cada frase da primeira.
 
-| Pergunta | O que a fonte diz | O que o app faz | Força da evidência (minha leitura) |
+**Como li.** As buscas e as leituras foram feitas por inteligência artificial. De parte dos estudos deu para ler o texto inteiro; de muitos, só o resumo que o site da revista deixa aberto. Conferi 56 das 59 fontes em uma base pública de artigos (Europe PMC), para ter certeza de que existem e são as citadas. As outras 3 (7, 9 e 27) não estão nessa base. Isto orienta regras gerais e **não substitui** a revisão de um profissional de educação física, de um fisioterapeuta e de um nutricionista.
+
+**Palavras usadas aqui**
+
+- **Série:** um grupo de repetições seguidas. "3 séries de 10" são 3 vezes 10.
+- **Séries por semana:** a soma de todas as séries de um músculo na semana. É o que mais conta para o músculo crescer.
+- **Revisão ou metanálise:** um estudo que junta os resultados de vários outros. Costuma valer mais do que um estudo sozinho.
+- **Força da evidência:** o quanto dá para confiar. É a minha leitura, não a dos autores.
+
+## A divisão em treinos A, B e C
+
+O "ABC" das academias é uma **tradição brasileira**, não um método testado. O mais comum é: A peito, ombro e tríceps; B costas e bíceps; C pernas. Em 3 dias por semana, cada músculo treina **uma vez**. As recomendações pedem **duas** [1, 36]. Não é inútil, mas é a opção mais fraca para ganhar força e para aprender os movimentos.
+
+Por isso o app usa as letras de outro jeito: cada treino tem um assunto principal e ainda repete um pouco do resto.
+
+| Dias | Sem destaque | Destaque em glúteo ou coxas | Destaque em costas, peito, ombros ou braços |
 |---|---|---|---|
-| Aparelho ou peso livre? | Não mudou os resultados de forma consistente em adultos saudáveis [1]. Em 13 estudos com 1.016 pessoas, sem diferença em força, salto ou músculo na comparação direta [2] | A pessoa troca pelo aparelho que a academia tem. O app sugere primeiro o mesmo movimento | Alta |
-| Quantas vezes por semana? | Todos os grandes grupos musculares pelo menos 2 vezes por semana [1] | Coxa, peito e costas aparecem em 2 ou mais treinos. Um teste automático garante | Alta |
-| Quantas séries? | Para ganhar músculo, cerca de 10 séries por semana para cada músculo; para força, 2 a 3 por exercício [1] | Começa com 2 e passa a 3 depois de umas 3 semanas (6 a 10 treinos, conforme os dias). Com 3 dias por semana, chega perto de 10 | Alta para a meta; começar com menos é escolha nossa |
+| 2 | A e B: corpo todo | A e B: corpo todo, com mais séries do destaque | A e B: corpo todo, com mais séries do destaque |
+| 3 | A, B e C: corpo todo, com exercícios diferentes | A: pernas e glúteo. B: parte de cima. C: corpo todo | A: peito, ombro e tríceps (e um de perna). B: costas e bíceps (e um de perna). C: pernas e o destaque |
+| 4 | Dois de cima e dois de baixo | Dois de baixo e dois de cima, começando pelo de baixo | Dois de cima e dois de baixo |
+| 5 | Três de cima e dois de baixo | Três de baixo e dois de cima | Três de cima e dois de baixo |
+
+Quem treina sem nenhum peso faz sempre o corpo todo.
+
+**Limite importante:** cada peça desta tabela tem apoio em estudos, mas o conjunto montado assim **nunca foi testado**. Também não achei estudo comparando o "ABC feminino" com outra divisão.
+
+| Pergunta | O que a fonte diz | O que o app faz | Força da evidência |
+|---|---|---|---|
+| Dividir ou treinar o corpo todo? | Com o mesmo total de séries, resultado parecido em 14 estudos com 392 adultos. O tamanho do músculo foi medido em 4 a 6 deles [14] | Usa as duas formas, conforme os dias e o destaque | Alta para força, moderada para tamanho |
+| Quantas vezes por semana cada músculo? | A recomendação principal é treinar os grandes grupos musculares pelo menos 2 vezes por semana. Isso ajuda a força. Para o tamanho, o que mais conta é o total de séries [1, 16]. Em 20 estudantes sem treino, as mesmas 6 séries divididas em 3 dias deram mais força do que em 1 dia (65,2% contra 43,5%); o músculo cresceu igual [59] | Coxa, parte de trás da perna com o glúteo, peito e costas aparecem em 2 ou mais treinos. Um teste automático garante | Alta |
+| 2 ou 4 dias, para quem nunca treinou? | 50 mulheres começaram e 44 terminaram. Em 12 semanas, 2 dias de corpo todo ou 4 dias divididos deram o mesmo resultado, com o mesmo total de séries. No grupo de 4 dias, 4 desistiram por falta de tempo ou motivação; no de 2, nenhuma [15] | Diz que 2 ou 3 dias bastam para começar | Moderada (1 estudo) |
+| Vale treinar 5 dias? | Em 18 homens iniciantes, treinar cada músculo 1 ou 5 vezes por semana deu ganho parecido [37]. Em outros 20, uma perna treinada 5 vezes não cresceu mais do que a treinada 2 ou 3 [38] | Oferece 5 dias, com um aviso antes. Não oferece 6 | Moderada (estudos pequenos, só homens) |
+| Precisa descansar um dia entre treinos? | Dois estudos pequenos, com homens que já se exercitavam, acharam o mesmo ganho em dias seguidos ou separados [39, 40] | Sugere dias separados e avisa quando o treino repetiria os músculos de ontem. É preferência, não proibição | Baixa a moderada |
+| Homem e mulher precisam de treinos diferentes? | O ganho relativo é parecido, em 29 estudos [19] e em outra revisão de 10 [41]. Em tamanho absoluto, homens ganham um pouco mais, sobretudo na parte de cima. Muitas mulheres **preferem** treinar mais as pernas [42] | Pergunta **o que** a pessoa quer desenvolver e monta por isso, não pelo sexo. O sexo só muda a ordem das sugestões e a conta de calorias | Alta |
+
+## Séries, ordem e esforço
+
+| Pergunta | O que a fonte diz | O que o app faz | Força da evidência |
+|---|---|---|---|
+| Quantas séries por semana? | Para tamanho, 10 ou mais por músculo [1]. Mais séries rendem mais, cada vez menos, em 35 estudos com 1.032 pessoas [17]. Especialistas citam 4 por semana como mínimo útil [18] | O destaque recebe 10 a 14 a partir de 3 dias. Os outros músculos grandes ficam com 4 ou mais | Alta |
+| Como contar o músculo que só ajuda? | Contar meia série para ele é o que melhor explica os resultados [17]. É uma convenção, não uma medida exata | A tela do plano usa essa conta | Moderada |
+| Existe exagero no mesmo dia? | Acima de umas 11 séries contadas do mesmo músculo num dia só, não dá mais para perceber ganho [43] | No máximo 2 exercícios do mesmo músculo por dia (6 séries) | Moderada |
+| O que vem primeiro? | A força cresce mais no exercício feito primeiro. No tamanho, a ordem não mudou o resultado, em 11 estudos [23] | O destaque vem primeiro, e os exercícios grandes antes dos pequenos. Isso não faz o músculo crescer mais: só deixa a pessoa descansada para ele | Moderada |
 | Precisa ir até não aguentar mais? | Não [1] | "Se terminar podendo fazer mais 2 ou 3, está certo" | Alta |
-| Quanto descansar? | Mais de 60 s traz pequena vantagem; acima de 90 s, sem ganho claro [3] | 90 s nos músculos grandes e 60 s nos pequenos | Moderada (9 estudos) |
-| Flexora sentada ou deitada? | Sentada: 14% de crescimento; deitada: 9% [4] | A sentada é a primeira opção | Baixa (20 pessoas) |
-| Panturrilha em pé ou sentada? | Com o joelho esticado cresceu mais [5] | Todas as opções do app usam o joelho quase esticado | Baixa (14 pessoas) |
-| Tríceps com o braço elevado? | Cresceu mais do que com o braço ao lado do corpo [6] | Está entre as opções. O começo usa o cabo comum, mais simples e mais leve para o ombro | Baixa (estudo pequeno) |
-| Aquecer evita lesão? | Não há prova suficiente. Algumas repetições leves do próprio exercício são o que mais ajuda no desempenho [7] | O app pede 5 minutos e umas 10 repetições leves. Tirei a frase que prometia menos lesão | Mista |
-| Quanta proteína? | Acima de cerca de 1,6 g por quilo por dia, não houve ganho extra de músculo [8] | 1,6 g/kg para ganhar músculo | Alta |
+| Quanto descansar? | Mais de 60 s traz vantagem pequena e incerta; acima de 90 s, sem ganho claro [3] | 90 s nos músculos grandes e 75 s nos pequenos | Moderada (9 estudos) |
+| Aparelho ou peso livre? | Resultado parecido em 13 estudos com 1.016 pessoas. Só 5 mediram músculo. Cada grupo ganhou mais força no equipamento que usou [2] | A pessoa troca pelo aparelho que a academia tem | Moderada |
+| Aparelho é mais seguro para começar? | Em atendimentos de emergência nos Estados Unidos, 65,5% das lesões foram peso caindo na pessoa, e 90,4% envolviam peso livre [44] | Na academia, sugere primeiro aparelhos e cabos | Moderada |
+| Precisa parar uma semana de vez em quando? | Em quem já treinava, uma semana parada não ajudou o músculo e atrapalhou um pouco a força [26]. Em 19 iniciantes, semanas leves não ajudaram nem atrapalharam [45] | Não obriga | Moderada |
+| Aquecer evita lesão? | Não há prova suficiente. Repetições leves do próprio exercício ajudam no desempenho [7] | Pede 5 minutos e umas 10 repetições leves, sem prometer menos lesão | Mista |
 
-A meta de 1,8 g/kg para quem quer perder gordura **não foi confirmada** nesta consulta. É uma escolha comum na prática e precisa da revisão de um nutricionista.
+## O que entra em cada destaque
 
-## Divisão da semana, foco e prazo
-
-| Pergunta | O que a fonte diz | O que o app faz | Força da evidência (minha leitura) |
+| Destaque | O que a fonte diz | O que o app faz | Força da evidência |
 |---|---|---|---|
-| Dividir por músculo ou treinar o corpo todo? | Com o mesmo total de séries, sem diferença em 14 estudos com 392 pessoas [14] | Oferece as duas formas. Até 3 dias sem foco, corpo todo; com foco ou mais dias, dividido | Alta |
-| 2 ou 4 dias, para quem nunca treinou? | 50 mulheres sem treino, 12 semanas, mesmo total de séries: resultado igual [15] | Diz que 2 dias já dão resultado e que 3 é o mais indicado para começar | Moderada (1 estudo) |
-| Vale treinar 5 dias? | A frequência sozinha não muda o resultado quando o total de séries é igual [16] | Oferece 5 dias com um aviso antes: vale para quem gosta e não falta. Não oferece 6 | Alta |
-| Quantas séries para o músculo em destaque? | Mais séries rendem mais, cada vez menos. Contar metade para o músculo que só ajuda é o que melhor explica os resultados [17]. O mínimo útil fica perto de 4 por semana [18] | O destaque recebe pelo menos 10 séries por semana a partir de 3 dias. Os outros músculos grandes ficam com 4 ou mais. A tela do plano usa essa mesma conta | Alta |
-| Homem e mulher precisam de treinos diferentes? | O ganho relativo de músculo é parecido, em 29 estudos [19] | A divisão é a mesma. O sexo só muda a ordem das sugestões e a conta de calorias | Alta |
-| Glúteo: elevação de quadril ou agachamento? | Os dois fizeram crescer de forma parecida [20]. Uma revisão de 12 artigos aponta vários exercícios que funcionam [21] | Usa os dois e soma abdução e coice, para variar o movimento | Moderada |
-| Costas: puxada ou remada? | As duas ativam as costas, com ênfases diferentes [22] | O destaque em costas mistura puxadas e remadas | Baixa (mede ativação, não crescimento) |
-| O que vem primeiro no treino? | A força cresce mais no exercício feito primeiro. No tamanho do músculo, a ordem não mudou o resultado [23] | O destaque vem mais cedo, para a pessoa chegar descansada | Moderada |
-| Supino inclinado ajuda o peito? | A parte de cima do peito cresceu mais com o inclinado [24] | Entra como extra no destaque de peito | Baixa (estudo pequeno) |
-| Em quanto tempo aparece? | Em 12 semanas, os músculos da parte de cima cresceram de 10% a 31% em mulheres e de 12% a 21% em homens; os da perna, 7% a 9% [25] | Prazos de 8, 12 ou 24 semanas, dizendo que prazo menor não acelera nada | Moderada |
-| Precisa parar uma semana de vez em quando? | Uma semana parada no meio não trouxe ganho extra [26] | Não obriga. No fim do prazo, a pessoa revê o plano | Moderada |
-| Exercício diminui os seios ou a barriga? | Treinar uma parte não tira gordura dela: 13 estudos, 1.158 pessoas [27]. Em estudos pequenos, o seio diminuiu junto com o peso do corpo, como depois de cirurgia para emagrecer [28] | Explica isso antes de a pessoa escolher, monta treino do corpo todo e muda o objetivo para perder gordura. Dor pelo peso dos seios: médico | Alta para a gordura local; baixa para o tamanho do seio |
-| Quanto caminhar para emagrecer? | De 150 a 250 minutos por semana, perda modesta; acima de 250, maior [29] | Sugere chegar a 30 a 50 minutos em 5 dias | Alta |
-| Marcar dia e hora ajuda? | Planejar quando e onde treinar teve efeito pequeno e positivo [30]. Lembretes por mensagem ajudaram numa revisão [31], mas um estudo de 2026 com mensagens de WhatsApp não viu efeito [35] | Pergunta os dias e a hora e cria o lembrete no calendário do celular | Moderada |
+| Glúteo | Em 34 iniciantes, elevação de quadril e agachamento fizeram o glúteo crescer de forma parecida; o agachamento também aumentou a coxa [20]. Uma revisão de 12 artigos inclui leg press e extensão de quadril [21]. Em 17 pessoas, a abdução cresceu mais a parte de cima do glúteo [46] | Elevação de quadril, agachamento ou leg press, abdução e coice | Moderada; baixa para a abdução |
+| Coxas | Em 63 mulheres iniciantes, cadeira extensora e agachamento cresceram partes diferentes da coxa [47]. Flexora sentada: 14%; deitada: 9%, em 20 pessoas [4] | Sempre um exercício grande e uma cadeira extensora; atrás, uma flexora e um movimento de quadril | Moderada |
+| Costas | Puxada e remada ativam as costas. Nenhum estudo diz ainda qual faz crescer mais [22] | Usa as duas, e nunca menos costas do que peito | Baixa |
+| Peito | Em 47 homens iniciantes, a parte de cima cresceu mais em quem fez só o supino inclinado [24] | O inclinado abre um dos dias | Baixa |
+| Ombros | O supino quase não trabalha o lado do ombro. Em 24 pessoas treinadas, elevação lateral com halter ou no cabo cresceu igual [48] | Elevação lateral em 2 dias, um exercício para trás e um de empurrar | Baixa a moderada |
+| Braços | O tríceps cresceu 19,9% com o braço acima da cabeça e 13,9% com ele ao lado, em 21 pessoas [6] | Um exercício de cada em 2 dias ou mais. O começo usa o cabo comum, mais leve para o ombro | Baixa |
+| Panturrilha | Com o joelho esticado cresceu mais: 5,6% contra 2,1%, em 14 iniciantes [5] | As opções usam o joelho quase esticado | Baixa |
+| Diminuir os seios | Treinar um braço ou uma perna não tirou gordura daquele lado: 13 estudos, 1.158 pessoas [27]. Em 320 mulheres após a menopausa, um ano de exercício aeróbico reduziu um pouco a gordura do seio, junto com a do corpo [28] | Explica antes de a pessoa escolher que não existe exercício para isso. Monta o corpo todo e sugere caminhar | Alta para braços e pernas; baixa para a barriga; moderada para a direção no seio, baixa para o quanto |
 
-### O que dá para aprender com fisiculturistas
+## Prazo, caminhada e hábito
 
-- Em 235 homens que competem, 85,5% dividem o treino por músculos e a maioria treina cada músculo 2 vezes por semana, com 3 a 4 séries de 7 a 12 repetições [32].
-- Um estudo com 154 atletas inclui categorias femininas, como Bikini e Wellness [33].
-- **Cuidado ao copiar:** mais da metade dos que competem fora das categorias "naturais" disse usar hormônios [32]. Eles também treinam há anos. Por isso o app aproveita a **forma de dividir**, não a quantidade de treino.
+| Pergunta | O que a fonte diz | O que o app faz | Força da evidência |
+|---|---|---|---|
+| Em quanto tempo aparece? | Em 12 semanas, os músculos de cima cresceram de 10% a 31% em mulheres e de 12% a 21% em homens. Nas pernas foi menos, de 7% a 9%, e na frente da coxa o estudo não conseguiu descartar o acaso [25] | Prazos de 8, 12 ou 24 semanas, dizendo o que esperar em cada um | Moderada (37 pessoas) |
+| Quanto caminhar? | Pelo menos 150 minutos por semana [29]. Em 116 estudos, cada 30 minutos a mais por semana veio junto com cerca de meio quilo a menos [49] | Sugere chegar a 150 minutos, uns 20 a 30 por dia | Moderada a alta |
+| Marcar dia e hora ajuda? | Só teve efeito, e pequeno, quando o plano foi **reforçado depois**, com ligação, visita ou mensagem. Sozinho, não ficou comprovado [30]. Mensagens aumentaram os passos por dia numa revisão [31]. Em 61 alunos novos de academia, 3 semanas de mensagens não mudaram a frequência [35] | Cria um lembrete que se repete no calendário do celular. Não promete que isso evita faltas | Baixa a moderada |
 
-### O que é escolha nossa, sem estudo direto
+## O que dá para aprender com fisiculturistas
 
-- No máximo 3 partes em destaque.
-- No máximo 4 dias para quem tem menos de 18 anos. As recomendações para jovens falam em 2 a 3 dias, com supervisão [34].
-- No máximo 3 dias para quem treina sem nenhum peso: não há exercícios suficientes para variar mais.
+- Em 235 homens que competem, 85,5% dividem o treino por músculos. A maioria treina cada músculo 2 vezes por semana, com 2 a 3 exercícios por músculo e 3 a 4 séries **em cada exercício** [32].
+- Um estudo de uma universidade brasileira ouviu 154 atletas, dos quais 35 mulheres, a maioria das categorias Wellness e Bikini [33].
+- **O que o app aproveita:** a lógica. Dividir por assunto, repetir o músculo na semana, começar pelo que é prioridade.
+- **O que o app não copia:** a quantidade. Eles treinam há anos, e mais da metade dos que não competem em eventos naturais disse usar substâncias para melhorar o desempenho [32]. Alguns chegam a mais de 20 séries por músculo.
 
-## Fisioterapia
+## Fisioterapia e segurança
 
-| Incômodo | O que a diretriz diz | O que o app faz |
+| Assunto | O que a fonte diz | O que o app faz |
 |---|---|---|
-| Joelho | Exercícios de glúteo e da frente da coxa são o principal tratamento da dor na frente do joelho [9]. No agachamento, a pressão nessa região é menor até a metade da descida, cerca de 45° [10] | Mantém o leg press, com aviso para descer só até a metade. Antes, o app tirava. Agachamentos fundos ficam de fora |
-| Lombar | Exercício é recomendado, incluindo fortalecer o tronco [11] | Mantém pranchas e exercícios de barriga sem dobrar a coluna. Tira os que dobram ou carregam a lombar |
-| Ombro | O primeiro passo é um programa ativo, com controle do movimento e/ou carga [12] | Mantém remadas, puxadas e empurrar na máquina. Tira peso acima da cabeça e abertura ampla |
-| Dor durante o exercício | Sentir alguma dor não impede bons resultados quando há orientação [13] | O app é mais cauteloso, porque a pessoa treina sozinha: dor aguda ou na articulação para o exercício |
+| Joelho | Exercícios de glúteo e da frente da coxa, juntos, são o principal tratamento da dor na frente do joelho [9]. Em pessoas saudáveis, a pressão ali foi menor no agachamento até uns 45° [10] e no leg press até uns 48° [50], em comparação com a cadeira extensora | Mantém o leg press, com aviso para descer só até a metade. Agachamentos fundos ficam de fora |
+| Lombar | Para dor **crônica**, exercício é recomendado, incluindo fortalecer o tronco. Para dor recente, a recomendação é mais fraca [11] | Mantém pranchas e exercícios sem dobrar a coluna. Tira os que dobram ou carregam a lombar |
+| Ombro | O primeiro passo é orientação individual e um programa ativo [12]. Em quem treina, sinais de ombro apertado apareceram mais com elevação lateral e remada alta **acima da altura do ombro** [51] | Tira peso acima da cabeça, elevação lateral e abertura ampla. Para todo mundo, a elevação lateral vai só até a altura do ombro |
+| Dor durante o exercício | Em dor crônica tratada com exercício, permitir alguma dor não piorou o resultado, em 7 estudos com 385 pessoas. Não foi testado em quem treina sozinho [13] | É mais cauteloso: dor aguda ou na articulação para o exercício |
+| Lesão antiga | Em 381 pessoas acompanhadas por 9 meses, quem já tinha se machucado teve mais lesões. As partes mais atingidas foram lombar, ombro com pescoço, e joelho [52] | Pergunta sobre esses três lugares e pede liberação médica depois de cirurgia ou lesão recente |
+| Menos de 18 anos | 2 a 3 dias **não seguidos**, com supervisão qualificada [34] | No máximo 3 dias, com pelo menos um de descanso entre eles e aviso de acompanhamento. Na versão 1 eram 4: corrigido |
 
-**Limite importante:** as diretrizes tratam de pessoas avaliadas por um profissional. O app não sabe a causa da dor. As listas do que tirar são cautela nossa, não uma regra copiada das diretrizes.
+**Limite importante:** as diretrizes tratam de pessoas avaliadas por um profissional. O app não sabe a causa da dor. As listas do que tirar são cautela nossa.
+
+## Comida
+
+| Regra | O que a fonte diz | O que o app faz | Força da evidência |
+|---|---|---|---|
+| Conta de calorias | A fórmula é uma das que mais acertam, mas em 148 adultos do Rio de Janeiro passou do valor real em cerca de 14% [53]; em outros grupos, ficou abaixo | Arredonda de 50 em 50, avisa que pode errar uns 15% e manda conferir na balança depois de 3 a 4 semanas | Moderada |
+| Perder gordura | Cortes moderados são os mais usados | 15% a menos, nunca mais de 500 kcal, nunca abaixo do gasto em repouso. Quem espera a liberação do médico não tem corte | Moderada; o número é escolha nossa |
+| Ganhar músculo | Comer muito a mais aumentou mais a gordura do que o músculo, em 17 pessoas treinadas [54] | 10% a mais, só para quem não está acima do peso | Baixa a moderada |
+| Quem **não** deve cortar | Pessoas mais velhas não devem fazer dieta de emagrecer sem acompanhamento [55]. Peso baixo para a altura é sinal de risco [56] | Sem corte a partir dos 65 anos, com IMC abaixo de 20, ou a partir dos 60 com IMC até 22. IMC é o peso dividido pela altura duas vezes | Consenso de especialistas |
+| Proteína | Cerca de 1,6 g por quilo por dia é uma boa meta; a margem do estudo vai de 1,0 a 2,2 [8]. Comendo menos do que gasta, mais proteína segurou um pouco mais de músculo, em 33 estudos [57] | 1,6 g para ganhar músculo ou perder gordura; 1,2 g para saúde. Na versão 1 era 1,8 g para perder gordura: corrigido | Moderada |
+| Creatina | Aumenta um pouco a força e a massa magra, em 63 estudos [58] | Diz que é opcional, sem dose, marca ou link, e só para adultos sem problema de saúde marcado | Alta para um efeito pequeno |
+
+## O que é escolha nossa, sem estudo direto
+
+- No máximo 3 partes em destaque, e no máximo 7 ou 8 exercícios por treino.
+- No máximo 3 dias para quem treina sem nenhum peso: não há exercícios suficientes para variar mais.
+- Pedir liberação médica a quem tem pressão alta, mesmo controlada, e a partir dos 70 anos. É mais rígido do que algumas diretrizes. Afrouxar isso só com um profissional junto.
+- Não montar treino automático na gravidez.
+
+## O que mudou em relação à versão 1
+
+1. A divisão agora tem letras e repete os músculos grandes na semana, mesmo com destaque.
+2. Menores de 18 anos: 4 dias viraram 3.
+3. Proteína para perder gordura: 1,8 g virou 1,6 g por quilo.
+4. Quem tem 65 anos ou mais, ou peso baixo, não recebe mais meta de comer menos.
+5. O app dizia que marcar dia e hora ajuda a não faltar. O estudo não mostra isso sozinho [30]. A frase saiu.
+6. Nas costas, o estudo [22] não compara puxada com remada, como a primeira versão dava a entender.
+7. A abdução citava um estudo que não a testou [21]. Agora cita o certo [46].
 
 ## Fontes
 
-1. American College of Sports Medicine, 2026: revisão de 137 revisões, mais de 30 mil pessoas. [Anúncio oficial](https://acsm.org/resistance-training-guidelines-update-2026/)
+1. American College of Sports Medicine (Currier e colegas), 2026: 137 revisões, mais de 30 mil pessoas. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/)
 2. Haugen e colegas, 2023. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC10426227/)
-3. Singer e colegas, 2024. [Artigo](https://www.frontiersin.org/articles/10.3389/fspor.2024.1429789/full)
+3. Singer e colegas, 2024. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC11349676/)
 4. Maeo e colegas, 2021. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC7969179/)
 5. Kinoshita e colegas, 2023. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC10753835/)
-6. Maeo e colegas, 2022. [Resumo](https://informahealthcare.com/doi/full/10.1080/17461391.2022.2100279)
+6. Maeo e colegas, 2022. [Resumo](https://doi.org/10.1080/17461391.2022.2100279)
 7. Ribeiro e colegas, 2021. [Artigo](https://revistas.rcaap.pt/motricidade/article/view/21143). Sobre lesão: [revisão de 2006](https://pubmed.ncbi.nlm.nih.gov/16679062/)
 8. Morton e colegas, 2018: 49 estudos, 1.863 pessoas. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/)
-9. American Physical Therapy Association, dor na frente do joelho. [Resumo](https://www.aafp.org/pubs/afp/issues/2020/1001/p442.html)
-10. Powers e colegas, 2014. [Resumo](https://scholar.usuhs.edu/en/publications/patellofemoral-joint-stress-during-weight-bearing-and-non-weight-/)
+9. American Physical Therapy Association, dor na frente do joelho. Li o [resumo de uma revista médica](https://www.aafp.org/pubs/afp/issues/2020/1001/p442.html), não a diretriz.
+10. Powers e colegas, 2014. [Resumo](https://pubmed.ncbi.nlm.nih.gov/24673446/)
 11. Diretriz de dor lombar, 2021. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC10508241/)
-12. Diretriz de tendinopatia do manguito rotador (ombro), 2025. [Artigo](https://www.jospt.org/doi/10.2519/jospt.2025.13182)
-13. Smith e colegas, 2017. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC5739826)
+12. Diretriz de tendinopatia do manguito rotador (ombro), 2025. [Resumo](https://pubmed.ncbi.nlm.nih.gov/40165544/). O conteúdo foi lido em [outro artigo que a cita](https://pmc.ncbi.nlm.nih.gov/articles/PMC13705173/).
+13. Smith e colegas, 2017. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC5739826/)
 14. Ramos-Campo e colegas, 2024. [Resumo](https://pubmed.ncbi.nlm.nih.gov/38595233/)
 15. Pedersen e colegas, 2022. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC9107721/)
 16. Schoenfeld e colegas, 2019: 25 estudos. [Resumo](https://pubmed.ncbi.nlm.nih.gov/30558493/)
-17. Pelland e colegas: 67 estudos, 2.058 pessoas. [Versão ainda sem revisão de outros cientistas](https://sportrxiv.org/index.php/server/preprint/view/460)
+17. Pelland e colegas, 2026. [Artigo na revista Sports Medicine](https://doi.org/10.1007/s40279-025-02344-w)
 18. Iversen e colegas, 2021. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772/)
 19. Refalo e colegas, 2025. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC11869894/)
-20. Plotkin e colegas, 2023. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC10593473/)
+20. Plotkin e colegas, 2023. Uma correção de 2026 declara conflitos de interesse dos autores. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC10593473/)
 21. Krause Neto e colegas, 2025. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC12018462/)
 22. Di Fonza e colegas, 2026. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC13510307/)
 23. Nunes e colegas, 2021. [Resumo](https://pubmed.ncbi.nlm.nih.gov/32077380/)
 24. Chaves e colegas, 2020. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC7449336/)
 25. Abe e colegas, 2000. [Resumo](https://pubmed.ncbi.nlm.nih.gov/10638374/)
 26. Coleman e colegas, 2024. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC10809978/)
-27. Ramirez-Campillo e colegas, 2022. [Artigo](https://doi.org/10.5114/HM.2022.110373)
-28. Vohra e colegas, 2017: volume do seio antes e depois de cirurgia para perder peso. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC5339332/)
-29. American College of Sports Medicine, 2009. [Resumo](https://pubmed.ncbi.nlm.nih.gov/19127177/)
+27. Ramirez-Campillo e colegas, 2022. [Resumo](https://doi.org/10.5114/hm.2022.110373)
+28. Woolcott e colegas, 2010. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC2945907/). Depois de cirurgia para emagrecer: [Vohra e colegas, 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5339332/)
+29. American College of Sports Medicine, 2024. [Resumo](https://pubmed.ncbi.nlm.nih.gov/39277776/)
 30. Silva e colegas, 2018. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC6235272/)
 31. Smith e colegas, 2020. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC6956854/)
-32. Hackett e colegas, 2022. [Resumo](https://pubmed.ncbi.nlm.nih.gov/33651737/)
+32. Hackett, 2022. [Resumo](https://pubmed.ncbi.nlm.nih.gov/33651737/)
 33. da Silveira e colegas, 2025. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC12345604/)
-34. National Strength and Conditioning Association, 2009. [Resumo](https://pubmed.ncbi.nlm.nih.gov/19620931/)
+34. National Strength and Conditioning Association, 2009. [Resumo](https://pubmed.ncbi.nlm.nih.gov/19620931/). Os dias não seguidos foram lidos em [outro artigo que a cita](https://pmc.ncbi.nlm.nih.gov/articles/PMC3228376/).
 35. Gabay e colegas, 2026. [Resumo](https://pubmed.ncbi.nlm.nih.gov/42886855/)
+36. Organização Mundial da Saúde, 2020 (Bull e colegas). [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/)
+37. Franco e colegas, 2021. [Resumo](https://pubmed.ncbi.nlm.nih.gov/31009427/)
+38. Barcelos e colegas, 2018. [Resumo](https://pubmed.ncbi.nlm.nih.gov/29852092/)
+39. Yang e colegas, 2018: 30 homens. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC6015912/)
+40. Carvalho e colegas, 2018: 21 homens. [Resumo](https://pubmed.ncbi.nlm.nih.gov/27682004/)
+41. Roberts e colegas, 2020. [Resumo](https://pubmed.ncbi.nlm.nih.gov/32218059/)
+42. Nuzzo, 2023. [Resumo](https://pubmed.ncbi.nlm.nih.gov/36696264/)
+43. Remmert e colegas, 2026. [Resumo](https://doi.org/10.1007/s40279-026-02590-6)
+44. Kerr e colegas, 2010. [Resumo](https://pubmed.ncbi.nlm.nih.gov/20139328/)
+45. Pancar e colegas, 2026. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC13031491/)
+46. Attarieh e colegas, 2026. [Resumo](https://pubmed.ncbi.nlm.nih.gov/42842490/)
+47. Kassiano e colegas, 2026. [Resumo](https://pubmed.ncbi.nlm.nih.gov/41379528/)
+48. Larsen e colegas, 2025. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC12277279/). Sobre o supino: [Lanza e colegas, 2024](https://pubmed.ncbi.nlm.nih.gov/39593465/)
+49. Jayedi e colegas, 2024. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC11672165/)
+50. Steinkamp e colegas, 1993: 20 pessoas saudáveis. [Resumo](https://pubmed.ncbi.nlm.nih.gov/8346760/)
+51. Kolber e colegas, 2014: 77 homens. Mostra associação, não causa. [Resumo](https://pubmed.ncbi.nlm.nih.gov/24077379/)
+52. Naderi e colegas, 2026. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC12966513/)
+53. Wahrlich e colegas, 2018. [Resumo](https://pubmed.ncbi.nlm.nih.gov/28089617/)
+54. Helms e colegas, 2023. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC10620361/)
+55. Sociedade Europeia de Nutrição Clínica (Volkert e colegas), 2022. [Artigo](https://ueaeprints.uea.ac.uk/83181/7/1_s2.0_S0261561422000346_main.pdf)
+56. Critérios internacionais de desnutrição (GLIM), 2019. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC6438340/)
+57. Belfield e colegas, 2026. [Resumo](https://pubmed.ncbi.nlm.nih.gov/43119536/)
+58. Wang e colegas, 2026. [Resumo](https://pmc.ncbi.nlm.nih.gov/articles/PMC13600305/)
+59. Ochi e colegas, 2018. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC6036131/)

@@ -1,3 +1,4 @@
+import { diaDaSemana } from './regras/agenda.js';
 import { FOCOS, NOME_GRUPO } from './regras/catalogo.js';
 import { diasEntre, paraDate } from './regras/datas.js';
 import { segundosDeDescanso } from './regras/sessao.js';
@@ -21,6 +22,8 @@ export const nomeDoDia = (data, hoje) => ({ 0: 'Hoje', 1: 'Ontem' })[diasEntre(d
 export const mesPorExtenso = (mes) => paraDate(`${mes}-01`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 
 export const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+export const AVISO_MENOR = 'Você tem menos de 18 anos. Combine com o seu responsável e treine com um professor, ou outro adulto que conheça os exercícios, acompanhando.';
 
 const POUCOS_EXERCICIOS = 4;
 /** Aviso para quando as restrições deixam o treino pequeno demais. null quando está tudo bem. */
@@ -58,6 +61,30 @@ export function dicaDoDia(item, progresso, retorno) {
   return dica === 'inicio' ? 'Faça sem pressa. Se não chegar ao número, tudo bem: anote quantas fez.' : 'Sem pressa: suba e desça com controle.';
 }
 
+const CONTA = { musculo: 'somamos 10%, para ganhar músculo', saude: 'não tiramos nem somamos nada' };
+/** O que a meta de comida fez com as calorias, em palavras. Usa o corte de verdade: o piso e o teto podem mudar os 15%. */
+export function contaDoObjetivo({ objetivoUsado, semSobra, corte }) {
+  if (semSobra) return 'não somamos nada: quem está acima do peso consegue ganhar músculo sem comer a mais';
+  if (objetivoUsado !== 'gordura') return CONTA[objetivoUsado];
+  return corte ? `tiramos ${corte}%, para perder gordura aos poucos` : 'não tiramos nada: menos do que isso seria pouco para o seu corpo';
+}
+
+/** O que fazer se a balança não acompanhar a meta. Quem não deve comer menos por conta própria procura ajuda. */
+export const ajusteDaMeta = (semCorte) => (semCorte ? 'Se o peso mudar sem você querer, fale com um médico ou nutricionista.' : 'Se o peso não mudou como você queria, coma um pouco menos ou um pouco mais.');
+
+/** O que a meta de comida vai fazer por quem escolhe "Diminuir os seios". */
+export function comidaParaSeios({ idade, objetivo }) {
+  if (idade >= 65) return 'A meta de comida é de manter o peso. A partir dos 65 anos, emagrecer pede acompanhamento de nutricionista ou médico.';
+  if (objetivo === 'gordura') return 'A meta de comida corta algumas calorias, porque você escolheu perder gordura. Se o seu peso já está baixo, ela não corta.';
+  return 'Se você está acima do peso, a meta de comida corta algumas calorias. Se o seu peso é normal, ela não corta.';
+}
+
+/** O treino apareceu num dia que a pessoa não marcou: diz por quê. null quando o dia é dela. */
+export function avisoForaDoDia({ perfil: { agenda }, sessoes }, hoje) {
+  if (!agenda || agenda.dias.includes(diaDaSemana(hoje))) return null;
+  return sessoes.some((s) => s.status === 'concluida') ? 'Hoje não é um dia marcado. Este treino repõe o que faltou, se você quiser.' : 'Hoje não é um dia marcado, mas você já pode começar.';
+}
+
 /** Quanto fazer, em uma linha: "2 séries de 10". */
 export const resumoDoItem = ({ previstas, meta, tipo }) => `${plural(previstas, 'série', 'séries')} de ${meta}${tipo === 'tempo' ? ' segundos' : ''}`;
 
@@ -81,15 +108,13 @@ const listar = (nomes) => new Intl.ListFormat('pt-BR').format(nomes.map((n, i) =
 
 export function nomeDoFoco(focos) {
   if (!focos.length) return 'Corpo todo por igual';
-  return focos.includes('seios') ? 'Perder gordura, com o corpo todo' : listar(focos.map((f) => FOCOS[f].nome));
+  return focos.includes('seios') ? 'Corpo todo e caminhada' : listar(focos.map((f) => FOCOS[f].nome));
 }
 
 const NOME_CURTO = { ...NOME_GRUPO, quad: 'Coxa', post: 'Coxa', adutor: 'Coxa', triceps: 'Tríceps', biceps: 'Bíceps' };
-const EM_CIMA = ['peito', 'costas', 'ombro'];
-const EMBAIXO = ['quad', 'post', 'gluteo'];
-/** Os músculos de um treino, em poucas palavras. */
-export function musculosDoDia(itens) {
-  const grupos = itens.map((i) => i.grupo);
-  if (EM_CIMA.some((g) => grupos.includes(g)) && EMBAIXO.some((g) => grupos.includes(g))) return 'Corpo todo';
-  return listar([...new Set(grupos.map((g) => NOME_CURTO[g]))].slice(0, 4));
-}
+/** Os músculos de um treino, na ordem em que aparecem. No máximo 4. */
+export const musculosDoDia = (itens) => listar([...new Set(itens.map((i) => NOME_CURTO[i.grupo]))].slice(0, 4));
+
+const minuscula = (texto) => texto[0].toLowerCase() + texto.slice(1);
+/** A linha embaixo do nome do treino. No corpo todo, o que diferencia um dia do outro é por onde ele começa. */
+export const resumoDoDia = (nome, itens, fichas) => (!itens.length ? '' : nome.includes('corpo todo') ? `Começa com ${minuscula(fichas[itens[0].id].nome)}` : musculosDoDia(itens));

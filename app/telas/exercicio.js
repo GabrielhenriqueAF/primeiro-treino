@@ -1,7 +1,8 @@
 import { html, useState } from '../lib/preact-htm.js';
 import { FICHAS } from '../dados/exercicios.js';
 import { mudar, usarLoja } from '../loja.js';
-import { ESCADAS, NOME_TREINO, VETOS, cuidados } from '../regras/catalogo.js';
+import { ESCADAS, VETOS, cuidados } from '../regras/catalogo.js';
+import { nomeDoTreino } from '../regras/plano.js';
 import { hojeLocal } from '../regras/datas.js';
 import { opcoesNoPlano, planoCompleto, preferir, sentiDor, vagasQueAceitam } from '../regras/sessao.js';
 import { listaDeIncomodos } from '../textos.js';
@@ -33,7 +34,7 @@ function NoPlano({ estado, id }) {
   const item = itens.find((i) => i.id === id);
   const original = estado.preferidos[item.vaga] === id ? (ESCADAS[item.vaga]?.[estado.degraus[item.vaga]] ?? item.vaga) : null;
   const maisFacil = item.escada && ESCADAS[item.escada][ESCADAS[item.escada].indexOf(id) - 1];
-  return html`<p class="apoio no-plano">No seu plano: ${onde.map((t) => NOME_TREINO[t.treino]).join(' · ')}</p>
+  return html`<p class="apoio no-plano">No seu plano: ${onde.map((t) => nomeDoTreino(estado.perfil, t.treino)).join(' · ')}</p>
     <button class="botao claro" onClick=${() => setAberta(true)}>Trocar no meu plano</button>
     ${original && html`<button class="botao texto" onClick=${() => usar(item.vaga, null)}>Voltar para ${FICHAS[original].nome}</button>`}
     ${maisFacil && html`<button class="botao texto" onClick=${() => usar(item.vaga, maisFacil)}>Voltar para a versão mais fácil</button>`}

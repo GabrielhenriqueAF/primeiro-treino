@@ -5,11 +5,11 @@ import { nomesDosTreinos, montarTreino, substituto, alternativas, proximoTreino 
 
 const ZERO = { flexao: 0, agachamento: 0, quadril: 0, prancha: 0 };
 const COMBOS = [[], ['joelho'], ['lombar'], ['ombro'], ['joelho', 'lombar'], ['joelho', 'ombro'], ['lombar', 'ombro'], ['joelho', 'lombar', 'ombro']];
-const montar = (o) => montarTreino({ local: 'A', dias: 3, treino: 'A', incomodos: [], bloqueados: [], degraus: ZERO, ...o });
+const montar = (o) => montarTreino({ local: 'A', dias: 2, treino: 'A', incomodos: [], bloqueados: [], degraus: ZERO, ...o });
 const ids = (r) => r.itens.map((i) => i.id);
 
 test('simulação: todo local, dias e combinação de incômodo gera treino válido', () => {
-  for (const [local, diasPossiveis] of [['A', [2, 3, 4]], ['H', [2, 3]], ['N', [2, 3]]])
+  for (const [local, diasPossiveis] of [['A', [2, 3, 4, 5]], ['H', [2, 3, 4, 5]], ['N', [2, 3]]])
     for (const dias of diasPossiveis)
       for (const incomodos of COMBOS)
         for (const nivel of [0, 1, 2, 3]) {
@@ -29,7 +29,7 @@ test('simulação: todo local, dias e combinação de incômodo gera treino vál
         }
 });
 test('joelho na academia B troca o agachamento com halter pelo leg press, com cuidado', () => {
-  const r = montar({ treino: 'B', incomodos: ['joelho'] });
+  const r = montar({ dias: 2, treino: 'B', incomodos: ['joelho'] });
   assert.equal(r.itens[0].id, 'leg-press');
   assert.deepEqual(r.trocas[0], { de: 'dumbbell-goblet-squat', para: 'leg-press' });
   assert.match(cuidados(['joelho'], 'leg-press')[0], /metade/);
@@ -95,16 +95,18 @@ test('substituto devolve null quando nada do grupo serve', () => {
 test('próximo treino alterna só por sessão concluída', () => {
   const p = { local: 'A', dias: 3 };
   const s = (treino, status) => ({ treino, status });
-  assert.equal(proximoTreino(p, []), 'A');
-  assert.equal(proximoTreino(p, [s('A', 'concluida')]), 'B');
-  assert.equal(proximoTreino(p, [s('A', 'concluida'), s('B', 'parcial')]), 'B');
-  assert.equal(proximoTreino(p, [s('A', 'concluida'), s('B', 'concluida')]), 'A');
+  assert.equal(proximoTreino(p, []), 'T1');
+  assert.equal(proximoTreino(p, [s('T1', 'concluida')]), 'T2');
+  assert.equal(proximoTreino(p, [s('T1', 'concluida'), s('T2', 'parcial')]), 'T2');
+  assert.equal(proximoTreino(p, [s('T1', 'concluida'), s('T2', 'concluida')]), 'T3');
+  assert.equal(proximoTreino(p, [s('T1', 'concluida'), s('T2', 'concluida'), s('T3', 'concluida')]), 'T1');
+  assert.equal(proximoTreino(p, [s('A', 'concluida')]), 'T1', 'quem vem do plano antigo recomeça pelo primeiro');
   assert.equal(proximoTreino({ local: 'A', dias: 4 }, [s('B', 'concluida')]), 'S1');
 });
 test('quatro dias divide em superior e inferior; sem equipamento continua corpo todo', () => {
   assert.deepEqual(nomesDosTreinos('A', 4), ['S1', 'I1', 'S2', 'I2']);
   assert.deepEqual(nomesDosTreinos('H', 4), ['S1', 'I1', 'S2', 'I2']);
-  assert.deepEqual(nomesDosTreinos('N', 4), ['A', 'B']);
+  assert.deepEqual(nomesDosTreinos('N', 4), ['T1', 'T2', 'T3']);
 });
 test('todo exercício dos planos pertence ao grupo informado', () => {
   for (const treinos of Object.values(PLANOS)) for (const itens of Object.values(treinos)) for (const i of itens)

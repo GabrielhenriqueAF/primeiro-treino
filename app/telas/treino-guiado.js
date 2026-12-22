@@ -2,12 +2,13 @@ import { html, useEffect, useRef, useState } from '../lib/preact-htm.js';
 import { esteAparelho, instalar, temConvite } from '../aparelho.js';
 import { FICHAS } from '../dados/exercicios.js';
 import { mudar, mudarTreino, usarLoja } from '../loja.js';
-import { NOME_TREINO, VETOS, cuidados } from '../regras/catalogo.js';
+import { VETOS, cuidados } from '../regras/catalogo.js';
+import { nomeDoTreino } from '../regras/plano.js';
 import { lerPeso, metaDeHoje, pesoSugerido } from '../regras/evolucao.js';
 import { proximaData, resumoSemana } from '../regras/frequencia.js';
 import { avaliarSeguranca } from '../regras/seguranca.js';
 import * as sessao from '../regras/sessao.js';
-import { SERIE_E_REPETICAO, dataPorExtenso, dicaDoDia, listaDeIncomodos, numero, plural } from '../textos.js';
+import { AVISO_MENOR, SERIE_E_REPETICAO, dataPorExtenso, dicaDoDia, listaDeIncomodos, numero, plural } from '../textos.js';
 import { Animacao, Barra, Folha, Icone, Titulo, ir, irNoLugar } from './comum.js';
 import { Explicacao } from './ficha.js';
 import { Trocar } from './trocar.js';
@@ -63,13 +64,13 @@ function Aquecimento({ retorno, menor, novato }) {
     <div class="guiado-corpo"><${Titulo}>Aqueça por 5 minutos<//>
       <p class="apoio">Esteira, bicicleta ou caminhada no lugar, num ritmo em que ainda dá para conversar.</p>
       ${retorno && html`<p class="aviso">Faz mais de duas semanas desde o último treino. Hoje são menos séries, para você voltar com calma.</p>`}
-      ${menor && html`<p class="aviso">Você tem menos de 18 anos. Treine com um responsável ou professor por perto.</p>`}
+      ${menor && html`<p class="aviso">${AVISO_MENOR}</p>`}
       <p class="dica">Depois, antes de valer, faça umas 10 repetições bem leves do primeiro exercício. É o que melhor prepara o corpo para fazer força.</p>
       ${novato && html`<p class="dica">${SERIE_E_REPETICAO}</p>`}</div>
     <footer class="guiado-pe"><button class="botao" onClick=${() => mudarTreino(sessao.comecarExercicios)}>Já aqueci</button></footer>`;
 }
 
-function Contagem({ segundos, aoAcabar }) {
+function Contagem({ segundos, lado, aoAcabar }) {
   const [inicio] = useState(Date.now);
   const passou = Math.floor((useAgora(true) - inicio) / 1000);
   const resta = Math.max(0, segundos - passou);
@@ -80,7 +81,7 @@ function Contagem({ segundos, aoAcabar }) {
     vibrar();
     aoAcabar(segundos);
   }, [resta]);
-  return html`<div class="descanso"><p class="serie-de">Segure a posição</p>
+  return html`<div class="descanso"><p class="serie-de">Segure a posição${lado && `, ${lado}`}</p>
     <p class="relogio" role="timer">${resta}</p><p class="apoio">segundos</p>
     <${Barra} valor=${passou} total=${segundos} rotulo="Tempo na posição" />
     <button class="botao claro" onClick=${() => aoAcabar(passou)}>Parei antes</button></div>`;
@@ -95,6 +96,7 @@ function Serie({ estado, item, aoAbrir }) {
   const [reps, setReps] = useState(null);
   const [erro, setErro] = useState(false);
   const [contando, setContando] = useState(false);
+  const [umLado, setUmLado] = useState(null); // segundos do primeiro lado, nos exercícios feitos um lado por vez
   const incomodos = sessao.incomodosDeAgora(estado);
   const vetam = incomodos.filter((i) => VETOS[i].includes(item.id));
 
@@ -108,7 +110,12 @@ function Serie({ estado, item, aoAbrir }) {
     registrar(feitas);
   };
 
-  if (contando) return html`<${Contagem} segundos=${item.meta} aoAcabar=${(s) => (s > 0 ? registrar(s) : setContando(false))} />`;
+  const segurou = (s) => {
+    if (s > 0 && ficha.lado && umLado === null) setUmLado(s);
+    else if (s > 0) return registrar(Math.min(s, umLado ?? s));
+    setContando(false);
+  };
+  if (contando) return html`<${Contagem} segundos=${item.meta} lado=${ficha.lado && (umLado === null ? 'primeiro lado' : 'outro lado')} aoAcabar=${segurou} />`;
   return html`<${Animacao} id=${item.id} nome=${ficha.nome} />
     <div class="guiado-corpo"><${Titulo}>${ficha.nome}<//>
       <p class="apoio">${ficha.achar}</p>
@@ -116,7 +123,7 @@ function Serie({ estado, item, aoAbrir }) {
         ${porTempo ? html`<i />` : html`<button class="redondo" aria-label="Uma repetição a menos" onClick=${() => setReps(Math.max(1, feitas - 1))}>−</button>`}
         <div aria-live="polite"><span class="serie-de">Série ${item.series.length + 1} de ${item.previstas}</span>
           <strong>${porTempo ? item.meta : feitas}</strong>
-          <span>${porTempo ? 'segundos' : ficha.lado ? 'repetições de cada lado' : 'repetições'}</span></div>
+          <span>${porTempo ? 'segundos' : 'repetições'}${ficha.lado ? ' de cada lado' : ''}</span></div>
         ${porTempo ? html`<i />` : html`<button class="redondo" aria-label="Uma repetição a mais" onClick=${() => setReps(Math.min(99, feitas + 1))}>+</button>`}
       </div>
       ${item.tipo === 'peso' && html`<label class="linha-peso"><span><b>${item.ajuda ? 'Ajuda usada' : 'Peso usado'}</b></span>
@@ -125,9 +132,9 @@ function Serie({ estado, item, aoAbrir }) {
         ${erro && html`<p class="aviso" role="alert">Escreva só o número, como 12,5. Se não souber, deixe em branco.</p>`}`}
       ${vetam.length > 0 && html`<p class="aviso">Por causa ${listaDeIncomodos(vetam)}, este exercício vai sair do seu plano. Troque ou pule hoje.</p>`}
       ${cuidados(incomodos, item.id).map((c) => html`<p key=${c} class="aviso">${c}</p>`)}
-      <p class="dica">${dicaDoDia(item, progresso, retorno)}</p></div>
+      <p class="dica" aria-live="polite">${umLado === null ? dicaDoDia(item, progresso, retorno) : 'Um lado feito. Troque de lado e comece quando estiver pronto.'}</p></div>
     <footer class="guiado-pe">
-      <button class="botao" onClick=${porTempo ? () => setContando(true) : fiz}>${porTempo ? `Começar os ${item.meta} segundos` : 'Fiz a série'}</button>
+      <button class="botao" onClick=${porTempo ? () => setContando(true) : fiz}>${!porTempo ? 'Fiz a série' : umLado === null ? `Começar os ${item.meta} segundos` : 'Começar o outro lado'}</button>
       <div class="secundarios"><button onClick=${() => aoAbrir('como')}>Como fazer</button>
         <button onClick=${() => aoAbrir('trocar')}>${local === 'A' && item.tipo === 'peso' ? 'Trocar aparelho' : 'Trocar exercício'}</button>
         <button onClick=${() => aoAbrir('dor', item.id)}>Senti dor</button></div></footer>`;
@@ -254,11 +261,11 @@ export function FimDoTreino() {
   const { feitos, meta } = resumoSemana(checkins, ultima.data, perfil.dias);
   const inteira = ultima.status === 'concluida';
   return html`<main class="tela"><section class="cartao"><${Titulo}>${inteira ? 'Treino feito!' : 'Treino encerrado'}<//>
-      <p class="apoio">${inteira ? `${plural(feitos, 'treino', 'treinos')} nesta semana, de uma meta de ${meta}.` : `Você foi, e isso conta. Como faltou mais da metade, o treino “${NOME_TREINO[ultima.treino]}” volta na próxima vez.`}</p>
+      <p class="apoio">${inteira ? `${plural(feitos, 'treino', 'treinos')} nesta semana, de uma meta de ${meta}.` : `Você foi, e isso conta. Como faltou mais da metade, o “${nomeDoTreino(perfil, ultima.treino)}” volta na próxima vez.`}</p>
       <ul class="numeros"><li><b>${exercicios}</b> ${exercicios === 1 ? 'exercício' : 'exercícios'}</li><li><b>${series}</b> ${series === 1 ? 'série' : 'séries'}</li><li><b>${minutos}</b> min</li></ul></section>
     ${inteira && perfil.objetivo !== 'musculo' && html`<section class="cartao"><h2>Ainda com energia?</h2><p class="apoio" style="margin-top:6px">Se quiser, caminhe ou pedale de 10 a 15 minutos. É opcional.</p></section>`}
     <section class="cartao"><h2>Próximo treino</h2>
-      ${inteira && html`<p class="data-proxima">${dataPorExtenso(proximaData(perfil, ultima.data, ultima.treino))}</p>`}
+      ${inteira && html`<p class="data-proxima">${dataPorExtenso(proximaData(perfil, ultima.data, ultima))}</p>`}
       <p class="apoio" style="margin-top:6px">Dormir bem e comer proteína ajudam o músculo a se recuperar.</p>
       <button class="botao" style="margin-top:18px" onClick=${() => irNoLugar('hoje')}>Voltar ao início</button></section>
     <${ConviteParaInstalar} /></main>`;

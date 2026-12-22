@@ -24,15 +24,15 @@ test('perguntas do corpo só aparecem para quem pode ter meta de comida', () => 
 });
 test('fechar o perfil corrige dias de casa sem peso e guarda só o que vale', () => {
   const p = fecharPerfil({ objetivo: 'gordura', idade: 30, local: 'N', dias: 4, saude: [], incomodos: ['joelho'], pulouCorpo: true, altura: 170, peso: 70, sexo: 'F' }, '2026-12-22');
-  assert.deepEqual(p, { objetivo: 'gordura', objetivoEscolhido: null, idade: 30, local: 'N', dias: 3, focos: [], agenda: null, prazo: null, inicioCiclo: null, saude: [], liberado: false, incomodos: ['joelho'], altura: null, peso: null, sexo: 'F', rotina: null, criadoEm: '2026-12-22' });
+  assert.deepEqual(p, { objetivo: 'gordura', objetivoEscolhido: null, idade: 30, local: 'N', dias: 3, focos: [], agenda: null, agendaDesde: null, prazo: null, inicioCiclo: null, saude: [], versaoSaude: 2, liberado: false, incomodos: ['joelho'], altura: null, peso: null, sexo: 'F', rotina: null, criadoEm: '2026-12-22' });
 });
 const adulta = (o) => ({ objetivo: 'musculo', idade: 30, sexo: 'F', local: 'A', dias: 3, saude: [], incomodos: [], pulouCorpo: true, ...o });
 test('limite de dias: 5 só para adultos com peso; sem equipamento, 3', () => {
   assert.equal(maxDias({ local: 'A', idade: 30 }), 5);
   assert.equal(maxDias({ local: 'H', idade: 18 }), 5);
-  assert.equal(maxDias({ local: 'A', idade: 17 }), 4);
+  assert.equal(maxDias({ local: 'A', idade: 17 }), 3);
   assert.equal(maxDias({ local: 'N', idade: 30 }), 3);
-  assert.equal(fecharPerfil(adulta({ idade: 16, dias: 5 }), '2026-12-22').dias, 4);
+  assert.equal(fecharPerfil(adulta({ idade: 16, dias: 5 }), '2026-12-22').dias, 3);
 });
 test('foco que não existe no local sai do perfil; no máximo 3', () => {
   assert.deepEqual(fecharPerfil(adulta({ local: 'N', focos: ['costas', 'gluteo'] }), '2026-12-22').focos, ['gluteo']);

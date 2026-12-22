@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { abrirGuarda, criarCofre, estadoInicial, carregar, salvar, gerarBackup, lerBackup, lembrarCopia, CHAVE, CHAVE_CORROMPIDO } from '../app/regras/armazenamento.js';
 
 const memoria = (ini = {}) => { const m = new Map(Object.entries(ini)); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), m }; };
-const cheio = { ...estadoInicial(), checkins: ['2026-12-22'], perfil: { objetivo: 'saude', objetivoEscolhido: null, idade: 30, local: 'N', dias: 3, saude: [], incomodos: [], focos: [], agenda: null, prazo: null, inicioCiclo: null }, diario: { '2026-12-22': [{ uid: '1', alimento: 't3', refeicao: 'almoco', gramas: 100 }] } };
+const cheio = { ...estadoInicial(), checkins: ['2026-12-22'], perfil: { objetivo: 'saude', objetivoEscolhido: null, idade: 30, local: 'N', dias: 3, saude: [], incomodos: [], focos: [], agenda: null, prazo: null, inicioCiclo: null, agendaDesde: null, versaoSaude: 2 }, diario: { '2026-12-22': [{ uid: '1', alimento: 't3', refeicao: 'almoco', gramas: 100 }] } };
 
 test('primeira abertura começa vazia e sem problema', () => {
   assert.deepEqual(carregar(memoria()), { estado: estadoInicial(), problema: null });
@@ -84,8 +84,12 @@ test('perfil incompleto volta às perguntas, sem perder o histórico', () => {
   }
 });
 test('perfil da versão anterior ganha os campos novos sem perder nada', () => {
-  const { focos, agenda, prazo, inicioCiclo, ...antigo } = cheio.perfil;
-  assert.deepEqual(abrir({ ...cheio, perfil: antigo }).perfil, cheio.perfil);
+  const { focos, agenda, prazo, inicioCiclo, agendaDesde, versaoSaude, ...antigo } = cheio.perfil;
+  assert.deepEqual(abrir({ ...cheio, perfil: antigo }).perfil, { ...cheio.perfil, versaoSaude: 1 });
+});
+test('menor de 18 com o plano antigo de 4 dias passa para 3, e escolhe os dias de novo', () => {
+  const p = abrir({ ...cheio, perfil: { ...cheio.perfil, idade: 16, local: 'A', dias: 4, agenda: { dias: [1, 2, 4, 5], hora: '19:00' } } }).perfil;
+  assert.deepEqual([p.dias, p.agenda], [3, null]);
 });
 test('foco, agenda e prazo impossíveis viram vazio, e cinco dias é aceito', () => {
   const p = abrir({ ...cheio, perfil: { ...cheio.perfil, local: 'A', dias: 5, focos: ['gluteo', 'asa', 3], agenda: { dias: [9], hora: 'x' }, prazo: 1, inicioCiclo: 'ontem' } }).perfil;

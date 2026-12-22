@@ -21,22 +21,22 @@ test('agenda guardada só vale com dias e hora possíveis', () => {
 test('os próximos treinos caem nos dias marcados e seguem a ordem do plano', () => {
   // 2026-12-22 é terça.
   const r = proximosTreinos({ perfil: perfil(), sessoes: [], emAndamento: null }, '2026-12-22', 4);
-  assert.deepEqual(r, [{ data: '2026-12-23', treino: 'A' }, { data: '2026-12-25', treino: 'B' }, { data: '2026-12-28', treino: 'A' }, { data: '2026-12-30', treino: 'B' }]);
+  assert.deepEqual(r, [{ data: '2026-12-23', treino: 'T1' }, { data: '2026-12-25', treino: 'T2' }, { data: '2026-12-28', treino: 'T3' }, { data: '2026-12-30', treino: 'T1' }]);
 });
 
 test('quem treinou hoje vê a partir do próximo dia marcado', () => {
-  const e = { perfil: perfil(), sessoes: [feito('2026-12-23', 'A')], emAndamento: null };
-  assert.deepEqual(proximosTreinos(e, '2026-12-23', 2), [{ data: '2026-12-25', treino: 'B' }, { data: '2026-12-28', treino: 'A' }]);
+  const e = { perfil: perfil(), sessoes: [feito('2026-12-23', 'T1')], emAndamento: null };
+  assert.deepEqual(proximosTreinos(e, '2026-12-23', 2), [{ data: '2026-12-25', treino: 'T2' }, { data: '2026-12-28', treino: 'T3' }]);
   assert.equal(proximosTreinos({ ...e, sessoes: [] }, '2026-12-23', 1)[0].data, '2026-12-23');
 });
 
 test('não marca o dia seguinte quando ele repetiria os músculos, igual à tela de hoje', () => {
   const agenda = { dias: [1, 2, 3, 4], hora: '19:00' };
-  // 22/12/2026 é terça. A e B usam o corpo todo.
-  const e = { perfil: perfil({ agenda }), sessoes: [feito('2026-12-22', 'A')], emAndamento: null };
+  // 22/12/2026 é terça. Os três treinos usam o corpo todo.
+  const e = { perfil: perfil({ agenda }), sessoes: [feito('2026-12-22', 'T1')], emAndamento: null };
   assert.deepEqual(proximosTreinos(e, '2026-12-22', 3).map((x) => x.data), ['2026-12-24', '2026-12-28', '2026-12-30']);
   assert.equal(proximosTreinos(e, '2026-12-23', 1)[0].data, '2026-12-24');
-  assert.equal(proximosTreinos(e, '2026-12-22', 1)[0].data, proximaData(e.perfil, '2026-12-22', 'A'));
+  assert.equal(proximosTreinos(e, '2026-12-22', 1)[0].data, proximaData(e.perfil, '2026-12-22', 'T1'));
 });
 
 test('sem agenda não inventa datas', () => {
@@ -81,9 +81,9 @@ test('o arquivo de calendário tem repetição, alarme e quebras de linha no pad
 });
 test('semana do plano: com agenda traz as datas; sem agenda, só a ordem', () => {
   const perfil = { local: 'A', dias: 3, focos: [], incomodos: [], agenda: { dias: [1, 3, 5], hora: '19:00' } };
-  const sessoes = [{ data: '2026-12-21', treino: 'A', status: 'concluida' }];
-  assert.deepEqual(semanaDoPlano({ perfil, sessoes }, '2026-12-22'), [{ data: '2026-12-23', treino: 'B' }, { data: '2026-12-25', treino: 'A' }, { data: '2026-12-28', treino: 'B' }]);
-  assert.deepEqual(semanaDoPlano({ perfil: { ...perfil, agenda: null }, sessoes }, '2026-12-22'), [{ data: null, treino: 'B' }, { data: null, treino: 'A' }, { data: null, treino: 'B' }]);
+  const sessoes = [{ data: '2026-12-21', treino: 'T1', status: 'concluida' }];
+  assert.deepEqual(semanaDoPlano({ perfil, sessoes }, '2026-12-22'), [{ data: '2026-12-23', treino: 'T2' }, { data: '2026-12-25', treino: 'T3' }, { data: '2026-12-28', treino: 'T1' }]);
+  assert.deepEqual(semanaDoPlano({ perfil: { ...perfil, agenda: null }, sessoes }, '2026-12-22'), [{ data: null, treino: 'T2' }, { data: null, treino: 'T3' }, { data: null, treino: 'T1' }]);
 });
 test('o aviso de dias seguidos diz se é toda semana ou só em algumas', () => {
   const aviso = (o) => avisosDaAgenda(perfil(o))[0];

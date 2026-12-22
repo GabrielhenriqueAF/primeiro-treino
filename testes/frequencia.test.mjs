@@ -40,6 +40,15 @@ test('próxima data: corpo inteiro descansa um dia; quatro dias segue amanhã', 
   assert.equal(proximaData({ local: 'A', dias: 3 }, '2026-12-22', 'A'), '2026-12-24');
   assert.equal(proximaData({ local: 'A', dias: 4 }, '2026-12-22', 'S1'), '2026-12-23');
 });
+test('depois de mudar o plano, vale o que a pessoa treinou ontem, não o código do treino', () => {
+  const perfil = { local: 'A', dias: 4, focos: [], incomodos: [], agenda: null };
+  const pernas = { data: '2026-12-21', status: 'concluida', treino: 'G1', itens: [{ grupo: 'gluteo' }, { grupo: 'quad' }] };
+  assert.equal(situacaoHoje({ perfil, sessoes: [pernas], emAndamento: null }, '2026-12-22'), 'treinar', 'pernas ontem, parte de cima hoje');
+  assert.equal(proximaData(perfil, '2026-12-21', pernas), '2026-12-22');
+  const costas = { ...pernas, treino: 'P3', itens: [{ grupo: 'costas' }] };
+  assert.equal(situacaoHoje({ perfil, sessoes: [costas], emAndamento: null }, '2026-12-22'), 'descanso');
+  assert.equal(proximaData(perfil, '2026-12-21', costas), '2026-12-23');
+});
 test('com agenda, a próxima data é um dia marcado, e pula o dia seguido que repetiria o músculo', () => {
   const p = { local: 'A', dias: 3, focos: [], incomodos: [], agenda: { dias: [2, 3, 5], hora: '19:00' } };
   assert.equal(proximaData(p, '2026-12-22', 'A'), '2026-12-25');

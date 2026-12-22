@@ -5,6 +5,7 @@ import { EXEMPLO, mudar, usarLoja } from '../loja.js';
 import { CHAVE_CORROMPIDO, estadoInicial, gerarBackup, lerBackup } from '../regras/armazenamento.js';
 import { ESCADAS } from '../regras/catalogo.js';
 import { hojeLocal } from '../regras/datas.js';
+import { avaliarSeguranca } from '../regras/seguranca.js';
 import { encerrarSeParada, preferir } from '../regras/sessao.js';
 import { TOTAL_ANIMACOES, guardarTodas, useSemInternet } from '../sem-internet.js';
 import { TEMAS, mudarTema, temaAtual } from '../tema.js';
@@ -25,24 +26,30 @@ const ComAcao = ({ nome, texto, acao, aoTocar }) => html`<li><div class="linha">
 const Saude = () => html`<div class="texto-longo"><p>Este app traz orientação geral para quem está começando. Ele não substitui médico, nutricionista, fisioterapeuta nem professor de educação física.</p>
   <h3>Pare o exercício se sentir</h3><ul><li>Dor aguda ou dor na articulação</li><li>Tontura ou enjoo</li></ul>
   <h3>Pare tudo e ligue <a href="tel:192">192 (SAMU)</a> se sentir</h3><ul><li>Dor no peito</li><li>Falta de ar forte</li><li>Desmaio</li></ul>
-  <h3>Converse antes com um médico se</h3><ul><li>Tem problema no coração, pressão alta ou diabetes</li><li>Está grávida ou teve parto recente</li><li>Fez cirurgia ou se machucou há pouco tempo</li></ul></div>`;
+  <h3>Converse antes com um médico se</h3><ul><li>Tem 70 anos ou mais</li><li>Tem problema no coração, pressão alta, diabetes ou doença nos rins</li><li>Teve AVC, ou tem epilepsia, câncer em tratamento, doença no fígado ou no pulmão</li><li>Emagreceu sem querer nos últimos meses</li><li>Está grávida ou teve parto recente</li><li>Fez cirurgia ou se machucou há pouco tempo</li></ul>
+  <p>Sua academia pode pedir um questionário ou atestado. As regras mudam conforme o estado.</p></div>`;
 
 const fora = (href, texto) => html`<a href=${href} target="_blank" rel="noopener">${texto}</a>`;
 const Fontes = () => html`<div class="texto-longo"><h3>Treino</h3><ul>
-    <li>Frequência, séries e esforço: ${fora('https://acsm.org/resistance-training-guidelines-update-2026/', 'Colégio Americano de Medicina do Esporte, 2026')}</li>
+    <li>Frequência, séries e esforço: ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/', 'Colégio Americano de Medicina do Esporte, 2026')}</li>
     <li>Trocar aparelho por peso livre: ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC10426227/', 'Haugen e colegas, 2023')}</li>
-    <li>Tempo de descanso: ${fora('https://www.frontiersin.org/articles/10.3389/fspor.2024.1429789/full', 'Singer e colegas, 2024')}</li>
+    <li>Tempo de descanso: ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC11349676/', 'Singer e colegas, 2024')}</li>
     <li>Dividir o treino ou fazer o corpo todo: ${fora('https://pubmed.ncbi.nlm.nih.gov/38595233/', 'Ramos-Campo e colegas, 2024')}</li>
     <li>Dois ou quatro dias, em mulheres que nunca treinaram: ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC9107721/', 'Pedersen e colegas, 2022')}</li>
-    <li>Quantas séries por semana: ${fora('https://sportrxiv.org/index.php/server/preprint/view/460', 'Pelland e colegas')} e ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772/', 'Iversen e colegas, 2021')}</li>
+    <li>Quantas séries por semana: ${fora('https://doi.org/10.1007/s40279-025-02344-w', 'Pelland e colegas, 2026')} e ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772/', 'Iversen e colegas, 2021')}</li>
+    <li>Treinar 5 dias por semana, em quem está começando: ${fora('https://pubmed.ncbi.nlm.nih.gov/31009427/', 'Franco e colegas, 2021')}</li>
+    <li>Quanto fazer do mesmo músculo em um dia: ${fora('https://doi.org/10.1007/s40279-026-02590-6', 'Remmert e colegas, 2026')}</li>
     <li>Homens e mulheres ganham músculo de forma parecida: ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC11869894/', 'Refalo e colegas, 2025')}</li>
-    <li>Exercícios para o glúteo: ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC10593473/', 'Plotkin e colegas, 2023')} e ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC12018462/', 'Krause Neto e colegas, 2025')}</li>
+    <li>Exercícios para o glúteo: ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC10593473/', 'Plotkin e colegas, 2023')} e ${fora('https://pubmed.ncbi.nlm.nih.gov/42842490/', 'Attarieh e colegas, 2026')}</li>
+    <li>Exercícios para a coxa: ${fora('https://pubmed.ncbi.nlm.nih.gov/41379528/', 'Kassiano e colegas, 2026')}</li>
+    <li>Elevação lateral para o ombro: ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC12277279/', 'Larsen e colegas, 2025')}</li>
     <li>O que vem primeiro no treino: ${fora('https://pubmed.ncbi.nlm.nih.gov/32077380/', 'Nunes e colegas, 2021')}</li>
-    <li>Como fisiculturistas dividem a semana: ${fora('https://pubmed.ncbi.nlm.nih.gov/33651737/', 'Hackett e colegas, 2022')} e ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC12345604/', 'da Silveira e colegas, 2025')}. Muitos competem com uso de hormônios, então o app aproveita a divisão, não a quantidade.</li>
+    <li>Como fisiculturistas dividem a semana: ${fora('https://pubmed.ncbi.nlm.nih.gov/33651737/', 'Hackett e colegas, 2022')} e ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC12345604/', 'da Silveira e colegas, 2025')}. Muitos usam substâncias para melhorar o desempenho, então o app aproveita a lógica da divisão, não a quantidade.</li>
     <li>Em quanto tempo aparece resultado: ${fora('https://pubmed.ncbi.nlm.nih.gov/10638374/', 'Abe e colegas, 2000')}</li>
     <li>Exercício não tira gordura de um lugar só: ${fora('https://doi.org/10.5114/HM.2022.110373', 'Ramirez-Campillo e colegas, 2022')}</li>
-    <li>Caminhada e perda de peso: ${fora('https://pubmed.ncbi.nlm.nih.gov/19127177/', 'Colégio Americano de Medicina do Esporte, 2009')}</li>
-    <li>Marcar dia e hora ajuda a não faltar: ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC6235272/', 'Silva e colegas, 2018')}</li></ul>
+    <li>Caminhada e perda de peso: ${fora('https://pubmed.ncbi.nlm.nih.gov/39277776/', 'Colégio Americano de Medicina do Esporte, 2024')}</li>
+    <li>Marcar dia e hora, com lembrete depois: ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC6235272/', 'Silva e colegas, 2018')}</li></ul>
+  <p class="apoio pequeno">O jeito de juntar tudo isso em treinos A, B e C é do app. Cada regra tem estudo por trás, mas o conjunto ainda não foi testado em pesquisa.</p>
   <h3>Incômodos</h3><ul>
     <li>Joelho: ${fora('https://www.aafp.org/pubs/afp/issues/2020/1001/p442.html', 'associação americana de fisioterapia')}</li>
     <li>Lombar: ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC10508241/', 'diretriz de 2021')}</li>
@@ -52,6 +59,7 @@ const Fontes = () => html`<div class="texto-longo"><h3>Treino</h3><ul>
     <li>Alimentos: ${fora('https://nepa.unicamp.br/publicacoes/tabela-taco-excel/', 'tabela TACO, NEPA/UNICAMP')}, pelo projeto ${fora('https://github.com/raulfdm/taco-api', 'taco-api')} (licença MIT)</li>
     <li>Alimentos que faltavam: ${fora('https://fdc.nal.usda.gov/', 'FoodData Central, USDA')}</li>
     <li>Proteína por dia: ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/', 'Morton e colegas, 2018')}</li>
+    <li>Quem não deve cortar calorias sozinho: ${fora('https://pubmed.ncbi.nlm.nih.gov/35306388/', 'diretriz europeia para pessoas mais velhas, 2022')} e ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC6438340/', 'critérios de peso baixo, 2019')}</li>
     <li>Medidas caseiras são aproximadas.</li></ul>
   <h3>Animações</h3><p>${fora('https://github.com/laurentwu/open-exercises-dataset', 'Open Exercises Dataset')}, de Laurent Wu, licença ${fora('https://creativecommons.org/licenses/by/4.0/deed.pt-br', 'CC BY 4.0')}. Foram feitas por inteligência artificial. Para este app, elas foram conferidas uma por uma, recortadas e reduzidas, e as que tinham defeito foram redesenhadas, também por inteligência artificial. Os textos em português são do app.</p>
   <h3>Programação</h3><p>Preact e htm, de Jason Miller e colaboradores.</p></div>`;
@@ -82,6 +90,7 @@ export function Ajustes() {
   const { bloqueados, preferidos, ultimoBackup, perfil: { agenda } } = estado;
   const trocas = Object.entries(preferidos);
   const { instalado } = esteAparelho();
+  const { podeTreinar } = avaliarSeguranca(estado.perfil);
   const fechar = () => { setAberta(null); setCopia(null); };
 
   const lerArquivo = async (e) => {
@@ -100,7 +109,7 @@ export function Ajustes() {
     <${Titulo}>Ajustes<//>
     <section class="cartao linhas-cartao"><ul class="linhas">
       <${Linha} nome="Destaque, dias e prazo" texto="Mudar o que você quer desenvolver e quando treina" aoTocar=${() => ir('perguntas/foco')} />
-      <${Linha} nome="Lembrete de treino" texto=${agenda ? textoDaAgenda(agenda) : 'Escolha os dias e a hora primeiro'} aoTocar=${() => (agenda ? setAberta('lembrete') : ir('perguntas/dias'))} />
+      ${podeTreinar && html`<${Linha} nome="Lembrete de treino" texto=${agenda ? textoDaAgenda(agenda) : 'Escolha os dias e a hora primeiro'} aoTocar=${() => (agenda ? setAberta('lembrete') : ir('perguntas/dias'))} />`}
       <${Linha} nome="Refazer todas as perguntas" texto="Objetivo, saúde, local e peso também. O histórico continua." aoTocar=${() => ir('perguntas')} />
       ${!instalado && html`<${Linha} nome="Colocar na tela inicial" texto="Abre como um app e funciona sem internet" aoTocar=${() => (temConvite() ? instalar() : setAberta('instalar'))} />`}
       <${SemInternet} /></ul></section>

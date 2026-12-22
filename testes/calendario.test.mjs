@@ -17,15 +17,15 @@ test('o mês começa na segunda e marca o que dá para mudar', () => {
 });
 
 test('os dias marcados na agenda mostram o treino que vem, só de hoje em diante', () => {
-  const r = diasDoMes('2026-12', estado({ sessoes: [feito('2026-12-21', 'A')], checkins: ['2026-12-21'] }), '2026-12-22');
-  assert.deepEqual([21, 22, 23, 24, 25, 28, 30].map((n) => dia(r, n).treino), [null, null, 'B', null, 'A', 'B', 'A']);
+  const r = diasDoMes('2026-12', estado({ sessoes: [feito('2026-12-21', 'T1')], checkins: ['2026-12-21'] }), '2026-12-22');
+  assert.deepEqual([21, 22, 23, 24, 25, 28, 30].map((n) => dia(r, n).treino), [null, null, 'T2', null, 'T3', 'T1', 'T2']);
   assert.equal(dia(r, 18).treino, null, 'dia que passou não vira cobrança');
 });
 
 test('a ordem dos treinos continua no mês seguinte', () => {
-  const r = diasDoMes('2027-01', estado({ sessoes: [feito('2026-12-21', 'A')] }), '2026-12-22');
-  // 23 B, 25 A, 28 B, 30 A, 1/1 B, 4/1 A
-  assert.deepEqual([1, 2, 4].map((n) => dia(r, n).treino), ['B', null, 'A']);
+  const r = diasDoMes('2027-01', estado({ sessoes: [feito('2026-12-21', 'T1')] }), '2026-12-22');
+  // 23 B, 25 C, 28 A, 30 B, 1/1 C, 4/1 A
+  assert.deepEqual([1, 2, 4].map((n) => dia(r, n).treino), ['T3', null, 'T1']);
 });
 
 test('sem dias marcados não há previsão', () => {

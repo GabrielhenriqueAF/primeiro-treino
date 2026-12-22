@@ -4,17 +4,17 @@ import { mudar, usarLoja } from '../loja.js';
 import { somarDia } from '../regras/alimentos.js';
 import { lembrarCopia } from '../regras/armazenamento.js';
 import { semanaDoPlano } from '../regras/agenda.js';
-import { NOME_TREINO } from '../regras/catalogo.js';
 import { ciclo, renovarCiclo } from '../regras/ciclo.js';
 import { hojeLocal } from '../regras/datas.js';
-import { proximaData, situacaoHoje } from '../regras/frequencia.js';
+import { motivoDoDescanso, proximaData, situacaoHoje } from '../regras/frequencia.js';
 import { calcularMetas } from '../regras/nutricao.js';
+import { nomeDoTreino } from '../regras/plano.js';
 import { avaliarSeguranca } from '../regras/seguranca.js';
 import { iniciarSessao, preverTreino } from '../regras/sessao.js';
-import { dataPorExtenso, musculosDoDia, nomeDoFoco, plural, tempoEstimado } from '../textos.js';
+import { avisoForaDoDia, dataPorExtenso, nomeDoFoco, plural, resumoDoDia, tempoEstimado } from '../textos.js';
 import { salvarCopia } from './ajustes.js';
 import { CartaoCalendario } from './calendario.js';
-import { AvisoDePoucos, Barra, Icone, ir } from './comum.js';
+import { AvisoDePoucos, Barra, Icone, PerguntaDeSaude, ir } from './comum.js';
 import { Liberacao } from './perguntas.js';
 
 const comecar = () => { mudar((e) => iniciarSessao(e, FICHAS, new Date())); ir('sessao'); };
@@ -29,38 +29,41 @@ function CartaoTreino({ estado, hoje }) {
   const { perfil, emAndamento } = estado;
   const ultima = estado.sessoes.findLast((s) => s.status === 'concluida');
 
-  const { montaTreino, precisaLiberacao } = avaliarSeguranca(perfil);
+  const { montaTreino, saudeAntiga, precisaLiberacao, motivoLiberacao } = avaliarSeguranca(perfil);
   if (!montaTreino)
     return html`<section class="cartao"><h1>Treine com um professor</h1><p class="apoio" style="margin-top:8px">Este app monta treinos a partir dos 14 anos. Antes disso, um professor ajusta cada exercício para o seu tamanho.</p></section>`;
+  if (saudeAntiga) return html`<section class="cartao"><${PerguntaDeSaude} titulo="h1" /></section>`;
   if (precisaLiberacao)
-    return html`<section class="cartao"><h1>Antes, fale com um médico</h1><${Liberacao} /></section>`;
+    return html`<section class="cartao"><h1>Antes, fale com um médico</h1><${Liberacao} motivo=${motivoLiberacao} /></section>`;
   if (situacao === 'continuar') {
     const feitos = Math.max(0, emAndamento.passo);
     return html`<section class="cartao cartao-treino"><${Fila} itens=${emAndamento.itens} />
-      <div class="texto-cartao"><h1>${NOME_TREINO[emAndamento.treino]} em andamento</h1>
-        <p class="apoio">${feitos} de ${plural(emAndamento.itens.length, 'exercício feito', 'exercícios feitos')}</p>
+      <div class="texto-cartao"><h1>${nomeDoTreino(perfil, emAndamento.treino)}</h1>
+        <p class="apoio">Em andamento: ${feitos} de ${plural(emAndamento.itens.length, 'exercício feito', 'exercícios feitos')}</p>
         <button class="botao" onClick=${() => ir('sessao')}>Continuar treino</button></div></section>`;
   }
   if (situacao === 'concluido')
     return html`<section class="cartao"><h1>Treino de hoje feito</h1>
-      <p class="apoio">Agora descanse. O próximo é ${dataPorExtenso(proximaData(perfil, hoje, ultima.treino))}.</p></section>`;
+      <p class="apoio">Agora descanse. O próximo é ${dataPorExtenso(proximaData(perfil, hoje, ultima))}.</p></section>`;
   if (situacao === 'descanso' && !mesmoAssim)
     return html`<section class="cartao"><h1>Dia de descanso</h1>
-      <p class="apoio">O treino de hoje repetiria os músculos de ontem. É no descanso que eles se recuperam e ficam mais fortes. Volte ${dataPorExtenso(proximaData(perfil, ultima.data, ultima.treino))}.</p>
+      <p class="apoio">${motivoDoDescanso(perfil)} É no descanso que os músculos se recuperam e ficam mais fortes. Volte ${dataPorExtenso(proximaData(perfil, ultima.data, ultima))}.</p>
       <button class="botao texto" onClick=${() => setMesmoAssim(true)}>Quero treinar mesmo assim</button></section>`;
 
   if (situacao === 'folga' && !mesmoAssim) {
     const [proximo] = semanaDoPlano(estado, hoje);
     return html`<section class="cartao"><h1>Hoje é seu dia livre</h1>
-      <p class="apoio">O próximo é ${dataPorExtenso(proximo.data)}, às ${perfil.agenda.hora}: <b>${NOME_TREINO[proximo.treino]}</b>.</p>
+      <p class="apoio">O próximo é ${dataPorExtenso(proximo.data)}, às ${perfil.agenda.hora}: <b>${nomeDoTreino(perfil, proximo.treino)}</b>.</p>
       <button class="botao texto" onClick=${() => setMesmoAssim(true)}>Quero treinar hoje</button></section>`;
   }
 
   const { treino, itens } = preverTreino(estado, FICHAS, hoje);
-  const musculos = musculosDoDia(itens);
+  const nome = nomeDoTreino(perfil, treino);
+  const fora = avisoForaDoDia(estado, hoje);
   return html`<section class="cartao cartao-treino"><${Fila} itens=${itens} />
-    <div class="texto-cartao"><h1>${NOME_TREINO[treino]}</h1>
-      ${musculos && !NOME_TREINO[treino].includes(' e ') && html`<p style="margin-top:6px">${musculos}</p>`}
+    <div class="texto-cartao"><h1>${nome}</h1>
+      ${situacao === 'treinar' && fora && html`<p class="apoio" style="margin-top:6px">${fora}</p>`}
+      <p style="margin-top:6px">${resumoDoDia(nome, itens, FICHAS)}</p>
       <p class="apoio">${plural(itens.length, 'exercício', 'exercícios')}, uns ${tempoEstimado(itens)} minutos</p>
       <${AvisoDePoucos} itens=${itens} />
       ${itens.length > 0 && html`<button class="botao" onClick=${comecar}>${perfil.local === 'A' ? 'Cheguei na academia' : 'Vou treinar agora'}</button>`}</div></section>`;

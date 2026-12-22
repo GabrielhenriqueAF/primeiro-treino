@@ -4,6 +4,7 @@ import { agendaServe } from './agenda.js';
 import { ESCADAS, FOCOS, GRUPOS, NOME_TREINO, VETOS } from './catalogo.js';
 import { PRAZOS } from './ciclo.js';
 import { diasEntre } from './datas.js';
+import { maxDias } from './respostas.js';
 import { encerrar } from './sessao.js';
 
 export const CHAVE = 'primeiro-treino';
@@ -37,11 +38,14 @@ const perfilServe = (p) => ehObjeto(p) && ['A', 'H', 'N'].includes(p.local) && [
 /** Perfis da primeira versão não tinham foco, agenda nem prazo. */
 const completarPerfil = (p) => ({
   ...p,
+  dias: Math.min(p.dias, maxDias(p)),
   focos: Array.isArray(p.focos) ? p.focos.filter((f) => f === 'seios' || Object.hasOwn(FOCOS, f)) : [],
-  agenda: agendaServe(p.agenda) ? p.agenda : null,
+  agenda: agendaServe(p.agenda) && p.dias <= maxDias(p) ? p.agenda : null,
   prazo: PRAZOS.includes(p.prazo) ? p.prazo : null,
   objetivoEscolhido: OBJETIVOS.includes(p.objetivoEscolhido) ? p.objetivoEscolhido : null,
   inicioCiclo: ehData(p.inicioCiclo) ? p.inicioCiclo : null,
+  agendaDesde: ehData(p.agendaDesde) ? p.agendaDesde : null,
+  versaoSaude: Number.isInteger(p.versaoSaude) ? p.versaoSaude : 1,
 });
 /** O glúteo já foi parte do grupo "atrás da coxa". */
 const DE_GLUTEO = new Set([...GRUPOS.gluteo.map((x) => x.id), ...ESCADAS.quadril]);

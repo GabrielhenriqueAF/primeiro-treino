@@ -1,6 +1,6 @@
 # Primeiro Treino
 
-App de treino para quem nunca treinou. Pergunta o que a pessoa quer desenvolver, em quantos dias e em quanto tempo, e monta a semana. Mostra qual aparelho usar, ensina o movimento com animação, conta as séries, marca a presença na academia e calcula a proteína do dia. Funciona sem cadastro: os dados ficam só no aparelho de cada pessoa.
+App de treino para quem nunca treinou. Pergunta o que a pessoa quer desenvolver, em quantos dias e em quanto tempo, e monta a semana em treinos A, B, C..., com um calendário do que já foi e do que vem. Mostra qual aparelho usar, ensina o movimento com animação, conta as séries, marca a presença na academia e calcula a proteína do dia. Funciona sem cadastro: os dados ficam só no aparelho de cada pessoa.
 
 ## Usar no celular
 
@@ -40,7 +40,10 @@ No fim deve aparecer `fail 0`. Se aparecer outro número, a linha com ✖ diz o 
 | Quero mudar | Arquivo |
 |---|---|
 | Quais exercícios entram em cada treino | `app/regras/catalogo.js`, na parte `PLANOS` |
-| O que cada destaque (glúteo, costas, peito...) acrescenta ao plano | `app/regras/catalogo.js`, na parte `FOCOS` |
+| Quais exercícios o destaque (glúteo, costas, peito...) pode acrescentar | `app/regras/catalogo.js`, na parte `EXTRAS` |
+| Que treinos formam a semana de cada número de dias | `app/regras/plano.js`, em `nomesDosTreinos` |
+| O nome de cada treino ("peito, ombro e tríceps") | `app/regras/catalogo.js`, na parte `TITULOS` |
+| Quem precisa de liberação médica ou não recebe meta de comida | `app/regras/seguranca.js` |
 | As divisões prontas do quiz e a ordem delas | `app/regras/respostas.js`, na parte `DIVISOES` |
 | Quais aparelhos aparecem na troca | `app/regras/catalogo.js`, na parte `GRUPOS` |
 | O que sai para quem tem incômodo | `app/regras/catalogo.js`, na parte `VETOS` |

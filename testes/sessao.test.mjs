@@ -25,7 +25,7 @@ const total = (e) => e.emAndamento.itens.reduce((a, i) => a + i.previstas, 0);
 test('iniciar marca presença, monta o treino e não recria um treino aberto', () => {
   const e = S.iniciarSessao(novo(), fichas, T0);
   assert.deepEqual(e.checkins, ['2026-12-22']);
-  assert.equal(e.emAndamento.treino, 'A');
+  assert.equal(e.emAndamento.treino, 'T1');
   assert.equal(e.emAndamento.passo, -1);
   assert.equal(e.emAndamento.itens.length, 6);
   assert.equal(S.iniciarSessao(e, fichas, mais(60)), e);
@@ -72,7 +72,7 @@ test('séries por exercício: 2 nas 6 primeiras, 3 depois, 2 após pausa longa',
   assert.equal(S.seriesBase(s(9, '2026-12-07'), '2026-12-22'), 2);
 });
 test('quem treina mais dias tem duas semanas inteiras de adaptação', () => {
-  const s = (n) => Array.from({ length: n }, () => ({ data: '2026-12-21', status: 'concluida' }));
+  const s = (n) => Array.from({ length: n }, () => ({ data: '2026-12-21', status: 'concluida', base: 2 }));
   assert.equal(S.seriesBase(s(9), '2026-12-22', 5), 2);
   assert.equal(S.seriesBase(s(10), '2026-12-22', 5), 3);
   assert.equal(S.seriesBase(s(6), '2026-12-22', 2), 3);
@@ -171,19 +171,19 @@ test('descanso conta a partir da última série e some no fim', () => {
 });
 test('descanso maior nos grupos grandes', () => {
   assert.equal(S.segundosDeDescanso('quad'), 90);
-  assert.equal(S.segundosDeDescanso('biceps'), 60);
+  assert.equal(S.segundosDeDescanso('biceps'), 75);
 });
 test('plano completo mostra todos os treinos, já com as trocas fixas', () => {
   const e = novo({ perfil: { ...perfil, local: 'A' }, preferidos: { 'leg-press': 'hack-squat' } });
   const p = S.planoCompleto(e, fichas, '2026-12-22');
-  assert.deepEqual(p.map((x) => x.treino), ['A', 'B']);
+  assert.deepEqual(p.map((x) => x.treino), ['T1', 'T2', 'T3']);
   assert.equal(p[0].itens[0].id, 'hack-squat');
   assert.equal(p[0].itens[0].vaga, 'leg-press');
 });
 test('exercício de consulta diz em que lugar do plano pode entrar', () => {
   const e = novo({ perfil: { ...perfil, local: 'A' } });
   const lugares = S.vagasQueAceitam(e, fichas, '2026-12-22', 'hack-squat');
-  assert.deepEqual(lugares.map((x) => x.vaga), ['leg-press', 'dumbbell-goblet-squat']);
+  assert.deepEqual(lugares.map((x) => x.vaga), ['leg-press', 'dumbbell-goblet-squat', 'leg-extension']);
   assert.deepEqual(S.vagasQueAceitam(e, fichas, '2026-12-22', 'machine-hip-adduction'), []);
   assert.deepEqual(S.vagasQueAceitam({ ...e, perfil: { ...e.perfil, incomodos: ['joelho'] } }, fichas, '2026-12-22', 'hack-squat'), []);
 });
