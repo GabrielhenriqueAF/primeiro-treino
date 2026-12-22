@@ -4,7 +4,7 @@ App de treino para quem nunca treinou. Pergunta o que a pessoa quer desenvolver,
 
 ## Usar no celular
 
-O site está fora do ar desde que o repositório ficou privado, em 22/12/2026. A nova casa dele será o Firebase, e o endereço entra aqui quando ele for publicado.
+O app está publicado em <https://gabrielhenriqueaf.github.io/primeiro-treino/>. Abra no celular e siga o convite para colocar na tela inicial. O endereço usa o primeiro nome do app, Primeiro Treino. Ele continua assim para não quebrar o ícone de quem já instalou.
 
 ## Ligar o app no seu computador
 
@@ -60,7 +60,7 @@ npm run preparar
 
 ## Publicar uma mudança
 
-O código fica guardado no GitHub, em um repositório privado. O **git** é o histórico de versões: guarda cada mudança e permite voltar atrás.
+O código fica guardado no GitHub, e o site é montado a partir dele. O **git** é o histórico de versões: guarda cada mudança e permite voltar atrás.
 
 Depois de testar no computador e de rodar `npm run preparar`, digite no terminal, um por vez:
 
@@ -76,11 +76,9 @@ git commit -m "Escreva aqui o que mudou"
 git push
 ```
 
-O primeiro separa as mudanças, o segundo guarda no histórico e o terceiro envia ao GitHub. Isso não muda o site.
+O primeiro separa as mudanças, o segundo guarda no histórico e o terceiro envia. O site muda em um ou dois minutos. No celular, a novidade aparece na segunda vez que o app for aberto.
 
-Quem mostra o site é o Firebase. Ele publica só a pasta `site`, montada sozinha com o que o navegador precisa. Testes, estudos e anotações ficam de fora. No celular, a novidade aparece na segunda vez que o app for aberto.
-
-Mesmo com o repositório privado, não coloque senhas nem dados de pessoas nesta pasta.
+**O repositório é público.** Não coloque senhas nem dados de pessoas nesta pasta. Se ele virar privado no plano grátis, o GitHub tira o site do ar.
 
 ## O que tem em cada pasta
 

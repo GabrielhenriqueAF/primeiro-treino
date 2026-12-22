@@ -1,5 +1,5 @@
-// Monta a pasta site/: a cópia do app que vai para a internet, só com o que o navegador precisa.
-// Testes, estudos, ferramentas e anotações ficam de fora. O Firebase roda este arquivo sozinho antes de publicar.
+// Monta a pasta site/: uma cópia do app só com o que ele precisa para abrir.
+// Testes, estudos, ferramentas e anotações ficam de fora. Serve para o APK e para publicar em outra hospedagem.
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

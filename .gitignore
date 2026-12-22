@@ -5,6 +5,5 @@ docs/superpowers/
 node_modules/
 __pycache__/
 
-# Cópia montada para publicar. É refeita a cada publicação.
+# Cópia montada do app. É refeita quando precisa.
 site/
-.firebase/
