@@ -203,7 +203,8 @@ a.botao { text-decoration: none; }
 .guiado-corpo > .apoio + .botao { margin-top: 14px; }
 
 /* ---------- Boas-vindas e perguntas ---------- */
-.boas-vindas { min-height: 100dvh; display: grid; grid-template-rows: 1fr auto; background: var(--papel); }
+.boas-vindas { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; background: var(--papel); }
+.nome-do-app { display: flex; align-items: center; gap: 10px; padding: calc(16px + env(safe-area-inset-top)) var(--lado) 0; font-size: 21px; font-weight: 700; }
 .boas-vindas .animacao { max-height: none; align-self: center; }
 .boas-vindas > div:last-child { padding: 0 var(--lado) calc(24px + env(safe-area-inset-bottom)); }
 .boas-vindas h1 { font-size: 38px; }
@@ -385,7 +386,7 @@ h1:focus { outline: none; }
 .numeros b { display: block; color: var(--tinta); font-size: 34px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .abrindo { max-width: 480px; margin: 0 auto; padding: 72px var(--lado); display: grid; gap: 16px; }
 /* Celular baixo: a animação encolhe para o campo de peso aparecer sem rolar. */
-@media (max-height: 700px) { .animacao { max-height: 21dvh; } .guiado-corpo h1 { font-size: 24px; } }
+@media (max-height: 700px) { .animacao { max-height: 21dvh; } .guiado-corpo h1 { font-size: 24px; } .boas-vindas .animacao { max-height: 27dvh; } .boas-vindas h1 { font-size: 32px; } }
 .ajustes-topo { padding: 0; margin: 0 0 2px -12px; }
 .titulo-cartao { padding-top: 14px; }
 .titulo-cartao + .apoio { margin-top: 4px; font-size: 15px; }

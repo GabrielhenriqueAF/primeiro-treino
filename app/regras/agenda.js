@@ -93,7 +93,7 @@ function primeiroEvento({ dias, hora }, hoje) {
 /** Abre o Google Agenda com o evento preenchido. Só vão o título, os dias e a hora. */
 export function linkGoogle(agenda, hoje, fuso) {
   const { inicio, fim, regra } = primeiroEvento(agenda, hoje);
-  const p = new URLSearchParams({ action: 'TEMPLATE', text: 'Treino', dates: `${inicio}/${fim}`, recur: regra, details: 'Lembrete criado pelo Primeiro Treino.' });
+  const p = new URLSearchParams({ action: 'TEMPLATE', text: 'Treino', dates: `${inicio}/${fim}`, recur: regra, details: 'Lembrete criado pelo Gymling.' });
   if (fuso) p.set('ctz', fuso);
   return `https://calendar.google.com/calendar/render?${p}`;
 }
@@ -103,7 +103,7 @@ export function arquivoIcs(agenda, hoje, { minutosAntes = 30, agora = new Date()
   const { inicio, fim, regra } = primeiroEvento(agenda, hoje);
   const carimbo = agora.toISOString().replace(/[-:]|\.\d+/g, '');
   return [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Primeiro Treino//PT-BR', 'BEGIN:VEVENT', `UID:${carimbo}@primeiro-treino`, `DTSTAMP:${carimbo}`,
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gymling//PT-BR', 'BEGIN:VEVENT', `UID:${carimbo}@primeiro-treino`, `DTSTAMP:${carimbo}`,
     `DTSTART:${inicio}`, `DTEND:${fim}`, regra, 'SUMMARY:Treino', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Hora do treino', `TRIGGER:-PT${minutosAntes}M`, 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR', '',
   ].join('\r\n');

@@ -17,7 +17,7 @@ import { FolhaLembrete, textoDaAgenda } from './lembrete.js';
 
 export async function salvarCopia(estado) {
   const hoje = hojeLocal();
-  if (await entregarArquivo(gerarBackup({ ...estado, ultimoBackup: hoje }), `primeiro-treino-${hoje}.json`)) mudar((e) => ({ ...e, ultimoBackup: hoje }));
+  if (await entregarArquivo(gerarBackup({ ...estado, ultimoBackup: hoje }), `gymling-${hoje}.json`)) mudar((e) => ({ ...e, ultimoBackup: hoje }));
 }
 
 const Linha = ({ nome, texto, aoTocar }) => html`<li><button onClick=${aoTocar}><span><b>${nome}</b>${texto && html`<small>${texto}</small>`}</span><${Icone} nome="avancar" /></button></li>`;

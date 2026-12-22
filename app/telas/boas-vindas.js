@@ -26,7 +26,7 @@ export function BoasVindas() {
       <p class="apoio pequeno">Sem instalar, o Safari pode apagar seus treinos depois de alguns dias sem uso.</p></main>`;
 
   const comecar = () => setEtapa(dentroDeOutroApp ? 'navegador' : iphone && !instalado ? 'instalar' : 'perguntas');
-  return html`<main class="boas-vindas"><${Animacao} id="leg-press" nome="Leg press" />
+  return html`<main class="boas-vindas"><p class="nome-do-app"><img src="./icones/icone.svg" alt="" width="40" height="40" />Gymling</p><${Animacao} id="leg-press" nome="Leg press" />
     <div><h1>Nunca treinou? Comece por aqui.</h1>
       <p class="apoio">O app diz qual aparelho usar, mostra o movimento e conta as séries com você.</p>
       <button class="botao" onClick=${comecar}>Montar meu treino</button>

@@ -43,7 +43,7 @@ function rotaAtual() {
 /** Os dados guardados vieram com defeito. Nada é apagado sem a pessoa saber. */
 const DadosComDefeito = ({ bruto, aoSeguir }) => html`<main class="pergunta"><h1>Não consegui ler seus treinos salvos</h1>
   <p class="apoio">O arquivo guardado neste aparelho está com defeito. Baixe uma cópia dele antes de seguir, porque alguém com experiência pode conseguir recuperar.</p>
-  <button class="botao" onClick=${() => entregarArquivo(bruto, 'primeiro-treino-com-defeito.json')}>Baixar o que estava salvo</button>
+  <button class="botao" onClick=${() => entregarArquivo(bruto, 'gymling-com-defeito.json')}>Baixar o que estava salvo</button>
   <button class="botao texto" onClick=${aoSeguir}>Começar de novo</button>
   <p class="apoio pequeno">Se você tem uma cópia salva, comece de novo e traga ela em Ajustes.</p></main>`;
 
@@ -56,7 +56,7 @@ function Protegido() {
   return html`<div class="coluna"><main class="pergunta"><h1>Esta tela deu problema</h1>
     <p class="apoio">Seus dados continuam salvos neste aparelho. Abra de novo. Se repetir, baixe uma cópia e comece do zero.</p>
     <button class="botao" onClick=${recarregar}>Abrir de novo</button>
-    <button class="botao claro" onClick=${() => entregarArquivo(gerarBackup(estadoAtual()), 'primeiro-treino-copia.json')}>Baixar uma cópia</button>
+    <button class="botao claro" onClick=${() => entregarArquivo(gerarBackup(estadoAtual()), 'gymling-copia.json')}>Baixar uma cópia</button>
     ${certeza ? html`<p class="aviso">Isso apaga treinos, presenças e comida deste aparelho. Não dá para desfazer.</p><button class="botao claro" onClick=${() => { mudar(estadoInicial); recarregar(); }}>Apagar e começar do zero</button>`
       : html`<button class="botao texto" onClick=${() => setCerteza(true)}>Começar do zero</button>`}</main></div>`;
 }

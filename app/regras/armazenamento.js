@@ -7,6 +7,7 @@ import { diasEntre } from './datas.js';
 import { maxDias } from './respostas.js';
 import { encerrar } from './sessao.js';
 
+/** O primeiro nome do app. Não mude: é onde estão os treinos de quem já usa, e o que identifica as cópias salvas. */
 export const CHAVE = 'primeiro-treino';
 export const CHAVE_CORROMPIDO = 'primeiro-treino-corrompido';
 const VERSAO = 1;

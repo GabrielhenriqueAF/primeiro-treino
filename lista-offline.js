@@ -1,5 +1,5 @@
 // Gerado por "npm run preparar". Não edite.
-self.VERSAO = '37b3afedcbdd';
+self.VERSAO = '3034b37ca61f';
 self.VERSAO_MIDIA = 'fccbf16c1767';
 self.CASCA = [
  "app/aparelho.js",
@@ -50,6 +50,7 @@ self.CASCA = [
  "icones/32.png",
  "icones/512-recorte.png",
  "icones/512.png",
+ "icones/icone.svg",
  "index.html",
  "manifest.webmanifest",
  "midia/parado/assisted-chest-dip.webp",

@@ -1,10 +1,10 @@
-# Primeiro Treino
+# Gymling
 
 App de treino para quem nunca treinou. Pergunta o que a pessoa quer desenvolver, em quantos dias e em quanto tempo, e monta a semana em treinos A, B, C..., com um calendário do que já foi e do que vem. Mostra qual aparelho usar, ensina o movimento com animação, conta as séries, marca a presença na academia e calcula a proteína do dia. Funciona sem cadastro: os dados ficam só no aparelho de cada pessoa.
 
 ## Usar no celular
 
-O app está publicado em <https://gabrielhenriqueaf.github.io/primeiro-treino/>. Abra no celular e siga o convite para colocar na tela inicial.
+O app está publicado em <https://gabrielhenriqueaf.github.io/primeiro-treino/>. Abra no celular e siga o convite para colocar na tela inicial. O endereço usa o primeiro nome do app, Primeiro Treino. Ele continua assim para não quebrar o ícone de quem já instalou.
 
 ## Ligar o app no seu computador
 
