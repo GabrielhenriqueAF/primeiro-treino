@@ -4,3 +4,7 @@
 docs/superpowers/
 node_modules/
 __pycache__/
+
+# Cópia montada para publicar. É refeita a cada publicação.
+site/
+.firebase/

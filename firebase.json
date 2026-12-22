@@ -1,0 +1,10 @@
+{
+  "hosting": {
+    "public": "site",
+    "predeploy": ["node ferramentas/montar-site.mjs"],
+    "headers": [
+      { "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+      { "source": "**/*.@(html|js|css|webmanifest)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+    ]
+  }
+}
