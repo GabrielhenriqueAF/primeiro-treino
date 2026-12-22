@@ -2,9 +2,13 @@
 
 App de treino para quem nunca treinou. Mostra qual aparelho usar, ensina o movimento com animação, conta as séries, marca a presença na academia e calcula a proteína do dia. Funciona sem cadastro: os dados ficam só no aparelho de cada pessoa.
 
+## Usar no celular
+
+O app está publicado em <https://gabrielhenriqueaf.github.io/primeiro-treino/>. Abra no celular e siga o convite para colocar na tela inicial.
+
 ## Ligar o app no seu computador
 
-Por enquanto o app só roda no seu computador. Ninguém de fora enxerga.
+Serve para testar mudanças antes de publicar. Ninguém de fora enxerga.
 
 1. Abra a pasta **Treino** no Explorador de Arquivos.
 2. Clique com o botão direito num espaço vazio e escolha **Abrir no Terminal**. O terminal é a janela em que se digitam comandos.
@@ -48,6 +52,28 @@ Depois de mudar qualquer arquivo do app, rode o comando abaixo. Ele atualiza a l
 ```powershell
 npm run preparar
 ```
+
+## Publicar uma mudança
+
+O código fica guardado no GitHub, e o site é montado a partir dele. O **git** é o histórico de versões: guarda cada mudança e permite voltar atrás.
+
+Depois de testar no computador e de rodar `npm run preparar`, digite no terminal, um por vez:
+
+```powershell
+git add -A
+```
+
+```powershell
+git commit -m "Escreva aqui o que mudou"
+```
+
+```powershell
+git push
+```
+
+O primeiro separa as mudanças, o segundo guarda no histórico e o terceiro envia. O site muda em um ou dois minutos. No celular, a novidade aparece na segunda vez que o app for aberto.
+
+**O repositório é público.** Não coloque senhas nem dados de pessoas nesta pasta.
 
 ## O que tem em cada pasta
 
