@@ -1,0 +1,125 @@
+# Alimentos comuns: aparecem primeiro na busca, com nome popular e medida caseira.
+# código ; nome no app ; medidas (singular/plural=gramas), separadas por |
+# O código é o número da tabela TACO. "usda:" traz os valores por 100 g da base do USDA (número, kcal, proteína, carbo, gordura).
+# As medidas são aproximadas: tamanho de fruta e de colher muda de casa para casa.
+3 ; Arroz branco cozido ; colher/colheres de servir=45 | colher/colheres de sopa=25
+1 ; Arroz integral cozido ; colher/colheres de servir=45 | colher/colheres de sopa=25
+561 ; Feijão carioca cozido ; concha/conchas=85 | colher/colheres de sopa=17
+567 ; Feijão preto cozido ; concha/conchas=85 | colher/colheres de sopa=17
+577 ; Lentilha cozida ; concha/conchas=85 | colher/colheres de sopa=18
+usda:169737,158,5.8,30.9,0.93 ; Macarrão cozido ; pegador/pegadores=110 | colher/colheres de sopa=25
+542 ; Macarrão à bolonhesa ; pegador/pegadores=110
+39 ; Macarrão instantâneo (miojo) ; pacote/pacotes=80
+533 ; Cuscuz de milho ; pedaço médio/pedaços médios=85
+551 ; Tapioca com manteiga ; unidade/unidades=80
+62 ; Polenta ; pedaço médio/pedaços médios=70
+7 ; Aveia em flocos ; colher/colheres de sopa=15
+25 ; Cereal de milho ; xícara/xícaras=30
+131 ; Farofa ; colher/colheres de sopa=15
+53 ; Pão francês ; unidade/unidades=50
+52 ; Pão de forma integral ; fatia/fatias=25
+140 ; Pão de queijo ; unidade média/unidades médias=40 | unidade pequena/unidades pequenas=20
+13 ; Biscoito cream cracker ; unidade/unidades=7
+8 ; Biscoito de maisena ; unidade/unidades=5
+9 ; Biscoito recheado de chocolate ; unidade/unidades=13
+16 ; Bolo de chocolate ; fatia/fatias=60
+61 ; Pipoca com óleo ; tigela pequena/tigelas pequenas=25
+488 ; Ovo cozido ; unidade/unidades=50
+490 ; Ovo frito ; unidade/unidades=50
+486 ; Clara de ovo cozida ; unidade/unidades=33
+484 ; Omelete de queijo ; omelete de 2 ovos/omeletes de 2 ovos=130
+410 ; Peito de frango grelhado ; filé médio/filés médios=100
+408 ; Peito de frango cozido ; filé médio/filés médios=100 | colher de sopa, desfiado/colheres de sopa, desfiado=20
+413 ; Sobrecoxa de frango assada, sem pele ; unidade/unidades=65
+396 ; Coxa de frango assada, com pele ; unidade/unidades=40
+401 ; Frango à milanesa ; filé médio/filés médios=120
+326 ; Carne moída cozida ; colher/colheres de sopa=25
+377 ; Bife de patinho grelhado ; bife médio/bifes médios=100
+370 ; Bife de alcatra grelhado ; bife médio/bifes médios=100
+346 ; Contrafilé grelhado, sem gordura ; bife médio/bifes médios=100
+381 ; Picanha grelhada, com gordura ; fatia média/fatias médias=60
+429 ; Bisteca de porco grelhada ; unidade média/unidades médias=80
+432 ; Lombo de porco assado ; fatia média/fatias médias=60
+423 ; Linguiça de porco grelhada ; gomo/gomos=60
+420 ; Linguiça de frango grelhada ; gomo/gomos=60
+417 ; Hambúrguer de carne grelhado ; unidade pequena/unidades pequenas=56
+usda:175177,128,26.2,0,2.65 ; Tilápia grelhada ; filé médio/filés médios=100
+301 ; Merluza assada ; filé médio/filés médios=100
+317 ; Salmão grelhado ; filé médio/filés médios=100
+277 ; Atum em lata ; lata, sem o óleo/latas, sem o óleo=120 | colher/colheres de sopa=20
+319 ; Sardinha em lata ; lata, sem o óleo/latas, sem o óleo=84
+438 ; Presunto ; fatia/fatias=15
+424 ; Mortadela ; fatia/fatias=15
+usda:171265,61,3.15,4.8,3.25 ; Leite integral ; copo de 200 ml/copos de 200 ml=206
+usda:171267,50,3.3,4.8,1.98 ; Leite semidesnatado ; copo de 200 ml/copos de 200 ml=206
+usda:171269,34,3.37,4.96,0.08 ; Leite desnatado ; copo de 200 ml/copos de 200 ml=206
+459 ; Leite em pó integral ; colher/colheres de sopa=13
+448 ; Iogurte natural ; pote/potes=170
+449 ; Iogurte natural desnatado ; pote/potes=170
+463 ; Queijo muçarela ; fatia/fatias=20
+467 ; Queijo prato ; fatia/fatias=20
+461 ; Queijo minas frescal ; fatia média/fatias médias=30
+469 ; Ricota ; fatia média/fatias médias=35
+usda:172179,98,11.1,3.38,4.3 ; Queijo cottage ; colher/colheres de sopa=25
+468 ; Requeijão cremoso ; colher/colheres de sopa=30
+usda:173180,352,78.1,6.25,1.56 ; Whey protein (valor médio) ; dosador/dosadores=30
+182 ; Banana prata ; unidade média/unidades médias=70
+179 ; Banana nanica ; unidade média/unidades médias=90
+222 ; Maçã ; unidade média/unidades médias=130
+214 ; Laranja pera ; unidade média/unidades médias=140
+226 ; Mamão papaia ; metade/metades=140
+225 ; Mamão formosa ; fatia média/fatias médias=170
+164 ; Abacaxi ; fatia média/fatias médias=75
+235 ; Melancia ; fatia média/fatias médias=200
+236 ; Melão ; fatia média/fatias médias=90
+239 ; Morango ; unidade/unidades=12
+163 ; Abacate ; colher/colheres de sopa=45
+228 ; Manga ; metade/metades=130
+251 ; Mexerica (tangerina) ; unidade média/unidades médias=110
+256 ; Uva ; cacho pequeno/cachos pequenos=170
+168 ; Açaí puro, polpa ; pacote/pacotes=100
+167 ; Açaí com xarope de guaraná ; copo de 300 ml/copos de 300 ml=300
+91 ; Batata cozida ; unidade média/unidades médias=140 | colher/colheres de sopa=30
+88 ; Batata-doce cozida ; pedaço médio/pedaços médios=100
+93 ; Batata frita ; porção pequena/porções pequenas=80
+129 ; Mandioca cozida ; pedaço médio/pedaços médios=100
+64 ; Abóbora cozida ; colher/colheres de sopa=36
+109 ; Cenoura cozida ; colher/colheres de sopa=25
+100 ; Brócolis cozido ; colher/colheres de sopa=20
+116 ; Couve refogada ; colher/colheres de sopa=20
+112 ; Chuchu cozido ; colher/colheres de sopa=25
+97 ; Beterraba cozida ; colher/colheres de sopa=20
+78 ; Alface ; folha média/folhas médias=10
+157 ; Tomate ; fatia média/fatias médias=15 | unidade média/unidades médias=100
+45 ; Milho verde em lata ; colher/colheres de sopa=24
+usda:173757,164,8.86,27.4,2.59 ; Grão-de-bico cozido ; colher/colheres de sopa=22
+584 ; Tofu ; fatia média/fatias médias=30
+260 ; Azeite de oliva ; colher/colheres de sopa=12 | colher/colheres de chá=4
+272 ; Óleo de soja ; colher/colheres de sopa=12 | colher/colheres de chá=4
+261 ; Manteiga ; colher/colheres de chá=5
+265 ; Margarina ; colher/colheres de chá=5
+524 ; Maionese ; colher/colheres de sopa=20
+494 ; Açúcar ; colher/colheres de chá=5 | colher/colheres de sopa=15
+507 ; Mel ; colher/colheres de sopa=15
+491 ; Achocolatado em pó ; colher/colheres de sopa=15
+495 ; Chocolate ao leite ; quadradinho/quadradinhos=6
+501 ; Doce de leite ; colher/colheres de sopa=20
+579 ; Paçoca ; unidade/unidades=20
+558 ; Amendoim torrado ; punhado/punhados=30
+usda:174266,598,22.2,22.3,51.4 ; Pasta de amendoim ; colher/colheres de sopa=15
+589 ; Castanha-do-pará ; unidade/unidades=4
+588 ; Castanha-de-caju ; punhado/punhados=30
+471 ; Café sem açúcar ; xícara pequena/xícaras pequenas=50
+215 ; Suco de laranja natural ; copo de 200 ml/copos de 200 ml=200
+480 ; Refrigerante de cola ; copo de 200 ml/copos de 200 ml=200 | lata/latas=350
+481 ; Refrigerante de guaraná ; copo de 200 ml/copos de 200 ml=200 | lata/latas=350
+478 ; Água de coco ; copo de 200 ml/copos de 200 ml=200
+474 ; Cerveja ; lata/latas=350
+540 ; Feijoada ; concha/conchas=120
+537 ; Estrogonofe de carne ; colher/colheres de servir=60
+538 ; Estrogonofe de frango ; colher/colheres de servir=60
+556 ; Yakisoba ; prato/pratos=300
+386 ; Coxinha de frango ; unidade de padaria/unidades de padaria=110 | unidade de festa/unidades de festa=20
+56 ; Pastel de carne frito ; unidade/unidades=60
+58 ; Pastel de queijo frito ; unidade/unidades=60
+usda:170317,268,10.4,29,12.3 ; Pizza de queijo ; fatia/fatias=110

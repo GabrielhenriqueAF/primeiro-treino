@@ -1,0 +1,5 @@
+# Anotações de trabalho e configuração deste computador: não vão para a internet.
+.superpowers/
+.claude/
+docs/superpowers/
+node_modules/

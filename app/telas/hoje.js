@@ -1,0 +1,93 @@
+import { html, useState } from '../lib/preact-htm.js';
+import { FICHAS } from '../dados/exercicios.js';
+import { mudar, usarLoja } from '../loja.js';
+import { somarDia } from '../regras/alimentos.js';
+import { lembrarCopia } from '../regras/armazenamento.js';
+import { NOME_TREINO } from '../regras/catalogo.js';
+import { hojeLocal } from '../regras/datas.js';
+import { proximaData, resumoSemana, semanasSeguidas, situacaoHoje } from '../regras/frequencia.js';
+import { calcularMetas } from '../regras/nutricao.js';
+import { avaliarSeguranca } from '../regras/seguranca.js';
+import { iniciarSessao, preverTreino } from '../regras/sessao.js';
+import { dataPorExtenso, plural, tempoEstimado } from '../textos.js';
+import { salvarCopia } from './ajustes.js';
+import { Calendario } from './calendario.js';
+import { AvisoDePoucos, Barra, Icone, ir } from './comum.js';
+import { Liberacao } from './perguntas.js';
+
+const comecar = () => { mudar((e) => iniciarSessao(e, FICHAS, new Date())); ir('sessao'); };
+
+const Fila = ({ itens }) => html`<ul class="fila" aria-label="Exercícios de hoje">
+  ${itens.map((i) => html`<li key=${i.id}><img src=${`./midia/parado/${i.id}.webp`} alt=${FICHAS[i.id].nome} loading="lazy" /></li>`)}
+</ul>`;
+
+function CartaoTreino({ estado, hoje }) {
+  const [mesmoAssim, setMesmoAssim] = useState(false);
+  const situacao = situacaoHoje(estado, hoje);
+  const { perfil, emAndamento } = estado;
+
+  const { montaTreino, precisaLiberacao } = avaliarSeguranca(perfil);
+  if (!montaTreino)
+    return html`<section class="cartao"><h1>Treine com um professor</h1><p class="apoio" style="margin-top:8px">Este app monta treinos a partir dos 14 anos. Antes disso, um professor ajusta cada exercício para o seu tamanho.</p></section>`;
+  if (precisaLiberacao)
+    return html`<section class="cartao"><h1>Antes, fale com um médico</h1><${Liberacao} /></section>`;
+  if (situacao === 'continuar') {
+    const feitos = Math.max(0, emAndamento.passo);
+    return html`<section class="cartao cartao-treino"><${Fila} itens=${emAndamento.itens} />
+      <div class="texto-cartao"><h1>${NOME_TREINO[emAndamento.treino]} em andamento</h1>
+        <p class="apoio">${feitos} de ${plural(emAndamento.itens.length, 'exercício feito', 'exercícios feitos')}</p>
+        <button class="botao" onClick=${() => ir('sessao')}>Continuar treino</button></div></section>`;
+  }
+  if (situacao === 'concluido')
+    return html`<section class="cartao"><h1>Treino de hoje feito</h1>
+      <p class="apoio">Agora descanse. O próximo é ${dataPorExtenso(proximaData(perfil, hoje))}.</p></section>`;
+  if (situacao === 'descanso' && !mesmoAssim)
+    return html`<section class="cartao"><h1>Dia de descanso</h1>
+      <p class="apoio">Você treinou o corpo inteiro ontem. É no descanso que o músculo se recupera e fica mais forte. Volte amanhã.</p>
+      <button class="botao texto" onClick=${() => setMesmoAssim(true)}>Quero treinar mesmo assim</button></section>`;
+
+  const { treino, itens } = preverTreino(estado, FICHAS, hoje);
+  return html`<section class="cartao cartao-treino"><${Fila} itens=${itens} />
+    <div class="texto-cartao"><h1>${NOME_TREINO[treino]}</h1>
+      <p class="apoio">${plural(itens.length, 'exercício', 'exercícios')}, uns ${tempoEstimado(itens)} minutos</p>
+      <${AvisoDePoucos} itens=${itens} />
+      ${itens.length > 0 && html`<button class="botao" onClick=${comecar}>${perfil.local === 'A' ? 'Cheguei na academia' : 'Vou treinar agora'}</button>`}</div></section>`;
+}
+
+const LETRAS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+function CartaoSemana({ estado, hoje }) {
+  const { feitos, meta, dias } = resumoSemana(estado.checkins, hoje, estado.perfil.dias);
+  const seguidas = semanasSeguidas(estado.checkins, hoje, meta);
+  const [aberto, setAberto] = useState(false);
+  return html`<section class="cartao"><div class="linha-titulo"><h2>Sua semana</h2><b>${feitos} de ${meta}</b></div>
+    <ol class="semana">${dias.map((d, i) => html`<li key=${d.data} class=${`dia ${d.marcado ? 'marcado' : ''} ${d.futuro ? 'futuro' : ''} ${d.data === hoje ? 'hoje' : ''}`}>
+      <i>${d.marcado && html`<${Icone} nome="certo" />`}</i><span aria-hidden="true">${LETRAS[i]}</span>
+      <span class="so-leitor">${dataPorExtenso(d.data)}: ${d.marcado ? 'você foi' : 'sem presença'}</span></li>`)}</ol>
+    ${seguidas > 0 && html`<p class="sequencia">${plural(seguidas, 'semana seguida', 'semanas seguidas')} cumprindo a meta</p>`}
+    <button class="botao texto" onClick=${() => setAberto(true)}>Ver calendário</button>
+    ${aberto && html`<${Calendario} estado=${estado} hoje=${hoje} aoFechar=${() => setAberto(false)} />`}</section>`;
+}
+
+function CartaoComida({ estado, hoje }) {
+  const metas = calcularMetas(estado.perfil);
+  if (!metas.ok) return null;
+  const { p } = somarDia(estado.diario[hoje]);
+  const falta = Math.max(0, Math.round(metas.proteina - p));
+  return html`<section class="cartao"><div class="linha-titulo"><h2>Proteína de hoje</h2><b>${Math.round(p)} de ${metas.proteina} g</b></div>
+    <${Barra} valor=${p} total=${metas.proteina} rotulo="Proteína de hoje" />
+    <p class="apoio">${falta ? `Faltam ${falta} g. É a proteína que constrói o músculo.` : 'Meta de proteína alcançada.'}</p></section>`;
+}
+
+export function Hoje() {
+  const { estado } = usarLoja();
+  const hoje = hojeLocal();
+  return html`<main class="tela">
+    <header class="topo"><p class="apoio">${dataPorExtenso(hoje)}</p>
+      <button class="icone-botao" aria-label="Ajustes" onClick=${() => ir('ajustes')}><${Icone} nome="ajustes" /></button></header>
+    <${CartaoTreino} estado=${estado} hoje=${hoje} />
+    <${CartaoSemana} estado=${estado} hoje=${hoje} />
+    <${CartaoComida} estado=${estado} hoje=${hoje} />
+    ${lembrarCopia(estado, hoje) && html`<section class="cartao"><h2>Guarde uma cópia dos seus treinos</h2><p class="apoio" style="margin-top:6px">Eles ficam só neste celular. Leva um toque.</p>
+      <button class="botao claro" onClick=${() => salvarCopia(estado)}>Salvar cópia</button></section>`}
+  </main>`;
+}

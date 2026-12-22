@@ -1,0 +1,71 @@
+# Primeiro Treino
+
+App de treino para quem nunca treinou. Mostra qual aparelho usar, ensina o movimento com animação, conta as séries, marca a presença na academia e calcula a proteína do dia. Funciona sem cadastro: os dados ficam só no aparelho de cada pessoa.
+
+## Ligar o app no seu computador
+
+Por enquanto o app só roda no seu computador. Ninguém de fora enxerga.
+
+1. Abra a pasta **Treino** no Explorador de Arquivos.
+2. Clique com o botão direito num espaço vazio e escolha **Abrir no Terminal**. O terminal é a janela em que se digitam comandos.
+3. Digite o comando abaixo e aperte Enter. Ele liga um pequeno servidor, que é o programa que entrega o site ao navegador.
+
+```powershell
+npm start
+```
+
+4. Abra o navegador em <http://localhost:5173>. "localhost" é o endereço do seu próprio computador.
+5. Para desligar, volte ao terminal e aperte **Ctrl + C**.
+
+Para ver o app já com alguns treinos fictícios, abra <http://localhost:5173/?exemplo>. Nada do que você fizer ali é salvo.
+
+**Se der erro "EADDRINUSE":** o app já está ligado em outra janela. Use aquela, ou feche-a e tente de novo.
+
+## Conferir se está tudo certo
+
+Os testes são uma lista de perguntas que o computador responde sozinho, como "quem marcou dor no ombro recebe exercício de ombro?". Rode sempre que mudar algo:
+
+```powershell
+npm test
+```
+
+No fim deve aparecer `fail 0`. Se aparecer outro número, a linha com ✖ diz o que quebrou.
+
+## Onde mudar cada coisa
+
+| Quero mudar | Arquivo |
+|---|---|
+| Quais exercícios entram em cada treino | `app/regras/catalogo.js`, na parte `PLANOS` |
+| Quais aparelhos aparecem na troca | `app/regras/catalogo.js`, na parte `GRUPOS` |
+| O que sai para quem tem incômodo | `app/regras/catalogo.js`, na parte `VETOS` |
+| O texto que explica um exercício | `app/dados/exercicios.js` |
+| Nomes e medidas dos alimentos comuns | `ferramentas/alimentos-comuns.txt` (depois é preciso gerar a tabela de novo) |
+| A conta de calorias e proteína | `app/regras/nutricao.js` |
+| Cores e tamanhos | `estilo.css` |
+
+Depois de mudar qualquer arquivo do app, rode o comando abaixo. Ele atualiza a lista do que o celular guarda para funcionar sem internet. Sem isso, quem já usa o app não recebe a mudança.
+
+```powershell
+npm run preparar
+```
+
+## O que tem em cada pasta
+
+- `app/regras`: as decisões (que treino montar, quando subir o peso, quanta proteína).
+- `app/telas`: o que aparece na tela.
+- `app/dados`: exercícios e alimentos.
+- `midia`: as 91 animações.
+- `testes`: as conferências automáticas.
+- `docs`: os estudos usados e a conferência das animações.
+- `licencas`: as licenças do que usamos de outras pessoas.
+- `ferramentas`: programas que geram partes do app. Não vão para o celular.
+
+## Antes de divulgar para muita gente
+
+Montar treino e dieta são atividades de profissões regulamentadas. Peça a um profissional de educação física e a um nutricionista que revisem os treinos e os textos. As listas de incômodos merecem o olhar de um fisioterapeuta.
+
+## Créditos
+
+- Animações: [Open Exercises Dataset](https://github.com/laurentwu/open-exercises-dataset), de Laurent Wu, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br). Feitas por inteligência artificial e conferidas para este app.
+- Alimentos: tabela TACO, NEPA/UNICAMP, pelo projeto [taco-api](https://github.com/raulfdm/taco-api) (MIT), e [FoodData Central](https://fdc.nal.usda.gov/), USDA.
+- Programação: Preact e htm.
