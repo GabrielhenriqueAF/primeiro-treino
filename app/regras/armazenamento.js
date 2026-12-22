@@ -1,6 +1,8 @@
 // Guarda tudo no próprio aparelho. Nada sai daqui.
 
-import { ESCADAS, GRUPOS, NOME_TREINO, VETOS } from './catalogo.js';
+import { agendaServe } from './agenda.js';
+import { ESCADAS, FOCOS, GRUPOS, NOME_TREINO, VETOS } from './catalogo.js';
+import { PRAZOS } from './ciclo.js';
 import { diasEntre } from './datas.js';
 import { encerrar } from './sessao.js';
 
@@ -28,9 +30,27 @@ const ehData = (x) => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x);
 const EXISTE = new Set([...Object.values(GRUPOS).flat().map((x) => x.id), ...Object.values(ESCADAS).flat()]);
 
 const temItens = (s) => ehObjeto(s) && ehData(s.data) && Array.isArray(s.itens) && s.itens.every((i) => ehObjeto(i) && typeof i.id === 'string' && Array.isArray(i.series) && i.series.every(ehObjeto));
+const OBJETIVOS = ['gordura', 'musculo', 'saude'];
 /** Sem estas respostas não dá para montar treino com segurança: o app pergunta de novo. */
-const perfilServe = (p) => ehObjeto(p) && ['A', 'H', 'N'].includes(p.local) && [2, 3, 4].includes(p.dias) && Number.isFinite(p.idade)
-  && ['gordura', 'musculo', 'saude'].includes(p.objetivo) && Array.isArray(p.saude) && Array.isArray(p.incomodos) && p.incomodos.every((i) => Object.hasOwn(VETOS, i));
+const perfilServe = (p) => ehObjeto(p) && ['A', 'H', 'N'].includes(p.local) && [2, 3, 4, 5].includes(p.dias) && Number.isFinite(p.idade)
+  && OBJETIVOS.includes(p.objetivo) && Array.isArray(p.saude) && Array.isArray(p.incomodos) && p.incomodos.every((i) => Object.hasOwn(VETOS, i));
+/** Perfis da primeira versão não tinham foco, agenda nem prazo. */
+const completarPerfil = (p) => ({
+  ...p,
+  focos: Array.isArray(p.focos) ? p.focos.filter((f) => f === 'seios' || Object.hasOwn(FOCOS, f)) : [],
+  agenda: agendaServe(p.agenda) ? p.agenda : null,
+  prazo: PRAZOS.includes(p.prazo) ? p.prazo : null,
+  objetivoEscolhido: OBJETIVOS.includes(p.objetivoEscolhido) ? p.objetivoEscolhido : null,
+  inicioCiclo: ehData(p.inicioCiclo) ? p.inicioCiclo : null,
+});
+/** O glúteo já foi parte do grupo "atrás da coxa". */
+const DE_GLUTEO = new Set([...GRUPOS.gluteo.map((x) => x.id), ...ESCADAS.quadril]);
+const acertarGrupo = (i) => (i.grupo === 'post' && DE_GLUTEO.has(i.id) && !GRUPOS.post.some((x) => x.id === i.id) ? { ...i, grupo: 'gluteo' } : i);
+/** Uma troca só vale entre exercícios do mesmo músculo. As antigas entre glúteo e coxa ficaram sem efeito. */
+const doMesmoMusculo = (escolhido, vaga) => Object.values(GRUPOS).some((grupo) => {
+  const ids = grupo.map((x) => x.id);
+  return ids.includes(escolhido) && (ESCADAS[vaga] ?? [vaga]).some((x) => ids.includes(x));
+});
 const treinoServe = (s) => temItens(s) && Number.isInteger(s.passo) && Number.isFinite(s.inicio) && Number.isFinite(s.ultimoToque)
   && Array.isArray(s.incomodos) && Object.hasOwn(NOME_TREINO, s.treino) && s.itens.every((i) => Number.isInteger(i.previstas) && Object.hasOwn(GRUPOS, i.grupo));
 
@@ -46,16 +66,16 @@ function conferir(bruto) {
   if (!listas.every((c) => Array.isArray(e[c])) || !objetos.every((c) => ehObjeto(e[c]))) return null;
   const estado = {
     ...e,
-    perfil: perfilServe(e.perfil) ? e.perfil : null,
+    perfil: perfilServe(e.perfil) ? completarPerfil(e.perfil) : null,
     degraus: { ...inicial.degraus, ...filtrar(e.degraus, (v) => Number.isInteger(v) && v >= 0) },
     progresso: filtrar(e.progresso, ehObjeto),
-    preferidos: filtrar(e.preferidos, (v) => typeof v === 'string'),
+    preferidos: filtrar(e.preferidos, doMesmoMusculo),
     bloqueados: e.bloqueados.filter((x) => typeof x === 'string'),
     checkins: e.checkins.filter(ehData),
     sessoes: e.sessoes.filter(temItens),
     produtos: e.produtos.filter((p) => ehObjeto(p) && typeof p.id === 'string' && typeof p.nome === 'string'),
     diario: Object.fromEntries(Object.entries(e.diario).filter(([d, v]) => ehData(d) && Array.isArray(v)).map(([d, v]) => [d, v.filter((i) => ehObjeto(i) && i.gramas > 0)])),
-    emAndamento: treinoServe(e.emAndamento) ? e.emAndamento : null,
+    emAndamento: treinoServe(e.emAndamento) ? { ...e.emAndamento, itens: e.emAndamento.itens.map(acertarGrupo) } : null,
     ultimoBackup: ehData(e.ultimoBackup) ? e.ultimoBackup : null,
   };
   const sumiu = estado.emAndamento?.itens.some((i) => !EXISTE.has(i.id));

@@ -10,7 +10,8 @@ import { alternativas, montarTreino, nomesDosTreinos, proximoTreino } from './pl
 
 const TOQUE_DUPLO_MS = 700;
 const LIMITE_PARADO_MS = 6 * 3600 * 1000;
-const SESSOES_DE_ADAPTACAO = 6;
+/** Pelo menos 6 treinos, ou duas semanas inteiras de quem treina mais dias. */
+export const sessoesDeAdaptacao = (dias) => Math.max(6, dias * 2);
 const PAUSA_LONGA_DIAS = 14;
 
 const concluidas = (sessoes) => sessoes.filter((s) => s.status === 'concluida');
@@ -20,7 +21,7 @@ export function voltandoDePausa(sessoes, hoje) {
   return !!ultima && diasEntre(ultima.data, hoje) > PAUSA_LONGA_DIAS;
 }
 
-export const seriesBase = (sessoes, hoje) => (concluidas(sessoes).length < SESSOES_DE_ADAPTACAO || voltandoDePausa(sessoes, hoje) ? 2 : 3);
+export const seriesBase = (sessoes, hoje, dias = 3) => (concluidas(sessoes).length < sessoesDeAdaptacao(dias) || voltandoDePausa(sessoes, hoje) ? 2 : 3);
 
 const comSessao = (estado, mudancas) => ({ ...estado, emAndamento: { ...estado.emAndamento, ...mudancas } });
 const trocarItem = (itens, i, ...novos) => [...itens.slice(0, i), ...novos, ...itens.slice(i + 1)];
@@ -32,23 +33,23 @@ function novoItem(estado, fichas, vaga, base) {
 
 function itensDoTreino(estado, fichas, treino, base) {
   const { perfil, bloqueados, degraus, preferidos } = estado;
-  const { local, dias, incomodos } = perfil;
-  return montarTreino({ local, dias, treino, incomodos, bloqueados, degraus, preferidos }).itens.map((v) => novoItem(estado, fichas, v, base));
+  const { local, dias, focos, incomodos } = perfil;
+  return montarTreino({ local, dias, focos, treino, incomodos, bloqueados, degraus, preferidos }).itens.map((v) => novoItem(estado, fichas, v, base));
 }
 
 /** O treino que seria feito hoje, sem começar nada. */
 export function preverTreino(estado, fichas, hoje) {
   const { perfil, sessoes } = estado;
   const treino = proximoTreino(perfil, sessoes);
-  const base = seriesBase(sessoes, hoje);
+  const base = seriesBase(sessoes, hoje, perfil.dias);
   return { treino, base, retorno: voltandoDePausa(sessoes, hoje), itens: itensDoTreino(estado, fichas, treino, base) };
 }
 
 /** Todos os treinos da semana, para a aba Treino. */
 export function planoCompleto(estado, fichas, hoje) {
   const { perfil, sessoes } = estado;
-  const base = seriesBase(sessoes, hoje);
-  return nomesDosTreinos(perfil.local, perfil.dias).map((treino) => ({ treino, itens: itensDoTreino(estado, fichas, treino, base) }));
+  const base = seriesBase(sessoes, hoje, perfil.dias);
+  return nomesDosTreinos(perfil.local, perfil.dias, perfil.focos).map((treino) => ({ treino, itens: itensDoTreino(estado, fichas, treino, base) }));
 }
 
 const contextoDoPlano = ({ perfil, bloqueados }) => ({ local: perfil.local, incomodos: perfil.incomodos, bloqueados });
@@ -187,7 +188,7 @@ export function sentiDor(estado, id = estado.emAndamento.itens[estado.emAndament
   return { ...(n < 0 ? estado : tirar(estado, n)), bloqueados: [...new Set([...estado.bloqueados, id])] };
 }
 
-const GRUPOS_GRANDES = ['quad', 'post', 'peito', 'costas'];
+const GRUPOS_GRANDES = ['quad', 'post', 'gluteo', 'peito', 'costas'];
 export const segundosDeDescanso = (grupo) => (GRUPOS_GRANDES.includes(grupo) ? 90 : 60);
 
 /** Descanso em curso, contado da última série feita. null quando já acabou. */

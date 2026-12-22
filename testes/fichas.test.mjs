@@ -27,3 +27,7 @@ test('os aparelhos que ajudam a subir o corpo estão marcados', () => {
   const comAjuda = Object.keys(FICHAS).filter((id) => FICHAS[id].ajuda).sort();
   assert.deepEqual(comAjuda, Object.keys(FICHAS).filter((id) => id.startsWith('assisted-')).sort());
 });
+test('exercício de casa que usa apoio diz o que usar em casa', () => {
+  const deCasa = new Set(Object.values(GRUPOS).flat().filter((x) => /[HN]/.test(x.locais)).map((x) => x.id));
+  for (const id of deCasa) if (/\bbanco\b/i.test(FICHAS[id].achar)) assert.match(FICHAS[id].achar, /cadeira|sofá|degrau|chão|casa/i, id);
+});

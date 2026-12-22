@@ -71,6 +71,18 @@ test('séries por exercício: 2 nas 6 primeiras, 3 depois, 2 após pausa longa',
   assert.equal(S.seriesBase(s(9, '2026-12-08'), '2026-12-22'), 3);
   assert.equal(S.seriesBase(s(9, '2026-12-07'), '2026-12-22'), 2);
 });
+test('quem treina mais dias tem duas semanas inteiras de adaptação', () => {
+  const s = (n) => Array.from({ length: n }, () => ({ data: '2026-12-21', status: 'concluida' }));
+  assert.equal(S.seriesBase(s(9), '2026-12-22', 5), 2);
+  assert.equal(S.seriesBase(s(10), '2026-12-22', 5), 3);
+  assert.equal(S.seriesBase(s(6), '2026-12-22', 2), 3);
+});
+test('o foco escolhido chega ao plano e ao treino do dia', () => {
+  const e = novo({ perfil: { ...perfil, local: 'A', dias: 4, focos: ['gluteo'] } });
+  assert.deepEqual(S.planoCompleto(e, fichas, '2026-12-22').map((t) => t.treino), ['I1', 'S1', 'I2', 'S2']);
+  assert.equal(S.preverTreino(e, fichas, '2026-12-22').itens[0].grupo, 'gluteo');
+  assert.equal(S.segundosDeDescanso('gluteo'), 90);
+});
 test('refazer as perguntas não mexe no treino aberto', () => {
   const e = S.comecarExercicios(S.iniciarSessao(novo(), fichas, T0));
   const mudado = { ...e, perfil: { ...perfil, local: 'A', incomodos: ['joelho'] } };

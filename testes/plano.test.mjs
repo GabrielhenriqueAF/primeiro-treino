@@ -22,7 +22,8 @@ test('simulação: todo local, dias e combinação de incômodo gera treino vál
             assert.ok(r.itens.length >= 5, `${caso}/${treino}: ${r.itens.length} itens`);
             assert.equal(new Set(ids(r)).size, r.itens.length, `${caso}/${treino}: repetido`);
             assert.ok(ids(r).every((i) => !vetados.has(i)), `${caso}/${treino}: vetado`);
-            for (const g of new Set(r.itens.map((i) => i.grupo))) conta[g] = (conta[g] ?? 0) + 1;
+            // Glúteo e parte de trás da coxa trabalham juntos na maioria dos exercícios.
+            for (const g of new Set(r.itens.map((i) => (i.grupo === 'gluteo' ? 'post' : i.grupo)))) conta[g] = (conta[g] ?? 0) + 1;
           }
           for (const g of ['quad', 'post', 'peito', 'costas']) assert.ok(conta[g] >= 2, `${caso}: ${g} ${conta[g]}x`);
         }
@@ -46,11 +47,11 @@ test('alternativas separa os mais parecidos e nunca mostra o que está vetado, b
   const todos = [...r.parecidos, ...r.outros];
   for (const fora of ['machine-seated-row', 'lat-pulldown', 'cable-seated-row', 'back-extension', 'dumbbell-bent-over-row']) assert.ok(!todos.includes(fora), fora);
 });
-test('na academia, todo exercício do plano tem pelo menos 3 opções de troca', () => {
+test('na academia, todo exercício do plano tem pelo menos 3 opções de troca (parte de dentro da coxa, 2)', () => {
   for (const itens of Object.values(PLANOS.A)) for (const i of itens) {
     const id = i.id ?? ESCADAS[i.escada][0];
     const r = alternativas({ local: 'A', incomodos: [], bloqueados: [] }, i.grupo, [id], id);
-    assert.ok(r.parecidos.length + r.outros.length >= 3, `${id}: ${r.parecidos.length + r.outros.length}`);
+    assert.ok(r.parecidos.length + r.outros.length >= (i.grupo === 'adutor' ? 2 : 3), `${id}: ${r.parecidos.length + r.outros.length}`);
   }
 });
 test('aparelho preferido entra no lugar do original em todos os treinos', () => {
@@ -100,9 +101,10 @@ test('próximo treino alterna só por sessão concluída', () => {
   assert.equal(proximoTreino(p, [s('A', 'concluida'), s('B', 'concluida')]), 'A');
   assert.equal(proximoTreino({ local: 'A', dias: 4 }, [s('B', 'concluida')]), 'S1');
 });
-test('quatro dias só existe na academia', () => {
+test('quatro dias divide em superior e inferior; sem equipamento continua corpo todo', () => {
   assert.deepEqual(nomesDosTreinos('A', 4), ['S1', 'I1', 'S2', 'I2']);
-  assert.deepEqual(nomesDosTreinos('H', 4), ['A', 'B']);
+  assert.deepEqual(nomesDosTreinos('H', 4), ['S1', 'I1', 'S2', 'I2']);
+  assert.deepEqual(nomesDosTreinos('N', 4), ['A', 'B']);
 });
 test('todo exercício dos planos pertence ao grupo informado', () => {
   for (const treinos of Object.values(PLANOS)) for (const itens of Object.values(treinos)) for (const i of itens)

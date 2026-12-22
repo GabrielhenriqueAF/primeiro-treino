@@ -33,7 +33,7 @@ function NoPlano({ estado, id }) {
   const item = itens.find((i) => i.id === id);
   const original = estado.preferidos[item.vaga] === id ? (ESCADAS[item.vaga]?.[estado.degraus[item.vaga]] ?? item.vaga) : null;
   const maisFacil = item.escada && ESCADAS[item.escada][ESCADAS[item.escada].indexOf(id) - 1];
-  return html`<p class="apoio no-plano">Está no seu ${new Intl.ListFormat('pt-BR').format(onde.map((t) => NOME_TREINO[t.treino]))}.</p>
+  return html`<p class="apoio no-plano">No seu plano: ${onde.map((t) => NOME_TREINO[t.treino]).join(' · ')}</p>
     <button class="botao claro" onClick=${() => setAberta(true)}>Trocar no meu plano</button>
     ${original && html`<button class="botao texto" onClick=${() => usar(item.vaga, null)}>Voltar para ${FICHAS[original].nome}</button>`}
     ${maisFacil && html`<button class="botao texto" onClick=${() => usar(item.vaga, maisFacil)}>Voltar para a versão mais fácil</button>`}

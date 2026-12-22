@@ -10,6 +10,16 @@
 <link rel="icon" href="./icones/32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="./icones/180.png">
 <meta name="apple-mobile-web-app-title" content="Treino">
+<script>
+  {
+    let tema = 'auto';
+    try { tema = localStorage.getItem('primeiro-treino-tema'); } catch {}
+    document.documentElement.dataset.tema = tema === 'claro' || tema === 'escuro' ? tema : 'auto';
+    if (tema === 'escuro' || (tema !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.querySelector('meta[name="theme-color"]').content = '#15171a';
+    }
+  }
+</script>
 <link rel="stylesheet" href="./estilo.css">
 </head>
 <body>

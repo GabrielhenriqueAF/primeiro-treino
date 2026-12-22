@@ -34,6 +34,10 @@ export function Campo({ rotulo, unidade, valor, aoMudar, erro, foco, tipo = 'dec
     ${erro && html`<span class="erro-campo" role="alert">${erro}</span>`}</label>`;
 }
 
+/** Uma resposta só: tocar já avança. */
+export const Escolha = ({ opcoes, valor, aoEscolher }) => html`<div class="opcoes">${opcoes.map(([v, nome, texto]) => html`
+  <button key=${v} class="opcao" aria-pressed=${v === valor} onClick=${() => aoEscolher(v)}><b>${nome}</b>${texto && html`<small>${texto}</small>`}</button>`)}</div>`;
+
 /** Avisa quando as restrições deixam o treino pequeno demais. */
 export const AvisoDePoucos = ({ itens }) => { const texto = avisoDePoucos(itens.length); return texto && html`<p class="aviso">${texto}</p>`; };
 
@@ -41,17 +45,20 @@ export const AvisoDePoucos = ({ itens }) => { const texto = avisoDePoucos(itens.
 export const LinhaExercicio = ({ id, texto, aoTocar }) => html`<li><button class="exercicio" onClick=${aoTocar}>
   <img src=${`./midia/parado/${id}.webp`} alt="" loading="lazy" /><span><b>${FICHAS[id].nome}</b><small>${texto ?? FICHAS[id].achar}</small></span></button></li>`;
 
-const menosMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pedeMenosMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Animação do exercício. Quem pede menos movimento vê a imagem parada, com um botão para tocar. */
+/**
+ * Animação do exercício. Toca sempre, mesmo quando o aparelho pede menos movimento: ela é a aula, não um enfeite.
+ * Quem pediu menos movimento ganha um botão para parar.
+ */
 export function Animacao({ id, nome }) {
-  const [tocando, setTocando] = useState(!menosMovimento());
+  const [tocando, setTocando] = useState(true);
   const [falhou, setFalhou] = useState(false);
   useEffect(() => setFalhou(false), [id]);
   const pasta = tocando && !falhou ? 'midia' : 'midia/parado';
   return html`<div class="animacao">
     <img key=${id + pasta} src=${`./${pasta}/${id}.webp`} alt=${`Como fazer: ${nome}`} onError=${() => setFalhou(true)} />
-    ${menosMovimento() && html`<button onClick=${() => setTocando(!tocando)}>${tocando ? 'Parar' : 'Ver movimento'}</button>`}
+    ${pedeMenosMovimento() && html`<button onClick=${() => setTocando(!tocando)}>${tocando ? 'Parar' : 'Ver movimento'}</button>`}
   </div>`;
 }
 

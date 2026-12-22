@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { marcarPresenca, alternarPresenca, resumoSemana, semanasSeguidas, situacaoHoje, proximaData, diasDoMes, mudarMes } from '../app/regras/frequencia.js';
+import { marcarPresenca, alternarPresenca, resumoSemana, semanasSeguidas, situacaoHoje, proximaData } from '../app/regras/frequencia.js';
 
 test('uma presença por dia, em ordem', () => {
   assert.deepEqual(marcarPresenca(['2026-12-22'], '2026-12-22'), ['2026-12-22']);
@@ -14,11 +14,7 @@ test('calendário só altera os últimos 7 dias', () => {
   assert.deepEqual(alternarPresenca([], '2026-12-23', h), []);
 });
 test('resumo da semana vai de segunda a domingo', () => {
-  const r = resumoSemana(['2026-12-20', '2026-12-21', '2026-12-22'], '2026-12-22', 3);
-  assert.equal(r.feitos, 2);
-  assert.equal(r.dias.length, 7);
-  assert.deepEqual(r.dias[0], { data: '2026-12-21', marcado: true, futuro: false });
-  assert.equal(r.dias[2].futuro, true);
+  assert.deepEqual(resumoSemana(['2026-12-20', '2026-12-21', '2026-12-22'], '2026-12-22', 3), { feitos: 2, meta: 3 });
 });
 test('semanas seguidas: a semana em curso soma quando cumpre e não quebra antes de acabar', () => {
   const duas = ['2026-12-07', '2026-12-09', '2026-12-14', '2026-12-16'];
@@ -38,21 +34,47 @@ test('situação do dia', () => {
   assert.equal(situacaoHoje(base({ sessoes: [feita(h)] }), h), 'concluido');
   assert.equal(situacaoHoje(base({ sessoes: [feita(h, 'parcial')] }), h), 'treinar');
   assert.equal(situacaoHoje(base({ sessoes: [feita('2026-12-21')] }), h), 'descanso');
-  assert.equal(situacaoHoje(base({ perfil: { local: 'A', dias: 4 }, sessoes: [feita('2026-12-21')] }), h), 'treinar');
+  assert.equal(situacaoHoje(base({ perfil: { local: 'A', dias: 4 }, sessoes: [{ ...feita('2026-12-21'), treino: 'S1' }] }), h), 'treinar');
 });
 test('próxima data: corpo inteiro descansa um dia; quatro dias segue amanhã', () => {
-  assert.equal(proximaData({ local: 'A', dias: 3 }, '2026-12-22'), '2026-12-24');
-  assert.equal(proximaData({ local: 'A', dias: 4 }, '2026-12-22'), '2026-12-23');
+  assert.equal(proximaData({ local: 'A', dias: 3 }, '2026-12-22', 'A'), '2026-12-24');
+  assert.equal(proximaData({ local: 'A', dias: 4 }, '2026-12-22', 'S1'), '2026-12-23');
 });
-test('calendário do mês começa na segunda e marca o que dá para mudar', () => {
-  const r = diasDoMes('2026-12', ['2026-12-22'], '2026-12-22');
-  assert.equal(r.vazios, 1); // 1/12/2026 é terça
-  assert.equal(r.dias.length, 31);
-  assert.deepEqual(r.dias[21], { data: '2026-12-22', dia: 22, marcado: true, podeMudar: true, futuro: false });
-  assert.deepEqual([r.dias[15].podeMudar, r.dias[14].podeMudar, r.dias[22].podeMudar, r.dias[22].futuro], [true, false, false, true]);
-  assert.equal(diasDoMes('2028-02', [], '2026-12-22').dias.length, 29);
+test('com agenda, a próxima data é um dia marcado, e pula o dia seguido que repetiria o músculo', () => {
+  const p = { local: 'A', dias: 3, focos: [], incomodos: [], agenda: { dias: [2, 3, 5], hora: '19:00' } };
+  assert.equal(proximaData(p, '2026-12-22', 'A'), '2026-12-25');
+  assert.equal(proximaData({ ...p, dias: 4, agenda: { dias: [1, 2, 4, 5], hora: '19:00' } }, '2026-12-22', 'I1'), '2026-12-24');
+  assert.equal(proximaData({ ...p, dias: 5, focos: ['gluteo'], agenda: { dias: [1, 2, 3, 4, 5], hora: '19:00' } }, '2026-12-22', 'S1'), '2026-12-23');
 });
-test('mudar de mês atravessa o ano', () => {
-  assert.equal(mudarMes('2026-12', 1), '2027-01');
-  assert.equal(mudarMes('2026-01', -1), '2025-12');
+test('fora do dia marcado é folga, a não ser que a pessoa esteja devendo treino na semana', () => {
+  const perfil = { local: 'A', dias: 3, focos: [], incomodos: [], agenda: { dias: [1, 3, 5], hora: '19:00' } };
+  const s = (data, treino = 'A') => ({ data, treino, status: 'concluida' });
+  const e = (sessoes, o = {}) => ({ perfil: { ...perfil, ...o }, sessoes, emAndamento: null });
+  // 24/12/2026 é quinta.
+  assert.equal(situacaoHoje(e([]), '2026-12-24'), 'treinar', 'quem nunca treinou pode começar hoje');
+  assert.equal(situacaoHoje(e([s('2026-12-20'), s('2026-12-21', 'B')]), '2026-12-24'), 'treinar', 'faltou na quarta');
+  assert.equal(situacaoHoje(e([s('2026-12-21'), s('2026-12-22', 'B')]), '2026-12-24'), 'folga');
+  assert.equal(situacaoHoje(e([s('2026-12-21'), s('2026-12-23', 'B')]), '2026-12-24'), 'descanso');
+  assert.equal(situacaoHoje(e([s('2026-12-21'), s('2026-12-23', 'B')]), '2026-12-25'), 'treinar');
+  assert.equal(situacaoHoje(e([s('2026-12-21'), s('2026-12-22', 'B')], { agenda: null }), '2026-12-24'), 'treinar');
+});
+test('cinco dias seguidos não viram descanso quando o músculo muda', () => {
+  const perfil = { local: 'A', dias: 5, focos: ['costas'], incomodos: [], agenda: null };
+  assert.equal(situacaoHoje({ perfil, sessoes: [{ data: '2026-12-21', treino: 'P1', status: 'concluida' }], emAndamento: null }, '2026-12-22'), 'treinar');
+});
+test('dia marcado antes de a pessoa começar não conta como falta', () => {
+  const perfil = { local: 'A', dias: 4, focos: [], incomodos: [], agenda: { dias: [1, 2, 4, 5], hora: '19:00' } };
+  const s = (data, treino) => ({ data, treino, status: 'concluida' });
+  // Começou na quinta, 24/12/2026: segunda e terça ainda não existiam para ela.
+  const sessoes = [s('2026-12-24', 'S1'), s('2026-12-25', 'I1')];
+  assert.equal(situacaoHoje({ perfil, sessoes, emAndamento: null }, '2026-12-26'), 'folga');
+});
+test('repor treino nunca vira três dias seguidos sem descanso', () => {
+  const perfil = { local: 'A', dias: 4, focos: [], incomodos: [], agenda: { dias: [1, 2, 4, 5], hora: '19:00' } };
+  const s = (data, treino) => ({ data, treino, status: 'concluida' });
+  const antes = [s('2026-12-14', 'S1'), s('2026-12-15', 'I1')];
+  // Faltou segunda e terça, treinou quinta e sexta: sábado é folga; domingo dá para repor.
+  const sessoes = [...antes, s('2026-12-24', 'S2'), s('2026-12-25', 'I2')];
+  assert.equal(situacaoHoje({ perfil, sessoes, emAndamento: null }, '2026-12-26'), 'folga');
+  assert.equal(situacaoHoje({ perfil, sessoes, emAndamento: null }, '2026-12-27'), 'treinar');
 });

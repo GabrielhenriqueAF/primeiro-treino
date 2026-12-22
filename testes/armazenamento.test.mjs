@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { abrirGuarda, criarCofre, estadoInicial, carregar, salvar, gerarBackup, lerBackup, lembrarCopia, CHAVE, CHAVE_CORROMPIDO } from '../app/regras/armazenamento.js';
 
 const memoria = (ini = {}) => { const m = new Map(Object.entries(ini)); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), m }; };
-const cheio = { ...estadoInicial(), checkins: ['2026-12-22'], perfil: { objetivo: 'saude', idade: 30, local: 'N', dias: 3, saude: [], incomodos: [] }, diario: { '2026-12-22': [{ uid: '1', alimento: 't3', refeicao: 'almoco', gramas: 100 }] } };
+const cheio = { ...estadoInicial(), checkins: ['2026-12-22'], perfil: { objetivo: 'saude', objetivoEscolhido: null, idade: 30, local: 'N', dias: 3, saude: [], incomodos: [], focos: [], agenda: null, prazo: null, inicioCiclo: null }, diario: { '2026-12-22': [{ uid: '1', alimento: 't3', refeicao: 'almoco', gramas: 100 }] } };
 
 test('primeira abertura começa vazia e sem problema', () => {
   assert.deepEqual(carregar(memoria()), { estado: estadoInicial(), problema: null });
@@ -83,6 +83,18 @@ test('perfil incompleto volta às perguntas, sem perder o histórico', () => {
     assert.deepEqual([e.perfil, e.checkins], [null, cheio.checkins], campo);
   }
 });
+test('perfil da versão anterior ganha os campos novos sem perder nada', () => {
+  const { focos, agenda, prazo, inicioCiclo, ...antigo } = cheio.perfil;
+  assert.deepEqual(abrir({ ...cheio, perfil: antigo }).perfil, cheio.perfil);
+});
+test('foco, agenda e prazo impossíveis viram vazio, e cinco dias é aceito', () => {
+  const p = abrir({ ...cheio, perfil: { ...cheio.perfil, local: 'A', dias: 5, focos: ['gluteo', 'asa', 3], agenda: { dias: [9], hora: 'x' }, prazo: 1, inicioCiclo: 'ontem' } }).perfil;
+  assert.deepEqual([p.dias, p.focos, p.agenda, p.prazo, p.inicioCiclo], [5, ['gluteo'], null, null, null]);
+});
+test('treino aberto antes da mudança: exercício de glúteo passa para o grupo novo', () => {
+  const itens = [{ ...sessaoAberta().itens[0], grupo: 'post', id: 'bodyweight-hip-thrust' }, { ...sessaoAberta().itens[0], grupo: 'post', id: 'single-leg-glute-bridge' }, { ...sessaoAberta().itens[0], grupo: 'post', id: 'seated-leg-curl' }];
+  assert.deepEqual(abrir({ ...cheio, emAndamento: sessaoAberta({ itens }) }).emAndamento.itens.map((i) => i.grupo), ['gluteo', 'gluteo', 'post']);
+});
 test('registros quebrados são descartados e os bons ficam', () => {
   const boa = { data: '2026-12-20', inicio: 0, fim: 0, treino: 'A', status: 'concluida', itens: [] };
   const e = abrir({ ...cheio, sessoes: [null, boa, { data: 'x' }], checkins: [null, '2026-12-22', 7], produtos: [null, { id: 'p1' }], progresso: { x: null }, diario: { '2026-12-22': null, '2026-12-21': [null] }, degraus: { prancha: 'x' }, emAndamento: {} });
@@ -97,4 +109,9 @@ test('treino aberto com exercício que não existe mais é encerrado, e o que fo
 });
 test('lembrete de cópia não quebra sem a data de criação', () => {
   assert.equal(lembrarCopia({ ...estadoInicial(), perfil: {}, sessoes: [{}] }, '2026-12-22'), true);
+});
+test('troca antiga que hoje cairia em outro músculo sai da lista', () => {
+  const preferidos = { 'seated-leg-curl': 'machine-hip-thrust', quadril: 'lying-leg-curl', 'leg-press': 'hack-squat', flexao: 'machine-chest-press' };
+  const { estado } = carregar(memoria({ [CHAVE]: JSON.stringify({ ...cheio, preferidos }) }));
+  assert.deepEqual(estado.preferidos, { 'leg-press': 'hack-squat', flexao: 'machine-chest-press' });
 });

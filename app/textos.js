@@ -1,3 +1,4 @@
+import { FOCOS, NOME_GRUPO } from './regras/catalogo.js';
 import { diasEntre, paraDate } from './regras/datas.js';
 import { segundosDeDescanso } from './regras/sessao.js';
 
@@ -60,6 +61,35 @@ export function dicaDoDia(item, progresso, retorno) {
 /** Quanto fazer, em uma linha: "2 séries de 10". */
 export const resumoDoItem = ({ previstas, meta, tipo }) => `${plural(previstas, 'série', 'séries')} de ${meta}${tipo === 'tempo' ? ' segundos' : ''}`;
 
+/** O que foi feito em um exercício: "3 séries, até 40 kg". Na máquina com ajuda, evoluir é usar menos peso. */
+export function resumoFeito({ tipo, ajuda, series }) {
+  const quantas = plural(series.length, 'série', 'séries');
+  const pesos = series.map((s) => s.peso).filter((p) => p != null);
+  if (ajuda && pesos.length) return `${quantas}, ${numero(Math.min(...pesos))} kg de ajuda`;
+  const valores = pesos.length ? pesos : series.map((s) => s.reps);
+  const maior = Math.max(...valores);
+  const unidade = pesos.length ? `${numero(maior)} kg` : tipo === 'tempo' ? plural(maior, 'segundo', 'segundos') : plural(maior, 'repetição', 'repetições');
+  return `${quantas}, ${maior > Math.min(...valores) ? 'até ' : ''}${unidade}`;
+}
+
 const NOME_INCOMODO = { joelho: 'do joelho', lombar: 'da lombar', ombro: 'do ombro' };
 /** "do joelho e da lombar" */
 export const listaDeIncomodos = (incomodos) => new Intl.ListFormat('pt-BR').format(incomodos.map((i) => NOME_INCOMODO[i]));
+
+/** "Glúteo, coxas e costas": só o primeiro com letra maiúscula. */
+const listar = (nomes) => new Intl.ListFormat('pt-BR').format(nomes.map((n, i) => (i ? n.toLowerCase() : n)));
+
+export function nomeDoFoco(focos) {
+  if (!focos.length) return 'Corpo todo por igual';
+  return focos.includes('seios') ? 'Perder gordura, com o corpo todo' : listar(focos.map((f) => FOCOS[f].nome));
+}
+
+const NOME_CURTO = { ...NOME_GRUPO, quad: 'Coxa', post: 'Coxa', adutor: 'Coxa', triceps: 'Tríceps', biceps: 'Bíceps' };
+const EM_CIMA = ['peito', 'costas', 'ombro'];
+const EMBAIXO = ['quad', 'post', 'gluteo'];
+/** Os músculos de um treino, em poucas palavras. */
+export function musculosDoDia(itens) {
+  const grupos = itens.map((i) => i.grupo);
+  if (EM_CIMA.some((g) => grupos.includes(g)) && EMBAIXO.some((g) => grupos.includes(g))) return 'Corpo todo';
+  return listar([...new Set(grupos.map((g) => NOME_CURTO[g]))].slice(0, 4));
+}

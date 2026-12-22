@@ -1,6 +1,6 @@
 # Primeiro Treino
 
-App de treino para quem nunca treinou. Mostra qual aparelho usar, ensina o movimento com animação, conta as séries, marca a presença na academia e calcula a proteína do dia. Funciona sem cadastro: os dados ficam só no aparelho de cada pessoa.
+App de treino para quem nunca treinou. Pergunta o que a pessoa quer desenvolver, em quantos dias e em quanto tempo, e monta a semana. Mostra qual aparelho usar, ensina o movimento com animação, conta as séries, marca a presença na academia e calcula a proteína do dia. Funciona sem cadastro: os dados ficam só no aparelho de cada pessoa.
 
 ## Usar no celular
 
@@ -40,12 +40,14 @@ No fim deve aparecer `fail 0`. Se aparecer outro número, a linha com ✖ diz o 
 | Quero mudar | Arquivo |
 |---|---|
 | Quais exercícios entram em cada treino | `app/regras/catalogo.js`, na parte `PLANOS` |
+| O que cada destaque (glúteo, costas, peito...) acrescenta ao plano | `app/regras/catalogo.js`, na parte `FOCOS` |
+| As divisões prontas do quiz e a ordem delas | `app/regras/respostas.js`, na parte `DIVISOES` |
 | Quais aparelhos aparecem na troca | `app/regras/catalogo.js`, na parte `GRUPOS` |
 | O que sai para quem tem incômodo | `app/regras/catalogo.js`, na parte `VETOS` |
 | O texto que explica um exercício | `app/dados/exercicios.js` |
 | Nomes e medidas dos alimentos comuns | `ferramentas/alimentos-comuns.txt` (depois é preciso gerar a tabela de novo) |
 | A conta de calorias e proteína | `app/regras/nutricao.js` |
-| Cores e tamanhos | `estilo.css` |
+| Cores e tamanhos, no tema claro e no escuro | `estilo.css`, no começo do arquivo |
 
 Depois de mudar qualquer arquivo do app, rode o comando abaixo. Ele atualiza a lista do que o celular guarda para funcionar sem internet. Sem isso, quem já usa o app não recebe a mudança.
 
@@ -80,7 +82,7 @@ O primeiro separa as mudanças, o segundo guarda no histórico e o terceiro envi
 - `app/regras`: as decisões (que treino montar, quando subir o peso, quanta proteína).
 - `app/telas`: o que aparece na tela.
 - `app/dados`: exercícios e alimentos.
-- `midia`: as 91 animações.
+- `midia`: as 153 animações.
 - `testes`: as conferências automáticas.
 - `docs`: os estudos usados e a conferência das animações.
 - `licencas`: as licenças do que usamos de outras pessoas.
@@ -92,6 +94,6 @@ Montar treino e dieta são atividades de profissões regulamentadas. Peça a um 
 
 ## Créditos
 
-- Animações: [Open Exercises Dataset](https://github.com/laurentwu/open-exercises-dataset), de Laurent Wu, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br). Feitas por inteligência artificial e conferidas para este app.
+- Animações: [Open Exercises Dataset](https://github.com/laurentwu/open-exercises-dataset), de Laurent Wu, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br). Feitas por inteligência artificial, conferidas e adaptadas para este app.
 - Alimentos: tabela TACO, NEPA/UNICAMP, pelo projeto [taco-api](https://github.com/raulfdm/taco-api) (MIT), e [FoodData Central](https://fdc.nal.usda.gov/), USDA.
 - Programação: Preact e htm.

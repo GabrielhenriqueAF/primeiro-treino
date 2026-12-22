@@ -71,3 +71,15 @@ Baixei 78 animações da mesma base e versão, para o app ter opção quando a a
 ### Fora por repetir outro já aprovado
 
 cable-standing-chest-press, cable-seated-chest-press, cable-high-to-low-fly, cable-seated-wide-grip-row, cable-rear-delt-row, cable-seated-high-row, machine-single-arm-shoulder-press, cable-single-arm-triceps-pushdown, cable-reverse-grip-triceps-pushdown, machine-hammer-preacher-curl, cable-preacher-curl, cable-seated-crunch, machine-seated-leg-raise-crunch, machine-seated-torso-rotation, arm-ergometer, wide-stance-leg-press, alternating-leg-press.
+
+## Terceira leva: revisão geral e fundo transparente (22/12/2026)
+
+Uma pessoa usando o app mostrou que o **desenvolvimento na máquina** (`machine-shoulder-press`) estava deformado no meio do movimento. A conferência anterior tinha deixado passar. Por isso revi todas, quadro a quadro, e acrescentei 62 exercícios. Agora são 153.
+
+**O que mudou no critério:** antes eu olhava de 6 a 8 quadros. Agora olhei a sequência inteira, procurando peça que some, braço que muda de tamanho e peso que não acompanha a alavanca. Algumas reprovadas das listas acima voltaram, porque o defeito foi cortado ou a pose foi redesenhada.
+
+- **Redesenhadas por IA (44):** o Codex refez as poses de início, meio e fim a partir da original. Conferi cada uma ao lado da original. assisted-pull-up, bench-dip, bodyweight-sumo-squat, bulgarian-split-squat, cable-glute-kickback, cable-high-to-low-fly, cable-single-arm-triceps-pushdown, captains-chair-knee-raise, dumbbell-bench-press, dumbbell-glute-bridge, dumbbell-seated-shoulder-press, dumbbell-single-arm-row, dumbbell-step-up, glute-bridge, kneeling-leg-curl, leg-extension, leg-press, lying-leg-curl, machine-decline-chest-press, machine-glute-kickback, machine-high-row, machine-hip-adduction, machine-hip-thrust, machine-lateral-raise, machine-preacher-curl, machine-pullover, machine-seated-close-grip-row, machine-seated-row, machine-shoulder-press, machine-standing-calf-raise, machine-t-bar-row, machine-triceps-dip, machine-triceps-extension, pec-deck-fly, pendulum-squat, reverse-pec-deck-fly, seated-leg-curl, side-lying-hip-adduction, side-plank, single-leg-extension, single-leg-press, smith-machine-incline-bench-press, smith-machine-sumo-squat, step-up.
+- **Cortadas (22):** usam só o trecho bom do movimento, na ida e na volta. A lista está em `ferramentas/montagem-animacoes.json`.
+- **Fundo transparente (todas):** o branco em volta foi tirado, para a mesma imagem servir no tema claro e no escuro. Em algumas sobra um pedacinho branco entre o braço e o corpo.
+
+Esta conferência continua sem ter sido feita por um profissional de educação física.

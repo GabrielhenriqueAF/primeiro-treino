@@ -254,11 +254,11 @@ export function FimDoTreino() {
   const { feitos, meta } = resumoSemana(checkins, ultima.data, perfil.dias);
   const inteira = ultima.status === 'concluida';
   return html`<main class="tela"><section class="cartao"><${Titulo}>${inteira ? 'Treino feito!' : 'Treino encerrado'}<//>
-      <p class="apoio">${inteira ? `${plural(feitos, 'treino', 'treinos')} nesta semana, de uma meta de ${meta}.` : `Você foi, e isso conta. Como faltou mais da metade, o ${NOME_TREINO[ultima.treino]} volta na próxima vez.`}</p>
+      <p class="apoio">${inteira ? `${plural(feitos, 'treino', 'treinos')} nesta semana, de uma meta de ${meta}.` : `Você foi, e isso conta. Como faltou mais da metade, o treino “${NOME_TREINO[ultima.treino]}” volta na próxima vez.`}</p>
       <ul class="numeros"><li><b>${exercicios}</b> ${exercicios === 1 ? 'exercício' : 'exercícios'}</li><li><b>${series}</b> ${series === 1 ? 'série' : 'séries'}</li><li><b>${minutos}</b> min</li></ul></section>
     ${inteira && perfil.objetivo !== 'musculo' && html`<section class="cartao"><h2>Ainda com energia?</h2><p class="apoio" style="margin-top:6px">Se quiser, caminhe ou pedale de 10 a 15 minutos. É opcional.</p></section>`}
     <section class="cartao"><h2>Próximo treino</h2>
-      ${inteira && html`<p class="data-proxima">${dataPorExtenso(proximaData(perfil, ultima.data))}</p>`}
+      ${inteira && html`<p class="data-proxima">${dataPorExtenso(proximaData(perfil, ultima.data, ultima.treino))}</p>`}
       <p class="apoio" style="margin-top:6px">Dormir bem e comer proteína ajudam o músculo a se recuperar.</p>
       <button class="botao" style="margin-top:18px" onClick=${() => irNoLugar('hoje')}>Voltar ao início</button></section>
     <${ConviteParaInstalar} /></main>`;

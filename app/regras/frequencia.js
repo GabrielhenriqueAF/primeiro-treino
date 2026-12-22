@@ -1,4 +1,6 @@
-import { diasEntre, paraDate, segundaDaSemana, somarDias } from './datas.js';
+import { diaDaSemana } from './agenda.js';
+import { diasEntre, segundaDaSemana, somarDias } from './datas.js';
+import { nomesDosTreinos, proximoTreino, repeteMusculo } from './plano.js';
 
 export const marcarPresenca = (checkins, data) => (checkins.includes(data) ? checkins : [...checkins, data].sort());
 
@@ -11,32 +13,7 @@ export function alternarPresenca(checkins, data, hoje) {
 
 const contarSemana = (checkins, segunda) => checkins.filter((d) => segundaDaSemana(d) === segunda).length;
 
-export function resumoSemana(checkins, hoje, meta) {
-  const segunda = segundaDaSemana(hoje);
-  const dias = Array.from({ length: 7 }, (_, i) => {
-    const data = somarDias(segunda, i);
-    return { data, marcado: checkins.includes(data), futuro: data > hoje };
-  });
-  return { feitos: contarSemana(checkins, segunda), meta, dias };
-}
-
-/** '2026-12' mais 1 vira '2027-01'. */
-export function mudarMes(mes, n) {
-  const [ano, m] = mes.split('-').map(Number);
-  const total = ano * 12 + (m - 1) + n;
-  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`;
-}
-
-/** Os dias de um mês para o calendário. `vazios` são os espaços antes do dia 1, com a semana começando na segunda. */
-export function diasDoMes(mes, checkins, hoje) {
-  const primeiro = `${mes}-01`;
-  const total = diasEntre(primeiro, `${mudarMes(mes, 1)}-01`);
-  const dias = Array.from({ length: total }, (_, i) => {
-    const data = somarDias(primeiro, i);
-    return { data, dia: i + 1, marcado: checkins.includes(data), podeMudar: podeAlterar(data, hoje), futuro: data > hoje };
-  });
-  return { vazios: (paraDate(primeiro).getDay() + 6) % 7, dias };
-}
+export const resumoSemana = (checkins, hoje, meta) => ({ feitos: contarSemana(checkins, segundaDaSemana(hoje)), meta });
 
 /** Semanas com a meta cumprida, de trás para frente. A atual só soma, nunca quebra. */
 export function semanasSeguidas(checkins, hoje, meta) {
@@ -46,15 +23,34 @@ export function semanasSeguidas(checkins, hoje, meta) {
   return total;
 }
 
-const corpoInteiro = (perfil) => !(perfil.local === 'A' && perfil.dias === 4);
+const diasTreinados = (sessoes) => new Set(sessoes.filter((s) => s.status === 'concluida').map((s) => s.data));
+
+/** Faltou em algum dia marcado desta semana? Os dias antes do primeiro treino da vida não contam. */
+function devendo({ agenda }, sessoes, hoje) {
+  const treinados = [...diasTreinados(sessoes)].sort();
+  const segunda = segundaDaSemana(hoje);
+  const desde = treinados[0] > segunda ? treinados[0] : segunda;
+  const marcados = agenda.dias.filter((d) => d >= diaDaSemana(desde) && d < diaDaSemana(hoje)).length;
+  return marcados > treinados.filter((d) => d >= desde).length;
+}
+
+const treinouOntemEAnteontem = (sessoes, hoje) => [1, 2].every((n) => diasTreinados(sessoes).has(somarDias(hoje, -n)));
 
 export function situacaoHoje({ perfil, sessoes, emAndamento }, hoje) {
   if (emAndamento) return 'continuar';
   const ultima = sessoes.findLast((s) => s.status === 'concluida');
   if (ultima?.data === hoje) return 'concluido';
-  if (ultima && corpoInteiro(perfil) && diasEntre(ultima.data, hoje) === 1) return 'descanso';
+  if (!ultima) return 'treinar';
+  if (diasEntre(ultima.data, hoje) === 1 && repeteMusculo(perfil, ultima.treino, proximoTreino(perfil, sessoes))) return 'descanso';
+  if (perfil.agenda && !perfil.agenda.dias.includes(diaDaSemana(hoje)) && (!devendo(perfil, sessoes, hoje) || treinouOntemEAnteontem(sessoes, hoje))) return 'folga';
   return 'treinar';
 }
 
-/** Quando treinar de novo depois de um treino em `data`. */
-export const proximaData = (perfil, data) => somarDias(data, corpoInteiro(perfil) ? 2 : 1);
+/** Quando treinar de novo depois de fazer `treino` em `data`. */
+export function proximaData(perfil, data, treino) {
+  const nomes = nomesDosTreinos(perfil.local, perfil.dias, perfil.focos);
+  const seguinte = nomes[(nomes.indexOf(treino) + 1) % nomes.length];
+  let dia = somarDias(data, repeteMusculo(perfil, treino, seguinte) ? 2 : 1);
+  while (perfil.agenda && !perfil.agenda.dias.includes(diaDaSemana(dia))) dia = somarDias(dia, 1);
+  return dia;
+}

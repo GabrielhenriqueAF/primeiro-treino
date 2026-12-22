@@ -3,15 +3,17 @@ import { FICHAS } from '../dados/exercicios.js';
 import { mudar, usarLoja } from '../loja.js';
 import { somarDia } from '../regras/alimentos.js';
 import { lembrarCopia } from '../regras/armazenamento.js';
+import { semanaDoPlano } from '../regras/agenda.js';
 import { NOME_TREINO } from '../regras/catalogo.js';
+import { ciclo, renovarCiclo } from '../regras/ciclo.js';
 import { hojeLocal } from '../regras/datas.js';
-import { proximaData, resumoSemana, semanasSeguidas, situacaoHoje } from '../regras/frequencia.js';
+import { proximaData, situacaoHoje } from '../regras/frequencia.js';
 import { calcularMetas } from '../regras/nutricao.js';
 import { avaliarSeguranca } from '../regras/seguranca.js';
 import { iniciarSessao, preverTreino } from '../regras/sessao.js';
-import { dataPorExtenso, plural, tempoEstimado } from '../textos.js';
+import { dataPorExtenso, musculosDoDia, nomeDoFoco, plural, tempoEstimado } from '../textos.js';
 import { salvarCopia } from './ajustes.js';
-import { Calendario } from './calendario.js';
+import { CartaoCalendario } from './calendario.js';
 import { AvisoDePoucos, Barra, Icone, ir } from './comum.js';
 import { Liberacao } from './perguntas.js';
 
@@ -25,6 +27,7 @@ function CartaoTreino({ estado, hoje }) {
   const [mesmoAssim, setMesmoAssim] = useState(false);
   const situacao = situacaoHoje(estado, hoje);
   const { perfil, emAndamento } = estado;
+  const ultima = estado.sessoes.findLast((s) => s.status === 'concluida');
 
   const { montaTreino, precisaLiberacao } = avaliarSeguranca(perfil);
   if (!montaTreino)
@@ -40,32 +43,38 @@ function CartaoTreino({ estado, hoje }) {
   }
   if (situacao === 'concluido')
     return html`<section class="cartao"><h1>Treino de hoje feito</h1>
-      <p class="apoio">Agora descanse. O próximo é ${dataPorExtenso(proximaData(perfil, hoje))}.</p></section>`;
+      <p class="apoio">Agora descanse. O próximo é ${dataPorExtenso(proximaData(perfil, hoje, ultima.treino))}.</p></section>`;
   if (situacao === 'descanso' && !mesmoAssim)
     return html`<section class="cartao"><h1>Dia de descanso</h1>
-      <p class="apoio">Você treinou o corpo inteiro ontem. É no descanso que o músculo se recupera e fica mais forte. Volte amanhã.</p>
+      <p class="apoio">O treino de hoje repetiria os músculos de ontem. É no descanso que eles se recuperam e ficam mais fortes. Volte ${dataPorExtenso(proximaData(perfil, ultima.data, ultima.treino))}.</p>
       <button class="botao texto" onClick=${() => setMesmoAssim(true)}>Quero treinar mesmo assim</button></section>`;
 
+  if (situacao === 'folga' && !mesmoAssim) {
+    const [proximo] = semanaDoPlano(estado, hoje);
+    return html`<section class="cartao"><h1>Hoje é seu dia livre</h1>
+      <p class="apoio">O próximo é ${dataPorExtenso(proximo.data)}, às ${perfil.agenda.hora}: <b>${NOME_TREINO[proximo.treino]}</b>.</p>
+      <button class="botao texto" onClick=${() => setMesmoAssim(true)}>Quero treinar hoje</button></section>`;
+  }
+
   const { treino, itens } = preverTreino(estado, FICHAS, hoje);
+  const musculos = musculosDoDia(itens);
   return html`<section class="cartao cartao-treino"><${Fila} itens=${itens} />
     <div class="texto-cartao"><h1>${NOME_TREINO[treino]}</h1>
+      ${musculos && !NOME_TREINO[treino].includes(' e ') && html`<p style="margin-top:6px">${musculos}</p>`}
       <p class="apoio">${plural(itens.length, 'exercício', 'exercícios')}, uns ${tempoEstimado(itens)} minutos</p>
       <${AvisoDePoucos} itens=${itens} />
       ${itens.length > 0 && html`<button class="botao" onClick=${comecar}>${perfil.local === 'A' ? 'Cheguei na academia' : 'Vou treinar agora'}</button>`}</div></section>`;
 }
 
-const LETRAS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
-function CartaoSemana({ estado, hoje }) {
-  const { feitos, meta, dias } = resumoSemana(estado.checkins, hoje, estado.perfil.dias);
-  const seguidas = semanasSeguidas(estado.checkins, hoje, meta);
-  const [aberto, setAberto] = useState(false);
-  return html`<section class="cartao"><div class="linha-titulo"><h2>Sua semana</h2><b>${feitos} de ${meta}</b></div>
-    <ol class="semana">${dias.map((d, i) => html`<li key=${d.data} class=${`dia ${d.marcado ? 'marcado' : ''} ${d.futuro ? 'futuro' : ''} ${d.data === hoje ? 'hoje' : ''}`}>
-      <i>${d.marcado && html`<${Icone} nome="certo" />`}</i><span aria-hidden="true">${LETRAS[i]}</span>
-      <span class="so-leitor">${dataPorExtenso(d.data)}: ${d.marcado ? 'você foi' : 'sem presença'}</span></li>`)}</ol>
-    ${seguidas > 0 && html`<p class="sequencia">${plural(seguidas, 'semana seguida', 'semanas seguidas')} cumprindo a meta</p>`}
-    <button class="botao texto" onClick=${() => setAberto(true)}>Ver calendário</button>
-    ${aberto && html`<${Calendario} estado=${estado} hoje=${hoje} aoFechar=${() => setAberto(false)} />`}</section>`;
+/** Quando o prazo acaba, é hora de olhar o que mudou e decidir o próximo passo. */
+function CartaoPrazo({ estado, hoje }) {
+  const { perfil } = estado;
+  const c = ciclo(perfil, hoje);
+  if (!c?.acabou) return null;
+  return html`<section class="cartao"><h2>Suas ${c.total} semanas terminaram</h2>
+    <p class="apoio" style="margin-top:6px">Destaque até aqui: ${nomeDoFoco(perfil.focos).toLowerCase()}. Compare os pesos que você usa hoje com os do começo. Gostou do resultado? Siga igual. Quer outra parte? Mude o destaque.</p>
+    <button class="botao claro" onClick=${() => mudar((e) => ({ ...e, perfil: renovarCiclo(e.perfil, hoje) }))}>Mais ${c.total} semanas igual</button>
+    <button class="botao texto" onClick=${() => ir('perguntas/foco')}>Mudar o destaque</button></section>`;
 }
 
 function CartaoComida({ estado, hoje }) {
@@ -85,7 +94,8 @@ export function Hoje() {
     <header class="topo"><p class="apoio">${dataPorExtenso(hoje)}</p>
       <button class="icone-botao" aria-label="Ajustes" onClick=${() => ir('ajustes')}><${Icone} nome="ajustes" /></button></header>
     <${CartaoTreino} estado=${estado} hoje=${hoje} />
-    <${CartaoSemana} estado=${estado} hoje=${hoje} />
+    <${CartaoPrazo} estado=${estado} hoje=${hoje} />
+    <${CartaoCalendario} estado=${estado} hoje=${hoje} />
     <${CartaoComida} estado=${estado} hoje=${hoje} />
     ${lembrarCopia(estado, hoje) && html`<section class="cartao"><h2>Guarde uma cópia dos seus treinos</h2><p class="apoio" style="margin-top:6px">Eles ficam só neste celular. Leva um toque.</p>
       <button class="botao claro" onClick=${() => salvarCopia(estado)}>Salvar cópia</button></section>`}

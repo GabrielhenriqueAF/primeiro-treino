@@ -6,8 +6,10 @@ import { estadoInicial, gerarBackup } from './regras/armazenamento.js';
 import { hojeLocal } from './regras/datas.js';
 import { planoCompleto } from './regras/sessao.js';
 import { guardarPlano, ligar, useSemInternet } from './sem-internet.js';
+import { iniciarTema } from './tema.js';
 import { AdicionarAlimento } from './telas/adicionar-alimento.js';
-import { Ajustes, entregarArquivo } from './telas/ajustes.js';
+import { Ajustes } from './telas/ajustes.js';
+import { entregarArquivo } from './telas/arquivo.js';
 import { BoasVindas } from './telas/boas-vindas.js';
 import { Comida, voltarParaHoje } from './telas/comida.js';
 import { Icone } from './telas/comum.js';
@@ -98,6 +100,7 @@ function App() {
   </div>`;
 }
 
+iniciarTema();
 guardarConvite();
 ligar();
 const raiz = document.getElementById('app');

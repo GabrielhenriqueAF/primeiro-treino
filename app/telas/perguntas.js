@@ -2,20 +2,19 @@ import { html, useEffect, useRef, useState } from '../lib/preact-htm.js';
 import { FICHAS } from '../dados/exercicios.js';
 import { mudar, usarLoja } from '../loja.js';
 import { hojeLocal } from '../regras/datas.js';
-import { fecharPerfil, lerAltura, lerIdade, lerPesoDoCorpo, perguntas } from '../regras/respostas.js';
+import { fecharPerfil, lerAltura, lerIdade, lerPesoDoCorpo, perguntas, respostasDe } from '../regras/respostas.js';
 import { SAUDE, avaliarSeguranca } from '../regras/seguranca.js';
-import { planoCompleto } from '../regras/sessao.js';
-import { numero, plural } from '../textos.js';
-import { AvisoDePoucos, Campo, Icone, Titulo, ir } from './comum.js';
+import { planoCompleto, sessoesDeAdaptacao } from '../regras/sessao.js';
+import { nomeDoFoco, numero, plural } from '../textos.js';
+import { AvisoDePoucos, Campo, Escolha, Icone, Titulo, ir } from './comum.js';
+import { FolhaLembrete, textoDaAgenda } from './lembrete.js';
+import { Dias, Foco, Prazo, Quando } from './perguntas-do-plano.js';
+import { Semana } from './semana.js';
 
 const liberar = () => mudar((e) => ({ ...e, perfil: { ...e.perfil, liberado: true } }));
 
 export const Liberacao = () => html`<p class="apoio" style="margin-top:8px">Pelo que você marcou nas perguntas de saúde, um médico precisa dizer que você pode treinar. Enquanto isso, dá para ver os exercícios na aba Treino.</p>
   <button class="botao" style="margin-top:18px" onClick=${liberar}>Já tenho liberação médica</button>`;
-
-/** Uma resposta só: tocar já avança. */
-const Escolha = ({ opcoes, valor, aoEscolher }) => html`<div class="opcoes">${opcoes.map(([v, nome, texto]) => html`
-  <button key=${v} class="opcao" aria-pressed=${v === valor} onClick=${() => aoEscolher(v)}><b>${nome}</b>${texto && html`<small>${texto}</small>`}</button>`)}</div>`;
 
 /** Várias respostas. "Nenhuma" desmarca o resto. */
 function Marcar({ opcoes, valores, nenhuma, aoContinuar }) {
@@ -44,6 +43,7 @@ function Idade({ valor, aoContinuar }) {
 }
 
 const SEXOS = [['F', 'Feminino'], ['M', 'Masculino'], ['X', 'Prefiro não dizer']];
+/** Altura e peso. O sexo só aparece aqui para quem pulou essa pergunta numa versão antiga do app. */
 function Corpo({ r, aoContinuar, aoPular }) {
   const [altura, setAltura] = useState(r.altura ? String(r.altura) : '');
   const [peso, setPeso] = useState(r.peso ? numero(r.peso) : '');
@@ -59,16 +59,20 @@ function Corpo({ r, aoContinuar, aoPular }) {
   };
   return html`<form onSubmit=${enviar}><div class="dupla"><${Campo} rotulo="Altura" unidade="cm" valor=${altura} erro=${erros.altura} aoMudar=${setAltura} />
       <${Campo} rotulo="Peso" unidade="kg" valor=${peso} erro=${erros.peso} aoMudar=${setPeso} /></div>
-    <fieldset class="campo"><legend>Sexo, usado só na conta de calorias</legend><div class="segmentos">${SEXOS.map(([v, nome]) => html`<button type="button" key=${v} aria-pressed=${sexo === v} onClick=${() => setSexo(v)}>${nome}</button>`)}</div>
-      ${erros.sexo && html`<span class="erro-campo" role="alert">${erros.sexo}</span>`}</fieldset>
+    ${!r.sexo && html`<fieldset class="campo"><legend>Sexo, usado só na conta de calorias</legend><div class="segmentos">${SEXOS.map(([v, nome]) => html`<button type="button" key=${v} aria-pressed=${sexo === v} onClick=${() => setSexo(v)}>${nome}</button>`)}</div>
+      ${erros.sexo && html`<span class="erro-campo" role="alert">${erros.sexo}</span>`}</fieldset>`}
     <button class="botao">Continuar</button><button type="button" class="botao texto" onClick=${aoPular}>Pular, quero só o treino</button></form>`;
 }
 
 const TELAS = {
-  objetivo: { titulo: 'O que você quer primeiro?', apoio: 'O treino do começo é parecido para todos. Isto muda a alimentação e as dicas.' },
+  objetivo: { titulo: 'O que você quer primeiro?', apoio: 'Isto muda a meta de comida e as dicas.' },
   idade: { titulo: 'Quantos anos você tem?', apoio: 'A idade muda alguns cuidados e a conta de calorias.' },
+  sexo: { titulo: 'Qual é o seu sexo?', apoio: 'Muda a conta de calorias e a ordem das sugestões de treino.' },
+  foco: { titulo: 'O que você quer desenvolver mais?', apoio: 'Essa parte ganha mais exercícios e vem mais cedo no treino.' },
   local: { titulo: 'Onde você vai treinar?', apoio: 'Dá para mudar depois.' },
-  dias: { titulo: 'Quantos dias por semana?', apoio: 'Escolha o que cabe na sua rotina. Dois dias já dão resultado.' },
+  dias: { titulo: 'Quantos dias por semana?', apoio: 'Escolha o que cabe na sua rotina de verdade.' },
+  quando: { titulo: 'Em quais dias e a que horas?', apoio: 'Quem decide antes o dia e a hora costuma faltar menos.' },
+  prazo: { titulo: 'Em quanto tempo?', apoio: 'O prazo marca quando parar, olhar o que mudou e escolher o próximo foco.' },
   saude: { titulo: 'Algum destes vale para você?', apoio: 'Marque tudo o que se aplica. Fica só no seu celular.' },
   incomodos: { titulo: 'Sente incômodo em alguma parte?', apoio: 'O app troca os exercícios que costumam incomodar mais.' },
   corpo: { titulo: 'Qual é sua altura e seu peso?', apoio: 'Serve para calcular quanta proteína e energia você precisa.' },
@@ -76,50 +80,68 @@ const TELAS = {
 };
 const OBJETIVOS = [['gordura', 'Perder gordura'], ['musculo', 'Ganhar músculo'], ['saude', 'Ter mais saúde e disposição']];
 const LOCAIS = [['A', 'Academia', 'Aparelhos, cabos e halteres'], ['H', 'Casa, com halteres', 'Pesos de mão'], ['N', 'Casa, sem nada', 'Só o peso do corpo']];
-const DIAS = [[2, '2 dias', 'Bom para começar'], [3, '3 dias', 'O mais indicado'], [4, '4 dias', 'Treinos menores, dividindo o corpo']];
 const ROTINAS = [['sentado', 'Mais tempo sentado', 'Escritório, estudo, direção'], ['pe', 'Parte do dia em pé', 'Loja, escola, casa'], ['pesado', 'Trabalho pesado', 'Obra, carga, limpeza']];
 const INCOMODOS = [{ id: 'joelho', nome: 'Joelho' }, { id: 'lombar', nome: 'Lombar (parte de baixo das costas)' }, { id: 'ombro', nome: 'Ombro' }];
 
 function Resumo({ perfil, estado, aoConfirmar }) {
+  const [lembrete, setLembrete] = useState(false);
   const plano = planoCompleto({ ...estado, perfil }, FICHAS, hojeLocal());
   const { precisaLiberacao, avisoMenor } = avaliarSeguranca(perfil);
-  const maior = Math.max(...plano.map((t) => t.itens.length));
   const menor = plano.reduce((a, b) => (b.itens.length < a.itens.length ? b : a));
   return html`<${Titulo}>Seu plano está pronto<//>
-    <ul class="resumo"><li><b>${plural(perfil.dias, 'dia', 'dias')}</b> por semana</li>
-      <li><b>${plano.length} treinos</b> que se alternam</li>
-      <li><b>Até ${maior} exercícios</b> em cada um</li></ul>
-    <p class="dica">Nas primeiras 6 vezes são menos séries, para o corpo se acostumar.</p>
+    <ul class="resumo"><li><small>Destaque</small><b>${nomeDoFoco(perfil.focos)}</b></li>
+      <li><small>Dias</small><b>${perfil.agenda ? textoDaAgenda(perfil.agenda) : `${perfil.dias} por semana`}</b></li>
+      <li><small>Prazo</small><b>${perfil.prazo ? `${perfil.prazo} semanas` : 'Sem prazo'}</b></li></ul>
+    <h2 class="titulo-lista">Sua primeira semana</h2>
+    <${Semana} estado=${{ ...estado, perfil }} plano=${plano} />
+    ${perfil.agenda && html`<button class="botao claro" onClick=${() => setLembrete(true)}>Criar lembrete no celular</button>`}
+    <p class="dica">Nos primeiros ${sessoesDeAdaptacao(perfil.dias)} treinos são menos séries, para o corpo se acostumar.</p>
     <${AvisoDePoucos} itens=${menor.itens} />
     ${avisoMenor && html`<p class="aviso">Você tem menos de 18 anos. Treine com um responsável ou professor por perto.</p>`}
     ${precisaLiberacao && html`<p class="aviso">Pelo que você marcou, é preciso ter liberação de um médico antes do primeiro treino.</p>`}
     <p class="apoio pequeno" style="margin:18px 0">O app traz orientação geral. Não substitui médico, nutricionista nem professor de educação física.</p>
-    <button class="botao" onClick=${aoConfirmar}>${precisaLiberacao ? 'Continuar' : 'Ver meu treino de hoje'}</button>`;
+    <button class="botao" onClick=${aoConfirmar}>${precisaLiberacao ? 'Continuar' : 'Ver meu treino de hoje'}</button>
+    ${lembrete && html`<${FolhaLembrete} agenda=${perfil.agenda} aoFechar=${() => setLembrete(false)} />`}`;
 }
 
-/** As perguntas do começo. Com `anterior`, a pessoa está refazendo e o histórico continua. */
-export function Perguntas({ estado, inicio, aoSair, aoTerminar }) {
+/** Quem quer mudar uma coisa só responde só aquele pedaço, sem repetir tudo. */
+const TRECHOS = {
+  corpo: { de: 'corpo', ate: 'rotina', volta: 'comida' },
+  foco: { de: 'foco', ate: 'prazo', volta: 'treino' },
+  dias: { de: 'dias', ate: 'quando', volta: 'treino' },
+};
+function listaDe(r, trecho) {
+  const todas = perguntas(r);
+  if (!trecho || !todas.includes(trecho.de)) return todas;
+  const fim = todas.indexOf(trecho.ate);
+  return todas.slice(todas.indexOf(trecho.de), fim < 0 ? undefined : fim + 1);
+}
+
+/** As perguntas do começo. Com perfil salvo, a pessoa está refazendo e o histórico continua. */
+export function Perguntas({ estado, trecho, aoSair, aoTerminar }) {
   const anterior = estado.perfil;
-  const [r, setR] = useState(() => (anterior ? { ...anterior, pulouCorpo: !anterior.altura } : {}));
-  // Quem veio da aba Comida responde só o que falta, sem repetir tudo.
-  const primeiro = Math.max(0, perguntas({ ...r, pulouCorpo: false }).indexOf(inicio));
-  const [passo, setPasso] = useState(primeiro);
-  const lista = perguntas(r);
+  const [r, setR] = useState(() => (anterior ? { ...respostasDe(anterior), pulouCorpo: !anterior.altura && !trecho } : {}));
+  const [passo, setPasso] = useState(0);
+  const lista = listaDe(r, trecho);
   const qual = lista[passo];
   const confirmar = (respostas) => { mudar((e) => ({ ...e, perfil: fecharPerfil(respostas, hojeLocal(), anterior) })); aoTerminar(); };
   const responder = (mudancas) => {
     const novas = { ...r, ...mudancas };
-    if (primeiro && passo + 1 >= perguntas(novas).length) return confirmar(novas);
+    if (trecho && passo + 1 >= listaDe(novas, trecho).length) return confirmar({ ...novas, pulouCorpo: novas.pulouCorpo || !novas.altura });
     setR(novas);
     setPasso(passo + 1);
   };
-  const voltar = () => (passo > primeiro ? setPasso(passo - 1) : aoSair());
+  const voltar = () => (passo > 0 ? setPasso(passo - 1) : aoSair());
 
   const corpo = {
     objetivo: () => html`<${Escolha} opcoes=${OBJETIVOS} valor=${r.objetivo} aoEscolher=${(objetivo) => responder({ objetivo })} />`,
     idade: () => html`<${Idade} valor=${r.idade} aoContinuar=${(idade) => responder({ idade })} />`,
     local: () => html`<${Escolha} opcoes=${LOCAIS} valor=${r.local} aoEscolher=${(local) => responder({ local })} />`,
-    dias: () => html`<${Escolha} opcoes=${DIAS.filter(([d]) => d < 4 || r.local === 'A')} valor=${r.dias} aoEscolher=${(dias) => responder({ dias })} />`,
+    sexo: () => html`<${Escolha} opcoes=${SEXOS} valor=${r.sexo} aoEscolher=${(sexo) => responder({ sexo })} />`,
+    foco: () => html`<${Foco} r=${r} responder=${responder} />`,
+    dias: () => html`<${Dias} r=${r} responder=${responder} />`,
+    quando: () => html`<${Quando} r=${r} responder=${responder} />`,
+    prazo: () => html`<${Prazo} r=${r} responder=${responder} />`,
     saude: () => html`<${Marcar} opcoes=${SAUDE} valores=${r.saude} nenhuma="Nenhum destes" aoContinuar=${(saude) => responder({ saude })} />`,
     incomodos: () => html`<${Marcar} opcoes=${INCOMODOS} valores=${r.incomodos} nenhuma="Nenhuma" aoContinuar=${(incomodos) => responder({ incomodos })} />`,
     corpo: () => html`<${Corpo} r=${r} aoContinuar=${(c) => responder({ ...c, pulouCorpo: false })} aoPular=${() => responder({ pulouCorpo: true })} />`,
@@ -133,9 +155,10 @@ export function Perguntas({ estado, inicio, aoSair, aoTerminar }) {
         : html`<${Resumo} perfil=${fecharPerfil(r, hojeLocal(), anterior)} estado=${estado} aoConfirmar=${() => confirmar(r)} />`}</div></main>`;
 }
 
-/** Tela de refazer as perguntas, aberta por Ajustes ou pela aba Comida. */
+/** Tela de refazer as perguntas, aberta por Ajustes, pela aba Treino ou pela aba Comida. */
 export function Refazer({ id }) {
   const { estado } = usarLoja();
-  const sair = () => ir(id ? 'comida' : 'ajustes');
-  return html`<${Perguntas} estado=${estado} inicio=${id} aoSair=${sair} aoTerminar=${id ? sair : () => ir('hoje')} />`;
+  const trecho = Object.hasOwn(TRECHOS, id ?? '') ? TRECHOS[id] : null;
+  const sair = () => ir(trecho?.volta ?? 'ajustes');
+  return html`<${Perguntas} estado=${estado} trecho=${trecho} aoSair=${sair} aoTerminar=${trecho ? sair : () => ir('hoje')} />`;
 }
