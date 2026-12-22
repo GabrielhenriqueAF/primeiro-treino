@@ -3,11 +3,12 @@
 const DENTRO_DE_OUTRO_APP = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|TikTok|BytedanceWebview|Snapchat|LinkedInApp|; wv\)/i;
 
 export function reconhecer({ userAgent = '', maxTouchPoints = 0, standalone = false }, emJanelaPropria = false) {
+  const noApk = /GymlingAndroid\//.test(userAgent); // o nosso APK, que também usa um navegador embutido
   return {
     // O iPad se apresenta como Mac, mas tem tela de toque.
     iphone: /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1),
-    dentroDeOutroApp: DENTRO_DE_OUTRO_APP.test(userAgent),
-    instalado: standalone === true || emJanelaPropria,
+    dentroDeOutroApp: !noApk && DENTRO_DE_OUTRO_APP.test(userAgent),
+    instalado: noApk || standalone === true || emJanelaPropria,
   };
 }
 

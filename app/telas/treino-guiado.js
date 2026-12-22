@@ -1,4 +1,5 @@
 import { html, useEffect, useRef, useState } from '../lib/preact-htm.js';
+import { noApk, telaAcesa } from '../android.js';
 import { esteAparelho, instalar, temConvite } from '../aparelho.js';
 import { FICHAS } from '../dados/exercicios.js';
 import { mudar, mudarTreino, usarLoja } from '../loja.js';
@@ -29,6 +30,10 @@ function useAgora(ligado) {
 /** Não deixa a tela do celular apagar durante o treino. */
 function useTelaAcesa() {
   useEffect(() => {
+    if (noApk()) {
+      telaAcesa(true);
+      return () => telaAcesa(false);
+    }
     let trava;
     let saiu = false;
     const pedir = async () => {

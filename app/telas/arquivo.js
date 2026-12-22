@@ -1,7 +1,9 @@
+import { noApk, salvarNoAndroid } from '../android.js';
 import { esteAparelho } from '../aparelho.js';
 
 /** Entrega um arquivo à pessoa: pela tela de compartilhar do celular ou como download. */
 export async function entregarArquivo(texto, nome, tipo = 'application/json') {
+  if (noApk()) return salvarNoAndroid(texto, nome, tipo);
   const arquivo = new File([texto], nome, { type: tipo });
   if (esteAparelho().iphone && navigator.canShare?.({ files: [arquivo] })) {
     try {

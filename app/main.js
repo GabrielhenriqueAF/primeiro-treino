@@ -1,4 +1,5 @@
 import { html, render, useEffect, useErrorBoundary, useState } from './lib/preact-htm.js';
+import { ligarAndroid } from './android.js';
 import { guardarConvite } from './aparelho.js';
 import { FICHAS } from './dados/exercicios.js';
 import { estadoAtual, mudar, problemaAoAbrir, usarLoja } from './loja.js';
@@ -100,6 +101,7 @@ function App() {
   </div>`;
 }
 
+ligarAndroid();
 iniciarTema();
 guardarConvite();
 ligar();

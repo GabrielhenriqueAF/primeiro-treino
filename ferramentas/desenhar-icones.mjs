@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PASTA = fileURLToPath(new URL('../icones/', import.meta.url));
+const DO_APK = '../android/res/mipmap-xxxhdpi/';
 const VERMELHO = '#d23a1e', AMARELO = '#ffb340', ESCURO = '#191d22', BRANCO = '#ffffff';
 
 const anilha = (x, largura, altura) => `<rect x="${x - largura / 2}" y="${128 - altura / 2}" width="${largura}" height="${altura}" rx="${Math.round(largura * 0.38)}"/>`;
@@ -20,13 +21,15 @@ const PERSONAGEM = `<g fill="${AMARELO}"><rect x="26" y="114" width="460" height
 <path d="M198 352Q256 408 314 352" fill="none" stroke="${ESCURO}" stroke-width="24" stroke-linecap="round"/>`;
 
 /** `escala` diz quanto do quadrado o personagem ocupa. `canto` arredonda o fundo: só a aba do navegador precisa, o celular já arredonda. */
-const desenho = (escala, canto = 0) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="${canto}" fill="${VERMELHO}"/>
+const desenho = (escala, canto = 0, fundo = VERMELHO) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="${canto}" fill="${fundo}"/>
 <g transform="translate(256 256) scale(${escala}) translate(-256 -257)">${PERSONAGEM}</g></svg>
 `;
 
 const NORMAL = 0.93;
 const RECORTE = 0.74; // Android pode cortar o ícone em círculo: o desenho inteiro cabe nele.
-const IMAGENS = [['192', 192, desenho(NORMAL)], ['512', 512, desenho(NORMAL)], ['180', 180, desenho(NORMAL)], ['32', 32, desenho(1.05, 90)], ['512-recorte', 512, desenho(RECORTE)]];
+const IMAGENS = [['192', 192, desenho(NORMAL)], ['512', 512, desenho(NORMAL)], ['180', 180, desenho(NORMAL)], ['32', 32, desenho(1.05, 90)], ['512-recorte', 512, desenho(RECORTE)],
+  // No APK, o Android recebe o personagem separado do fundo e corta no formato que cada celular usa.
+  [`${DO_APK}ic_frente`, 432, desenho(0.59, 0, 'none')], [`${DO_APK}ic_launcher`, 192, desenho(NORMAL, 115)]];
 
 const navegador = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(existsSync);
 if (!navegador) throw new Error('Não achei o Edge nem o Chrome neste computador.');

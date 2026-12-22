@@ -1,3 +1,5 @@
+import { corDasBarras } from './android.js';
+
 export const TEMAS = [['auto', 'Igual ao celular'], ['claro', 'Claro'], ['escuro', 'Escuro']];
 const CHAVE = 'primeiro-treino-tema';
 const validar = (valor) => TEMAS.some(([tema]) => tema === valor) ? valor : 'auto';
@@ -11,7 +13,10 @@ export function temaAtual() {
 }
 
 function atualizarCor() {
-  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--fundo').trim();
+  const estilo = getComputedStyle(document.documentElement);
+  const cor = estilo.getPropertyValue('--fundo').trim();
+  document.querySelector('meta[name="theme-color"]').content = cor;
+  corDasBarras(cor, estilo.colorScheme === 'dark');
 }
 
 function aplicar(tema) {

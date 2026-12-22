@@ -90,6 +90,13 @@ function primeiroEvento({ dias, hora }, hoje) {
   };
 }
 
+/** O mesmo evento no formato que o calendário do Android entende: horários em milissegundos e a regra de repetição. */
+export function eventoNoCalendario(agenda, hoje) {
+  const { inicio, fim, regra } = primeiroEvento(agenda, hoje);
+  const emMs = (t) => new Date(+t.slice(0, 4), t.slice(4, 6) - 1, +t.slice(6, 8), +t.slice(9, 11), +t.slice(11, 13)).getTime();
+  return { inicio: emMs(inicio), fim: emMs(fim), regra: regra.replace('RRULE:', '') };
+}
+
 /** Abre o Google Agenda com o evento preenchido. Só vão o título, os dias e a hora. */
 export function linkGoogle(agenda, hoje, fuso) {
   const { inicio, fim, regra } = primeiroEvento(agenda, hoje);

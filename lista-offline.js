@@ -1,7 +1,8 @@
 // Gerado por "npm run preparar". Não edite.
-self.VERSAO = '3034b37ca61f';
+self.VERSAO = 'c44495841a1c';
 self.VERSAO_MIDIA = 'fccbf16c1767';
 self.CASCA = [
+ "app/android.js",
  "app/aparelho.js",
  "app/dados/alimentos.js",
  "app/dados/exercicios.js",

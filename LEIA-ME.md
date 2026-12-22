@@ -80,6 +80,18 @@ O primeiro separa as mudanças, o segundo guarda no histórico e o terceiro envi
 
 **O repositório é público.** Não coloque senhas nem dados de pessoas nesta pasta. Se ele virar privado no plano grátis, o GitHub tira o site do ar.
 
+## Montar o APK
+
+APK é o arquivo de instalação de aplicativos do Android. Ele leva o app inteiro dentro, funciona sem internet e não depende do site. Para montar um novo depois de mudar o app:
+
+```powershell
+npm run apk
+```
+
+O arquivo `Gymling.apk` aparece nesta pasta. Mande para o celular e abra por lá: ele atualiza o app instalado sem apagar os treinos. O APK não se atualiza sozinho.
+
+**Guarde uma cópia da pasta `.assinatura`.** Ela tem a chave que prova que a atualização veio de você. Sem ela, só dá para instalar uma versão nova desinstalando a antiga. Nunca publique essa pasta.
+
 ## O que tem em cada pasta
 
 - `app/regras`: as decisões (que treino montar, quando subir o peso, quanta proteína).
@@ -89,6 +101,7 @@ O primeiro separa as mudanças, o segundo guarda no histórico e o terceiro envi
 - `testes`: as conferências automáticas.
 - `docs`: os estudos usados e a conferência das animações.
 - `licencas`: as licenças do que usamos de outras pessoas.
+- `android`: a parte que só existe no APK.
 - `ferramentas`: programas que geram partes do app. Não vão para o celular.
 
 ## Antes de divulgar para muita gente

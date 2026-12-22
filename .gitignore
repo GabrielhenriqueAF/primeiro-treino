@@ -7,3 +7,7 @@ __pycache__/
 
 # Cópia montada do app. É refeita quando precisa.
 site/
+
+# A chave que assina o APK e o próprio APK. Sem a chave não dá para atualizar o app: guarde uma cópia.
+.assinatura/
+*.apk

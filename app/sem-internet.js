@@ -1,5 +1,6 @@
 // Guarda o app no celular para abrir sem internet.
 import { useEffect, useState } from './lib/preact-htm.js';
+import { noApk } from './android.js';
 import { FICHAS } from './dados/exercicios.js';
 
 const endereco = (id) => `./midia/${id}.webp`;
@@ -8,7 +9,8 @@ export const TOTAL_ANIMACOES = Object.keys(FICHAS).length;
 // No computador de quem programa isto fica desligado, senão as mudanças no código não apareceriam.
 // Para testar: abra com ?offline no endereço.
 const noComputador = ['localhost', '127.0.0.1'].includes(location.hostname) && !new URLSearchParams(location.search).has('offline');
-const LIGADO = 'serviceWorker' in navigator && !noComputador;
+// O APK já traz tudo dentro dele.
+const LIGADO = 'serviceWorker' in navigator && !noComputador && !noApk();
 
 let situacao = { ligado: false, guardadas: 0, baixando: false, erro: false };
 const ouvintes = new Set();

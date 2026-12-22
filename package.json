@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node servidor.mjs",
     "preparar": "node ferramentas/preparar.mjs",
+    "apk": "node ferramentas/montar-apk.mjs",
     "test": "node --test \"testes/*.test.mjs\""
   }
 }
