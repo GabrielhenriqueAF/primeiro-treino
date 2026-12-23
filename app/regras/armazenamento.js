@@ -4,6 +4,7 @@ import { agendaServe } from './agenda.js';
 import { ESCADAS, FOCOS, GRUPOS, NOME_TREINO, VETOS } from './catalogo.js';
 import { PRAZOS } from './ciclo.js';
 import { diasEntre } from './datas.js';
+import { fotosDaCopia } from './fotos.js';
 import { maxDias } from './respostas.js';
 import { encerrar } from './sessao.js';
 
@@ -157,7 +158,8 @@ export function criarCofre(storage) {
   };
 }
 
-export const gerarBackup = (estado, agora = new Date()) => JSON.stringify({ app: CHAVE, geradoEm: agora.toISOString(), estado }, null, 1);
+/** As fotos só entram quando a pessoa pede: a cópia pode acabar em outro lugar, como o e-mail. */
+export const gerarBackup = (estado, agora = new Date(), fotos = []) => JSON.stringify({ app: CHAVE, geradoEm: agora.toISOString(), estado, ...(fotos.length && { fotos }) }, null, 1);
 
 const DIAS_SEM_COPIA = 30;
 export function lembrarCopia({ sessoes, ultimoBackup, perfil }, hoje) {
@@ -171,5 +173,5 @@ export function lerBackup(texto) {
   const estado = conferir(arquivo.estado);
   if (!estado) return { ok: false, erro: 'A cópia está incompleta ou foi feita em outra versão do app.' };
   const diasDeComida = Object.values(estado.diario).filter((d) => d.length).length;
-  return { ok: true, estado, resumo: { treinos: estado.sessoes.length, presencas: estado.checkins.length, diasDeComida } };
+  return { ok: true, estado, fotos: fotosDaCopia(arquivo.fotos), resumo: { treinos: estado.sessoes.length, presencas: estado.checkins.length, diasDeComida } };
 }

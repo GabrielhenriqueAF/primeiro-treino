@@ -15,6 +15,7 @@ const DESENHOS = {
   certo: 'M5 12.5 10 17l9-10',
   voltar: 'M15 5l-7 7 7 7',
   avancar: 'M9 5l7 7-7 7',
+  camera: 'M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 10a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z',
 };
 export const Icone = ({ nome }) => html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${DESENHOS[nome]} /></svg>`;
 

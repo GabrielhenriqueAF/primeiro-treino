@@ -17,7 +17,7 @@ test('peso do corpo aceita vírgula e recusa valores impossíveis', () => {
 });
 test('perguntas do corpo só aparecem para quem pode ter meta de comida', () => {
   const adulto = { idade: 30, saude: [], liberado: false };
-  assert.deepEqual(perguntas(adulto), ['objetivo', 'idade', 'sexo', 'saude', 'incomodos', 'local', 'foco', 'dias', 'quando', 'prazo', 'corpo', 'rotina']);
+  assert.deepEqual(perguntas(adulto), ['objetivo', 'idade', 'sexo', 'saude', 'incomodos', 'local', 'foco', 'dias', 'quando', 'prazo', 'fotos', 'corpo', 'rotina']);
   assert.ok(!perguntas({ ...adulto, idade: 16 }).includes('corpo'));
   assert.ok(!perguntas({ ...adulto, saude: ['gravidez'] }).includes('rotina'));
   assert.ok(!perguntas({ ...adulto, altura: null, pulouCorpo: true }).includes('rotina'));

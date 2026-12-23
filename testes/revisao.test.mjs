@@ -1,6 +1,7 @@
 // O que a revisão independente da versão 2 encontrou. Cada teste reproduz um defeito.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { agendaVisivel, avisosDaAgenda, semanaDoPlano } from '../app/regras/agenda.js';
 import { CHAVE, carregar, estadoInicial } from '../app/regras/armazenamento.js';
 import { ESCADAS, FOCOS, GRUPOS } from '../app/regras/catalogo.js';
@@ -147,4 +148,10 @@ test('o treino guardado lembra com quantas séries foi feito', () => {
     if (item.series.length === item.previstas) e = S.avaliar(e, 'bom', fichas).estado;
   }
   assert.equal(S.encerrar(e, new Date(2026, 11, 22, 20)).sessoes[0].base, 2);
+});
+
+// Achado em uso: os tracinhos já respondidos do quiz desciam 8 px, por causa de uma regra do calendário com o mesmo nome.
+test('o estilo do calendário não mexe nos tracinhos do quiz', () => {
+  const css = readFileSync(new URL('../estilo.css', import.meta.url), 'utf8');
+  for (const classe of ['feito', 'atual']) assert.doesNotMatch(css, new RegExp(`(^|,\\s*)\\.${classe}[\\s{,]`, 'm'), classe);
 });

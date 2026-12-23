@@ -14,7 +14,7 @@ import { Icone, ir } from './comum.js';
 
 const LETRAS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 
-const Feito = ({ treino, completo, minutos, feitos }) => html`<div class="feito"><p><b>${NOME_TREINO[treino]}</b>${!completo && ', pela metade'}${minutos && html`<span>${minutos} min</span>`}</p>
+const Feito = ({ treino, completo, minutos, feitos }) => html`<div class="treino-feito"><p><b>${NOME_TREINO[treino]}</b>${!completo && ', pela metade'}${minutos && html`<span>${minutos} min</span>`}</p>
   ${feitos.length > 0 && html`<ul>${feitos.filter((i) => FICHAS[i.id]).map((i) => html`<li key=${i.id}><span>${FICHAS[i.id].nome}</span><small>${resumoFeito(i)}</small></li>`)}</ul>`}</div>`;
 
 /** O que aconteceu, ou vai acontecer, no dia tocado. */

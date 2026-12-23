@@ -1,5 +1,6 @@
 import { html, useState } from '../lib/preact-htm.js';
 import { FICHAS } from '../dados/exercicios.js';
+import { useFotos } from '../fotos.js';
 import { mudar, usarLoja } from '../loja.js';
 import { somarDia } from '../regras/alimentos.js';
 import { lembrarCopia } from '../regras/armazenamento.js';
@@ -12,9 +13,9 @@ import { nomeDoTreino } from '../regras/plano.js';
 import { avaliarSeguranca } from '../regras/seguranca.js';
 import { iniciarSessao, preverTreino } from '../regras/sessao.js';
 import { avisoForaDoDia, dataPorExtenso, nomeDoFoco, plural, resumoDoDia, tempoEstimado } from '../textos.js';
-import { salvarCopia } from './ajustes.js';
 import { CartaoCalendario } from './calendario.js';
 import { AvisoDePoucos, Barra, Icone, PerguntaDeSaude, ir } from './comum.js';
+import { useCopia } from './copia.js';
 import { Liberacao } from './perguntas.js';
 
 const comecar = () => { mudar((e) => iniciarSessao(e, FICHAS, new Date())); ir('sessao'); };
@@ -72,10 +73,12 @@ function CartaoTreino({ estado, hoje }) {
 /** Quando o prazo acaba, é hora de olhar o que mudou e decidir o próximo passo. */
 function CartaoPrazo({ estado, hoje }) {
   const { perfil } = estado;
+  const { fotos } = useFotos();
   const c = ciclo(perfil, hoje);
   if (!c?.acabou) return null;
   return html`<section class="cartao"><h2>Suas ${c.total} semanas terminaram</h2>
     <p class="apoio" style="margin-top:6px">Destaque até aqui: ${nomeDoFoco(perfil.focos).toLowerCase()}. Compare os pesos que você usa hoje com os do começo. Gostou do resultado? Siga igual. Quer outra parte? Mude o destaque.</p>
+    ${fotos.length > 0 && html`<button class="botao claro" onClick=${() => ir('fotos')}>Comparar as fotos</button>`}
     <button class="botao claro" onClick=${() => mudar((e) => ({ ...e, perfil: renovarCiclo(e.perfil, hoje) }))}>Mais ${c.total} semanas igual</button>
     <button class="botao texto" onClick=${() => ir('perguntas/foco')}>Mudar o destaque</button></section>`;
 }
@@ -93,6 +96,7 @@ function CartaoComida({ estado, hoje }) {
 export function Hoje() {
   const { estado } = usarLoja();
   const hoje = hojeLocal();
+  const [pedirCopia, folhaCopia] = useCopia(estado);
   return html`<main class="tela">
     <header class="topo"><p class="apoio">${dataPorExtenso(hoje)}</p>
       <button class="icone-botao" aria-label="Ajustes" onClick=${() => ir('ajustes')}><${Icone} nome="ajustes" /></button></header>
@@ -101,6 +105,7 @@ export function Hoje() {
     <${CartaoCalendario} estado=${estado} hoje=${hoje} />
     <${CartaoComida} estado=${estado} hoje=${hoje} />
     ${lembrarCopia(estado, hoje) && html`<section class="cartao"><h2>Guarde uma cópia dos seus treinos</h2><p class="apoio" style="margin-top:6px">Eles ficam só neste celular. Leva um toque.</p>
-      <button class="botao claro" onClick=${() => salvarCopia(estado)}>Salvar cópia</button></section>`}
+      <button class="botao claro" onClick=${pedirCopia}>Salvar cópia</button></section>`}
+    ${folhaCopia}
   </main>`;
 }

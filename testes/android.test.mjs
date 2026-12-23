@@ -1,7 +1,7 @@
 import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { abrirCalendario, corDasBarras, ligarAndroid, noApk, telaAcesa } from '../app/android.js';
+import { abrirCalendario, corDasBarras, fotoGuardada, ligarAndroid, noApk, telaAcesa } from '../app/android.js';
 import { reconhecer } from '../app/aparelho.js';
 import { eventoNoCalendario } from '../app/regras/agenda.js';
 import { entregarArquivo } from '../app/telas/arquivo.js';
@@ -64,5 +64,18 @@ test('o que o app chama no Android existe do outro lado, com o mesmo nome', () =
   const java = ler('android/java/io/github/gabrielhenriqueaf/gymling/Principal.java');
   for (const nome of [...ler('app/android.js').matchAll(/ponte\(\)\??\.(\w+)/g)].map((m) => m[1])) assert.match(java, new RegExp(`@JavascriptInterface\\s+public void ${nome}\\(`), nome);
   for (const nome of ['gymlingSalvou', 'gymlingVoltar', 'GymlingAndroid/1', '"GymlingAndroid"']) assert.ok(java.includes(nome), nome);
+});
+test('a foto tirada pelo app não vai para a galeria e a cópia de passagem é apagada', () => {
+  const java = ler('android/java/io/github/gabrielhenriqueaf/gymling/Principal.java');
+  const manifesto = ler('android/AndroidManifest.xml');
+  assert.match(java, /ACTION_IMAGE_CAPTURE/);
+  assert.doesNotMatch(java, /MediaStore\.Images/, 'gravar por aí deixaria a foto na galeria');
+  assert.match(manifesto, /<provider[^>]*android:name="\.FotoDePassagem"[^>]*>/);
+  const provedor = manifesto.match(/<provider[^>]*>/)[0];
+  assert.match(provedor, /android:exported="false"/);
+  assert.match(provedor, /android:grantUriPermissions="true"/);
+  assert.doesNotMatch(manifesto, /permission\.CAMERA/, 'quem tira a foto é o app de câmera; declarar esta permissão obrigaria a pedir');
+  const chamadas = comPonte(); fotoGuardada();
+  assert.deepEqual(chamadas, [['fotoGuardada']]);
 });
 test('a chave que assina o APK nunca vai para a internet', () => assert.match(ler('.gitignore'), /^\.assinatura\/$/m));

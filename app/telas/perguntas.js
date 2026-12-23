@@ -8,6 +8,7 @@ import { SAUDE, VERSAO_SAUDE, avaliarSeguranca } from '../regras/seguranca.js';
 import { adaptado, planoCompleto, sessoesDeAdaptacao } from '../regras/sessao.js';
 import { AVISO_MENOR, nomeDoFoco, numero, plural } from '../textos.js';
 import { AvisoDePoucos, Campo, Escolha, Icone, Titulo, ir } from './comum.js';
+import { PassoFotos } from './fotos.js';
 import { FolhaLembrete, textoDaAgenda } from './lembrete.js';
 import { Dias, Foco, Prazo, Quando } from './perguntas-do-plano.js';
 import { Semana } from './semana.js';
@@ -78,6 +79,7 @@ const TELAS = {
   dias: { titulo: 'Quantos dias por semana?', apoio: 'Escolha o que cabe na sua rotina de verdade.' },
   quando: { titulo: 'Em quais dias e a que horas?', apoio: 'O app mostra qual treino cai em cada dia e cria o lembrete no seu celular.' },
   prazo: { titulo: 'Em quanto tempo?', apoio: 'O prazo marca quando parar, olhar o que mudou e escolher o próximo foco.' },
+  fotos: { titulo: 'Quer guardar como você está hoje?', apoio: 'No dia a dia quase não dá para notar a mudança. Com fotos de hoje, dá para comparar depois.' },
   saude: { titulo: 'Algum destes vale para você?', apoio: 'Marque tudo o que se aplica. Fica só no seu celular.' },
   incomodos: { titulo: 'Sente incômodo em alguma parte?', apoio: 'O app troca os exercícios que costumam incomodar mais.' },
   corpo: { titulo: 'Qual é sua altura e seu peso?', apoio: 'Serve para calcular quanta proteína e energia você precisa.' },
@@ -148,6 +150,7 @@ export function Perguntas({ estado, trecho, aoSair, aoTerminar }) {
     dias: () => html`<${Dias} r=${r} responder=${responder} />`,
     quando: () => html`<${Quando} r=${r} responder=${responder} />`,
     prazo: () => html`<${Prazo} r=${r} responder=${responder} />`,
+    fotos: () => html`<${PassoFotos} r=${r} responder=${responder} />`,
     saude: () => html`<${Marcar} opcoes=${SAUDE} valores=${r.versaoSaude < VERSAO_SAUDE && !r.saude.length ? null : r.saude} nenhuma="Nenhum destes" aoContinuar=${(saude) => responder({ saude, versaoSaude: VERSAO_SAUDE })} />`,
     incomodos: () => html`<${Marcar} opcoes=${INCOMODOS} valores=${r.incomodos} nenhuma="Nenhuma" aoContinuar=${(incomodos) => responder({ incomodos })} />`,
     corpo: () => html`<${Corpo} r=${r} aoContinuar=${(c) => responder({ ...c, pulouCorpo: false })} aoPular=${() => responder({ pulouCorpo: true })} />`,

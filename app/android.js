@@ -8,6 +8,9 @@ export const telaAcesa = (sim) => { ponte()?.telaAcesa(sim); };
 export const corDasBarras = (cor, escuro) => { ponte()?.cor(cor, escuro); };
 export const abrirCalendario = ({ inicio, fim, regra }) => { ponte().calendario(String(inicio), String(fim), regra); };
 
+/** A foto tirada já está guardada no app: o Android pode apagar a dele. */
+export const fotoGuardada = () => { ponte()?.fotoGuardada(); };
+
 let aoSalvar = null;
 /** Abre a tela "salvar em..." do celular. Responde true só depois que o arquivo foi gravado. */
 export function salvarNoAndroid(texto, nome, tipo) {

@@ -25,5 +25,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- O arquivo que a câmera recebe para gravar a foto. Ninguém de fora acessa sem o app emprestar. -->
+        <provider android:name=".FotoDePassagem" android:authorities="io.github.gabrielhenriqueaf.gymling.foto" android:exported="false" android:grantUriPermissions="true" />
     </application>
 </manifest>

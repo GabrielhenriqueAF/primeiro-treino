@@ -1,6 +1,6 @@
 # Gymling
 
-App de treino para quem nunca treinou. Pergunta o que a pessoa quer desenvolver, em quantos dias e em quanto tempo, e monta a semana em treinos A, B, C..., com um calendário do que já foi e do que vem. Mostra qual aparelho usar, ensina o movimento com animação, conta as séries, marca a presença na academia e calcula a proteína do dia. Funciona sem cadastro: os dados ficam só no aparelho de cada pessoa.
+App de treino para quem nunca treinou. Pergunta o que a pessoa quer desenvolver, em quantos dias e em quanto tempo, e monta a semana em treinos A, B, C..., com um calendário do que já foi e do que vem. Mostra qual aparelho usar, ensina o movimento com animação, conta as séries, marca a presença na academia, guarda fotos de antes e depois e calcula a proteína do dia. Funciona sem cadastro: os dados e as fotos ficam só no aparelho de cada pessoa.
 
 ## Usar no celular
 
@@ -46,6 +46,7 @@ No fim deve aparecer `fail 0`. Se aparecer outro número, a linha com ✖ diz o 
 | Quem precisa de liberação médica ou não recebe meta de comida | `app/regras/seguranca.js` |
 | As divisões prontas do quiz e a ordem delas | `app/regras/respostas.js`, na parte `DIVISOES` |
 | Quais aparelhos aparecem na troca | `app/regras/catalogo.js`, na parte `GRUPOS` |
+| Que fotos o app sugere para cada destaque, e a idade mínima | `app/regras/fotos.js` |
 | O que sai para quem tem incômodo | `app/regras/catalogo.js`, na parte `VETOS` |
 | O texto que explica um exercício | `app/dados/exercicios.js` |
 | Nomes e medidas dos alimentos comuns | `ferramentas/alimentos-comuns.txt` (depois é preciso gerar a tabela de novo) |

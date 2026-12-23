@@ -2,12 +2,14 @@ package io.github.gabrielhenriqueaf.gymling;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.CalendarContract;
+import android.provider.MediaStore;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -43,6 +45,7 @@ public final class Principal extends Activity {
     private static final String INICIO = "https://" + CASA + "/index.html";
     private static final int SALVAR = 1;
     private static final int ESCOLHER = 2;
+    private static final int FOTOGRAFAR = 3;
 
     private static final Map<String, String> TIPOS = new HashMap<>();
     static {
@@ -74,6 +77,7 @@ public final class Principal extends Activity {
         tela.setWebViewClient(new Paginas());
         tela.setWebChromeClient(new Arquivos());
         setContentView(tela);
+        if (guardado == null) FotoDePassagem.apagar(this); // sobra de uma vez em que o app fechou no meio
         if (guardado == null || tela.restoreState(guardado) == null) tela.loadUrl(INICIO);
     }
 
@@ -150,10 +154,19 @@ public final class Principal extends Activity {
             salvando = false;
             contarSeSalvou(deuCerto);
         } else if (pedido == ESCOLHER) {
-            if (aoEscolher != null) aoEscolher.onReceiveValue(arquivo == null ? null : new Uri[] {arquivo});
-            else if (arquivo != null) avisar("O celular reiniciou o app enquanto você escolhia. Escolha o arquivo de novo.");
-            aoEscolher = null;
+            responderEscolha(arquivo, "O celular reiniciou o app enquanto você escolhia. Escolha o arquivo de novo.");
+        } else if (pedido == FOTOGRAFAR) {
+            boolean tirou = resultado == RESULT_OK && FotoDePassagem.temFoto(this);
+            if (!tirou || aoEscolher == null) FotoDePassagem.apagar(this);
+            responderEscolha(tirou ? FotoDePassagem.ENDERECO : null, "O celular reiniciou o app enquanto você tirava a foto. Tire de novo.");
         }
+    }
+
+    /** Entrega ao app o arquivo escolhido. Se o Android reiniciou o app no meio, ninguém mais espera por ele: a pessoa é avisada. */
+    private void responderEscolha(Uri arquivo, String seReiniciou) {
+        if (aoEscolher != null) aoEscolher.onReceiveValue(arquivo == null ? null : new Uri[] {arquivo});
+        else if (arquivo != null) avisar(seReiniciou);
+        aoEscolher = null;
     }
 
     /** O que o app pode pedir ao celular. Só as páginas de dentro do APK têm acesso, porque nenhuma outra abre aqui. */
@@ -181,6 +194,11 @@ public final class Principal extends Activity {
                     contarSeSalvou(false);
                 }
             });
+        }
+
+        @JavascriptInterface
+        public void fotoGuardada() {
+            FotoDePassagem.apagar(Principal.this);
         }
 
         @JavascriptInterface
@@ -273,15 +291,28 @@ public final class Principal extends Activity {
         public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> resposta, FileChooserParams p) {
             if (aoEscolher != null) aoEscolher.onReceiveValue(null);
             aoEscolher = resposta;
+            String[] tipos = p.getAcceptTypes();
+            boolean imagem = tipos != null && tipos.length > 0 && tipos[0].startsWith("image/");
+            boolean camera = imagem && p.isCaptureEnabled();
             try {
+                if (camera) startActivityForResult(pedidoDeFoto(), FOTOGRAFAR);
+                else if (imagem) startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), ESCOLHER);
                 // Todos os tipos: muitos celulares não reconhecem .json. O app confere o arquivo antes de usar.
-                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), ESCOLHER);
+                else startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), ESCOLHER);
                 return true;
-            } catch (ActivityNotFoundException e) {
+            } catch (ActivityNotFoundException | SecurityException e) {
                 aoEscolher = null;
-                avisar("Este celular não deixou escolher o arquivo.");
+                avisar(camera ? "Não consegui abrir a câmera. Tire a foto fora do app e escolha da galeria." : "Este celular não deixou escolher o arquivo.");
                 return false;
             }
+        }
+
+        private Intent pedidoDeFoto() {
+            Uri destino = FotoDePassagem.nova(Principal.this);
+            Intent foto = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, destino)
+                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            foto.setClipData(ClipData.newRawUri(null, destino)); // é por aqui que o empréstimo do arquivo chega ao app de câmera
+            return foto;
         }
     }
 }

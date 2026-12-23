@@ -1,24 +1,19 @@
 import { html, useRef, useState } from '../lib/preact-htm.js';
 import { esteAparelho, instalar, temConvite } from '../aparelho.js';
 import { FICHAS } from '../dados/exercicios.js';
+import { apagarFotos, trazerFotos, useFotos } from '../fotos.js';
 import { EXEMPLO, mudar, usarLoja } from '../loja.js';
-import { CHAVE_CORROMPIDO, estadoInicial, gerarBackup, lerBackup } from '../regras/armazenamento.js';
+import { CHAVE_CORROMPIDO, estadoInicial, lerBackup } from '../regras/armazenamento.js';
 import { ESCADAS } from '../regras/catalogo.js';
-import { hojeLocal } from '../regras/datas.js';
 import { avaliarSeguranca } from '../regras/seguranca.js';
 import { encerrarSeParada, preferir } from '../regras/sessao.js';
 import { TOTAL_ANIMACOES, guardarTodas, useSemInternet } from '../sem-internet.js';
 import { TEMAS, mudarTema, temaAtual } from '../tema.js';
 import { plural } from '../textos.js';
 import { PassosDoIphone } from './boas-vindas.js';
-import { entregarArquivo } from './arquivo.js';
 import { Folha, Icone, Titulo, ir } from './comum.js';
+import { useCopia } from './copia.js';
 import { FolhaLembrete, textoDaAgenda } from './lembrete.js';
-
-export async function salvarCopia(estado) {
-  const hoje = hojeLocal();
-  if (await entregarArquivo(gerarBackup({ ...estado, ultimoBackup: hoje }), `gymling-${hoje}.json`)) mudar((e) => ({ ...e, ultimoBackup: hoje }));
-}
 
 const Linha = ({ nome, texto, aoTocar }) => html`<li><button onClick=${aoTocar}><span><b>${nome}</b>${texto && html`<small>${texto}</small>`}</span><${Icone} nome="avancar" /></button></li>`;
 const ComAcao = ({ nome, texto, acao, aoTocar }) => html`<li><div class="linha"><span><b>${nome}</b>${texto && html`<small>${texto}</small>`}</span>${acao && html`<button onClick=${aoTocar} aria-label=${`${acao}: ${nome}`}>${acao}</button>`}</div></li>`;
@@ -87,6 +82,8 @@ export function Ajustes() {
   const [tema, setTema] = useState(temaAtual);
   const [copia, setCopia] = useState(null);
   const arquivo = useRef();
+  const { fotos } = useFotos();
+  const [pedirCopia, folhaCopia] = useCopia(estado);
   const { bloqueados, preferidos, ultimoBackup, perfil: { agenda } } = estado;
   const trocas = Object.entries(preferidos);
   const { instalado } = esteAparelho();
@@ -100,9 +97,17 @@ export function Ajustes() {
   };
   const apagarTudo = () => {
     if (!EXEMPLO) localStorage.removeItem(CHAVE_CORROMPIDO);
+    apagarFotos().catch(() => {}); // sem armário de fotos neste navegador, não há o que apagar
     mudar(estadoInicial);
     ir('hoje');
   };
+  const usarCopia = () => {
+    mudar(() => encerrarSeParada(copia.estado, new Date()));
+    fechar();
+    if (copia.fotos.length) trazerFotos(copia.fotos).catch(() => setAberta('semFotos'));
+  };
+  const juntar = (...partes) => new Intl.ListFormat('pt-BR').format(partes.filter(Boolean));
+  const asFotos = ({ length }) => length > 0 && plural(length, 'foto', 'fotos');
   const pronto = html`<div class="escolhas"><button class="botao" onClick=${fechar}>Fechar</button></div>`;
 
   return html`<main class="tela"><header class="guiado-topo ajustes-topo"><button class="icone-botao" aria-label="Voltar" onClick=${() => ir('hoje')}><${Icone} nome="voltar" /></button></header>
@@ -121,21 +126,23 @@ export function Ajustes() {
     ${trocas.length > 0 && html`<section class="cartao linhas-cartao"><h2 class="titulo-cartao">Aparelhos que você trocou</h2><ul class="linhas">${trocas.map(([vaga, id]) => html`
       <${ComAcao} key=${vaga} nome=${FICHAS[id]?.nome ?? id} texto=${`No lugar de ${FICHAS[ESCADAS[vaga]?.[0] ?? vaga]?.nome ?? vaga}`} acao="Desfazer" aoTocar=${() => mudar((e) => preferir(e, vaga, null))} />`)}</ul></section>`}
     <section class="cartao linhas-cartao"><h2 class="titulo-cartao">Seus dados</h2><p class="apoio">Ficam só neste aparelho. Se ele quebrar ou for trocado, só a cópia traz tudo de volta.</p><ul class="linhas">
-      <${Linha} nome="Salvar uma cópia" texto=${ultimoBackup ? `Última em ${ultimoBackup.split('-').reverse().join('/')}` : 'Você ainda não salvou nenhuma'} aoTocar=${() => salvarCopia(estado)} />
+      <${Linha} nome="Salvar uma cópia" texto=${ultimoBackup ? `Última em ${ultimoBackup.split('-').reverse().join('/')}` : 'Você ainda não salvou nenhuma'} aoTocar=${pedirCopia} />
       <${Linha} nome="Trazer uma cópia" texto="Usar um arquivo que você salvou antes" aoTocar=${() => arquivo.current.click()} />
       <${Linha} nome="Apagar tudo" aoTocar=${() => setAberta('apagar')} /></ul>
       <input ref=${arquivo} type="file" accept=".json,application/json" hidden onChange=${lerArquivo} /></section>
     <section class="cartao linhas-cartao"><ul class="linhas"><${Linha} nome="Avisos de saúde" aoTocar=${() => setAberta('saude')} /><${Linha} nome="De onde vêm as informações" aoTocar=${() => setAberta('fontes')} /></ul></section>
 
+    ${folhaCopia}
+    ${aberta === 'semFotos' && html`<${Folha} titulo="As fotos não vieram" aoFechar=${fechar}><p>Os treinos já estão aqui, mas este aparelho não deixou guardar as fotos. Veja se há espaço livre e traga a cópia de novo.</p>${pronto}<//>`}
     ${aberta === 'lembrete' && html`<${FolhaLembrete} agenda=${agenda} aoFechar=${fechar} />`}
     ${aberta === 'instalar' && html`<${Folha} titulo="Colocar na tela inicial" aoFechar=${fechar}><${Instalar} />${pronto}<//>`}
     ${aberta === 'saude' && html`<${Folha} titulo="Avisos de saúde" aoFechar=${fechar}><${Saude} />${pronto}<//>`}
     ${aberta === 'fontes' && html`<${Folha} titulo="De onde vêm as informações" aoFechar=${fechar}><${Fontes} />${pronto}<//>`}
-    ${aberta === 'apagar' && html`<${Folha} titulo="Apagar tudo?" aoFechar=${fechar}><p>Some tudo deste aparelho: ${plural(estado.sessoes.length, 'treino', 'treinos')}, presenças, pesos e comida. Não dá para desfazer.</p>
+    ${aberta === 'apagar' && html`<${Folha} titulo="Apagar tudo?" aoFechar=${fechar}><p>Some tudo deste aparelho: ${juntar(plural(estado.sessoes.length, 'treino', 'treinos'), 'presenças', 'pesos', 'comida', asFotos(fotos))}. Não dá para desfazer.</p>
       <div class="escolhas"><button class="botao" onClick=${fechar}>Não apagar</button><button class="botao claro" onClick=${apagarTudo}>Apagar tudo</button></div><//>`}
     ${copia && !copia.ok && html`<${Folha} titulo="Não deu para usar o arquivo" aoFechar=${fechar}><p>${copia.erro} Seus dados atuais não mudaram.</p>${pronto}<//>`}
-    ${copia?.ok && html`<${Folha} titulo="Usar esta cópia?" aoFechar=${fechar}><p>Ela tem ${plural(copia.resumo.treinos, 'treino', 'treinos')}, ${plural(copia.resumo.presencas, 'presença', 'presenças')} e ${plural(copia.resumo.diasDeComida, 'dia', 'dias')} de comida.</p>
-      <p class="aviso">Ela entra no lugar do que está no app agora: ${plural(estado.sessoes.length, 'treino', 'treinos')}.</p>
-      <div class="escolhas"><button class="botao" onClick=${() => { mudar(() => encerrarSeParada(copia.estado, new Date())); fechar(); }}>Usar a cópia</button><button class="botao claro" onClick=${fechar}>Cancelar</button></div><//>`}
+    ${copia?.ok && html`<${Folha} titulo="Usar esta cópia?" aoFechar=${fechar}><p>Ela tem ${juntar(plural(copia.resumo.treinos, 'treino', 'treinos'), plural(copia.resumo.presencas, 'presença', 'presenças'), `${plural(copia.resumo.diasDeComida, 'dia', 'dias')} de comida`, asFotos(copia.fotos))}.</p>
+      <p class="aviso">Ela entra no lugar do que está no app agora: ${plural(estado.sessoes.length, 'treino', 'treinos')}.${fotos.length > 0 && ' As fotos que já estão aqui continuam.'}</p>
+      <div class="escolhas"><button class="botao" onClick=${usarCopia}>Usar a cópia</button><button class="botao claro" onClick=${fechar}>Cancelar</button></div><//>`}
   </main>`;
 }

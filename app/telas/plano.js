@@ -10,6 +10,7 @@ import { nomeDoTreino, proximoTreino, seriesPorMusculo } from '../regras/plano.j
 import { planoCompleto } from '../regras/sessao.js';
 import { nomeDoFoco, numero, plural, resumoDoDia, resumoDoItem } from '../textos.js';
 import { AvisoDePoucos, Barra, LinhaExercicio, ir } from './comum.js';
+import { CartaoFotos } from './fotos.js';
 import { FolhaLembrete } from './lembrete.js';
 import { Semana } from './semana.js';
 
@@ -69,6 +70,7 @@ export function Plano() {
     <${CartaoDivisao} estado=${estado} plano=${plano} />
     ${estado.perfil.focos.includes('seios') && html`<${CartaoSeios} />`}
     <${CartaoSeries} perfil=${estado.perfil} plano=${plano} />
+    <${CartaoFotos} perfil=${estado.perfil} />
     <h2 class="titulo-parte">Seus treinos</h2>
     <p class="apoio">Toque num exercício para ver como faz ou trocar de aparelho.</p>
     ${plano.map(({ treino, itens }) => html`<section key=${treino} class="cartao"><div class="linha-titulo"><h2>${nomeDoTreino(estado.perfil, treino)}</h2>${treino === proximo && html`<b class="marca">O próximo</b>`}</div>

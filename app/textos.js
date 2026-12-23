@@ -1,6 +1,7 @@
 import { diaDaSemana } from './regras/agenda.js';
 import { FOCOS, NOME_GRUPO } from './regras/catalogo.js';
 import { diasEntre, paraDate } from './regras/datas.js';
+import { PARTES, VISTAS, apareceEm, vistasDoFoco } from './regras/fotos.js';
 import { segundosDeDescanso } from './regras/sessao.js';
 
 const SEGUNDOS_POR_SERIE = 40;
@@ -110,6 +111,27 @@ export function nomeDoFoco(focos) {
   if (!focos.length) return 'Corpo todo por igual';
   return focos.includes('seios') ? 'Corpo todo e caminhada' : listar(focos.map((f) => FOCOS[f].nome));
 }
+
+const minusculas = (vistas) => new Intl.ListFormat('pt-BR').format(vistas.map((v) => VISTAS[v].toLowerCase()));
+/** Que fotos ajudam a ver o destaque que a pessoa escolheu. */
+export function textoDasVistas(focos) {
+  const vistas = vistasDoFoco(focos);
+  if (focos.includes('seios')) return `Como o plano é do corpo todo, as fotos que mais mostram são ${minusculas(vistas)}.`;
+  if (!focos.length) return 'Tire nas três posições. Cada uma mostra uma parte do corpo.';
+  const partes = nomeDoFoco(focos).toLowerCase();
+  if (vistas.length === 3) return `Para acompanhar ${partes}, tire nas três posições.`;
+  return vistas.length === 1 ? `Para acompanhar ${partes}, a foto que mais mostra é ${minusculas(vistas)}.` : `Para acompanhar ${partes}, as fotos que mais mostram são ${minusculas(vistas)}.`;
+}
+/** Das partes que a pessoa escolheu, quais aparecem nesta posição: "Glúteo e coxas". */
+export const partesNaVista = (vista, focos) => listar(focos.filter((f) => FOCOS[f] && apareceEm(f, vista)).map((f) => FOCOS[f].nome));
+export const nomeDaFoto = (parte) => (VISTAS[parte] ? `Foto ${VISTAS[parte].toLowerCase()}` : `Foto: ${PARTES[parte].toLowerCase()}`);
+
+/** Quanto tempo passou entre duas fotos: "5 dias" ou "12 semanas". */
+export function tempoEntre(antes, depois) {
+  const dias = diasEntre(antes, depois);
+  return dias < 14 ? plural(dias, 'dia', 'dias') : `${Math.floor(dias / 7)} semanas`;
+}
+export const dataCurta = (data) => data.split('-').reverse().join('/');
 
 const NOME_CURTO = { ...NOME_GRUPO, quad: 'Coxa', post: 'Coxa', adutor: 'Coxa', triceps: 'Tríceps', biceps: 'Bíceps' };
 /** Os músculos de um treino, na ordem em que aparecem. No máximo 4. */

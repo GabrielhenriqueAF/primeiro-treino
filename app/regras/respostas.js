@@ -3,6 +3,7 @@
 import { agendaServe } from './agenda.js';
 import { FOCOS, focosDoLocal } from './catalogo.js';
 import { PRAZOS, ciclo } from './ciclo.js';
+import { podeTirarFotos } from './fotos.js';
 import { VERSAO_SAUDE, avaliarSeguranca } from './seguranca.js';
 
 const lerNumero = (texto) => {
@@ -29,6 +30,7 @@ const podeTerMeta = (r) => avaliarSeguranca({ idade: r.idade ?? 18, saude: r.sau
 /** Altura, peso e rotina só servem para a meta de comida. Sem meta, não faz sentido perguntar. */
 export function perguntas(r) {
   const lista = ['objetivo', 'idade', 'sexo', 'saude', 'incomodos', 'local', 'foco', 'dias', 'quando', 'prazo'];
+  if (podeTirarFotos(r.idade)) lista.push('fotos');
   if (podeTerMeta(r)) lista.push('corpo', ...(r.pulouCorpo ? [] : ['rotina']));
   return lista;
 }
