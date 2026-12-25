@@ -6,9 +6,14 @@ export const ir = (rota) => { location.hash = rota; };
 /** Troca de tela sem deixar a atual no histórico: o botão Voltar do celular não cai nela de novo. */
 export const irNoLugar = (rota) => location.replace(`#${rota}`);
 
+/** Uma linha que abre outra tela, e uma linha com um botão no canto. */
+export const Linha = ({ nome, texto, aoTocar }) => html`<li><button onClick=${aoTocar}><span><b>${nome}</b>${texto && html`<small>${texto}</small>`}</span><${Icone} nome="avancar" /></button></li>`;
+export const ComAcao = ({ nome, texto, acao, aoTocar }) => html`<li><div class="linha"><span><b>${nome}</b>${texto && html`<small>${texto}</small>`}</span>${acao && html`<button onClick=${aoTocar} aria-label=${`${acao}: ${nome}`}>${acao}</button>`}</div></li>`;
+
 const DESENHOS = {
   hoje: 'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',
   treino: 'M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12',
+  grupo: 'M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 19c0-3 2.5-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5M17.5 14.5c2.2.7 3.5 2.3 3.5 4.5',
   comida: 'M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 3v18M17 3c-2 2-2.5 5-2.5 8H17v10',
   ajustes: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
   fechar: 'M6 6l12 12M18 6 6 18',

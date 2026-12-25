@@ -1,4 +1,4 @@
-import { ACEITA, AJUDAM, ESCADAS, EXTRAS, FOCOS, GRUPOS, NOME_TREINO, PLANOS, TITULOS, VETOS } from './catalogo.js';
+import { ACEITA, AJUDAM, ESCADAS, EXTRAS, FOCOS, GRUPOS, NOME_TREINO, PLANOS, SO_ESCOLHENDO, TITULOS, VETOS } from './catalogo.js';
 
 const LETRAS = ['A', 'B', 'C', 'D', 'E'];
 const DE_BAIXO = ['gluteo', 'coxa'];
@@ -10,11 +10,11 @@ export function nomesDosTreinos(local, dias, focos = []) {
   if (dias < 3) return ['A', 'B'];
   const primeiro = focoPrincipal(focos);
   const embaixo = DE_BAIXO.includes(primeiro);
-  if (local === 'N' || (dias === 3 && !primeiro)) return ['T1', 'T2', 'T3'];
+  if (dias === 3 && (local === 'N' || !primeiro)) return ['T1', 'T2', 'T3'];
   if (dias === 3) return embaixo ? ['I1', 'S1', 'M'] : ['E3', 'P3', 'L3'];
   if (dias === 4) return embaixo ? ['I1', 'S1', 'I2', 'S2'] : ['S1', 'I1', 'S2', 'I2'];
   if (embaixo) return ['I1', 'S1', 'I2', 'S2', 'G1'];
-  return primeiro === 'costas' ? ['S1', 'I1', 'P1', 'I2', 'S2'] : ['S1', 'I1', 'E1', 'P1', 'I2'];
+  return primeiro === 'costas' || local === 'B' ? ['S1', 'I1', 'P1', 'I2', 'S2'] : ['S1', 'I1', 'E1', 'P1', 'I2'];
 }
 
 /** A letra que a pessoa vê: a posição do treino na semana. */
@@ -64,7 +64,7 @@ export function alternativas(contexto, grupo, idsNoTreino, idAtual) {
 /** A melhor alternativa, escolhida pelo app. null quando não há nenhuma. */
 export function substituto(contexto, grupo, idsNoTreino, idAtual) {
   const { parecidos, outros } = alternativas(contexto, grupo, idsNoTreino, idAtual);
-  return parecidos[0] ?? outros[0] ?? null;
+  return [...parecidos, ...outros].find((id) => !SO_ESCOLHENDO.includes(id)) ?? null;
 }
 
 /** Degrau atual da escada; se ele não pode, desce até o mais alto permitido. */

@@ -2,9 +2,11 @@
 
 const FAIXA = {
   peso: { inicio: 10, passo: 1, teto: 12 },
-  corpo: { inicio: 8, passo: 1, teto: 15 },
-  tempo: { inicio: 20, passo: 5, teto: 45 },
+  corpo: { inicio: 8, passo: 1, teto: 15, passoFacil: 3 },
+  tempo: { inicio: 20, passo: 5, teto: 45, passoFacil: 10 },
 };
+/** Exercícios muito difíceis têm a própria faixa, na ficha. */
+const faixaDe = (ficha) => ({ ...FAIXA[ficha.tipo], ...ficha.faixa });
 const MINIMO_COM_PESO = 8;
 const MAXIMO_DE_SERIES = 4;
 
@@ -18,7 +20,7 @@ export function lerPeso(texto, maximo = 1000) {
 
 export const prescrever = (ficha, progresso, seriesBase) => ({
   series: Math.min(MAXIMO_DE_SERIES, seriesBase + (progresso?.seriesExtras ?? 0)),
-  meta: progresso?.meta ?? FAIXA[ficha.tipo].inicio,
+  meta: progresso?.meta ?? faixaDe(ficha).inicio,
   tipo: ficha.tipo,
   peso: progresso?.peso ?? null,
   dica: progresso?.dica ?? 'inicio',
@@ -45,7 +47,7 @@ export function metaDeHoje(ficha, { meta }, progresso, pesoAgora, retorno) {
 }
 
 export function evoluir(ficha, progresso, item, temProximoDegrau) {
-  const { passo, teto } = FAIXA[ficha.tipo];
+  const { passo, teto, passoFacil } = faixaDe(ficha);
   const pesoAnterior = progresso?.peso ?? null;
   const pesoUsado = item.series.findLast((s) => s.peso != null)?.peso ?? pesoAnterior;
   const meta = metaParaPeso(ficha, { meta: item.meta, peso: pesoAnterior }, pesoUsado);
@@ -55,10 +57,18 @@ export function evoluir(ficha, progresso, item, temProximoDegrau) {
 
   if (ficha.tipo === 'peso' && dificil && item.series.some((s) => s.reps < MINIMO_COM_PESO)) return { progresso: { ...novo, dica: 'descer' }, oferecerDegrau: false };
   if (dificil || !cumpriu) return { progresso: novo, oferecerDegrau: false };
-  if (meta < teto) return { progresso: { ...novo, meta: Math.min(teto, meta + passo) }, oferecerDegrau: false };
-  if (ficha.tipo === 'peso') return { progresso: { ...novo, dica: 'subir' }, oferecerDegrau: false };
-  if (temProximoDegrau) return { progresso: novo, oferecerDegrau: true };
-  return { progresso: maisTrabalho(novo, item.previstas), oferecerDegrau: false };
+  if (ficha.tipo === 'peso') {
+    return { progresso: meta < teto ? { ...novo, meta: Math.min(teto, meta + passo) } : { ...novo, dica: 'subir' }, oferecerDegrau: false };
+  }
+  // Sem peso para aumentar, o treino só continua puxado se a meta acompanhar o que a pessoa já consegue (docs/estudos.md, calistenia).
+  const consegue = Math.min(...item.series.map((s) => s.reps));
+  if (Math.max(meta, consegue) < teto) {
+    const proxima = Math.max(meta + (item.sensacao === 'facil' ? passoFacil : passo), consegue);
+    return { progresso: { ...novo, meta: Math.min(teto, proxima) }, oferecerDegrau: false };
+  }
+  const noTeto = { ...novo, meta: Math.max(meta, teto) };
+  if (temProximoDegrau) return { progresso: noTeto, oferecerDegrau: true };
+  return { progresso: maisTrabalho(noTeto, item.previstas), oferecerDegrau: false };
 }
 
 /** Quando não há versão mais difícil: uma série a mais e, no limite, mais devagar. */

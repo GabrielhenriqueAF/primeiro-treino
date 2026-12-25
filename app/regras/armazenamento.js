@@ -1,10 +1,11 @@
-// Guarda tudo no próprio aparelho. Nada sai daqui.
+// Guarda tudo no próprio aparelho. A única coisa que sai é o que a pessoa mostra no grupo, se entrar em um: veja app/grupo.js.
 
 import { agendaServe } from './agenda.js';
-import { ESCADAS, FOCOS, GRUPOS, NOME_TREINO, VETOS } from './catalogo.js';
+import { ESCADAS, FOCOS, GRUPOS, NOME_TREINO, PLANOS, VETOS } from './catalogo.js';
 import { PRAZOS } from './ciclo.js';
 import { diasEntre } from './datas.js';
 import { fotosDaCopia } from './fotos.js';
+import { grupoServe } from './grupo.js';
 import { maxDias } from './respostas.js';
 import { encerrar } from './sessao.js';
 
@@ -16,7 +17,7 @@ const VERSAO = 1;
 export const estadoInicial = () => ({
   versao: VERSAO,
   perfil: null,
-  degraus: { flexao: 0, agachamento: 0, quadril: 0, prancha: 0 },
+  degraus: Object.fromEntries(Object.keys(ESCADAS).map((e) => [e, 0])),
   progresso: {},
   bloqueados: [],
   preferidos: {},
@@ -25,6 +26,7 @@ export const estadoInicial = () => ({
   emAndamento: null,
   diario: {},
   produtos: [],
+  grupo: null,
   ultimoBackup: null,
 });
 
@@ -35,7 +37,7 @@ const EXISTE = new Set([...Object.values(GRUPOS).flat().map((x) => x.id), ...Obj
 const temItens = (s) => ehObjeto(s) && ehData(s.data) && Array.isArray(s.itens) && s.itens.every((i) => ehObjeto(i) && typeof i.id === 'string' && Array.isArray(i.series) && i.series.every(ehObjeto));
 const OBJETIVOS = ['gordura', 'musculo', 'saude'];
 /** Sem estas respostas não dá para montar treino com segurança: o app pergunta de novo. */
-const perfilServe = (p) => ehObjeto(p) && ['A', 'H', 'N'].includes(p.local) && [2, 3, 4, 5].includes(p.dias) && Number.isFinite(p.idade)
+const perfilServe = (p) => ehObjeto(p) && Object.hasOwn(PLANOS, p.local) && [2, 3, 4, 5].includes(p.dias) && Number.isFinite(p.idade)
   && OBJETIVOS.includes(p.objetivo) && Array.isArray(p.saude) && Array.isArray(p.incomodos) && p.incomodos.every((i) => Object.hasOwn(VETOS, i));
 /** Perfis da primeira versão não tinham foco, agenda nem prazo. */
 const completarPerfil = (p) => ({
@@ -82,6 +84,7 @@ function conferir(bruto) {
     produtos: e.produtos.filter((p) => ehObjeto(p) && typeof p.id === 'string' && typeof p.nome === 'string'),
     diario: Object.fromEntries(Object.entries(e.diario).filter(([d, v]) => ehData(d) && Array.isArray(v)).map(([d, v]) => [d, v.filter((i) => ehObjeto(i) && i.gramas > 0)])),
     emAndamento: treinoServe(e.emAndamento) ? { ...e.emAndamento, itens: e.emAndamento.itens.map(acertarGrupo) } : null,
+    grupo: grupoServe(e.grupo),
     ultimoBackup: ehData(e.ultimoBackup) ? e.ultimoBackup : null,
   };
   const sumiu = estado.emAndamento?.itens.some((i) => !EXISTE.has(i.id));

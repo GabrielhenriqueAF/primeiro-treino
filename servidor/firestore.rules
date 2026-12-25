@@ -1,0 +1,49 @@
+rules_version = '2';
+// Quem pode ler e mudar os grupos. É isto que protege os dados, e não o código do app, que qualquer pessoa pode ver.
+// Depois de mudar, rode: node ferramentas/testar-seguranca.mjs <caminho do simulador>
+service cloud.firestore {
+  match /databases/{banco}/documents {
+    match /grupos/{codigo} {
+      function eu() { return request.auth.uid; }
+      function antes() { return resource.data; }
+      function depois() { return request.resource.data; }
+      function mudou() { return depois().diff(antes()).affectedKeys(); }
+      function gente() { return depois().pessoas.diff(antes().pessoas); }
+      function souDono() { return antes().dono == eu(); }
+
+      function texto(t, limite) { return t is string && t.size() > 0 && t.size() <= limite; }
+      function dia(d) { return d is string && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+      function pessoaServe(p) {
+        return p is map && p.keys().hasAll(['apelido', 'desde', 'dias']) && p.keys().hasOnly(['apelido', 'desde', 'dias'])
+          && texto(p.apelido, 20) && dia(p.desde)
+          && p.dias is list && p.dias.size() <= 40 && (p.dias.size() == 0 || p.dias.join(',').matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}(,[0-9]{4}-[0-9]{2}-[0-9]{2})*$'));
+      }
+
+      // Entrar, contar presença, trocar o apelido ou sair: cada um só mexe no que é seu.
+      function cuidaDoSeu() {
+        return mudou().hasOnly(['pessoas']) && gente().affectedKeys().hasOnly([eu()]) && depois().pessoas.size() <= 50
+          && (eu() in depois().pessoas ? pessoaServe(depois().pessoas[eu()]) : !souDono());
+      }
+      // O dono sai e passa o grupo para alguém que fica.
+      function passaAdiante() {
+        return souDono() && mudou().hasOnly(['pessoas', 'dono']) && gente().affectedKeys().hasOnly([eu()])
+          && !(eu() in depois().pessoas) && depois().dono in depois().pessoas;
+      }
+      // O dono tira alguém, sem mudar nada de quem fica.
+      function tiraAlguem() {
+        return souDono() && mudou().hasOnly(['pessoas']) && gente().addedKeys().size() == 0 && gente().changedKeys().size() == 0 && eu() in depois().pessoas;
+      }
+
+      // Ler exige saber o código, que é sorteado. Ninguém consegue pedir a lista de grupos.
+      allow get: if request.auth != null;
+      allow list: if false;
+      allow create: if request.auth != null && codigo.matches('^[a-hjkmnp-z2-9]{10}$')
+        && depois().keys().hasAll(['nome', 'dono', 'criadoEm', 'pessoas']) && depois().keys().hasOnly(['nome', 'dono', 'criadoEm', 'pessoas'])
+        && texto(depois().nome, 30) && depois().dono == eu() && dia(depois().criadoEm)
+        && depois().pessoas is map && depois().pessoas.keys().hasOnly([eu()]) && depois().pessoas.size() == 1 && pessoaServe(depois().pessoas[eu()]);
+      allow update: if request.auth != null && (cuidaDoSeu() || passaAdiante() || tiraAlguem());
+      // Só some quando o último sai.
+      allow delete: if request.auth != null && souDono() && antes().pessoas.keys().hasOnly([eu()]);
+    }
+  }
+}

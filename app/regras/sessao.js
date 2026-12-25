@@ -75,6 +75,22 @@ export function vagasQueAceitam(estado, fichas, hoje, id) {
   return achadas.filter((x, i) => achadas.findIndex((y) => y.vaga === x.vaga) === i);
 }
 
+const foraDoPlano = ({ perfil, bloqueados }, id) => bloqueados.includes(id) || perfil.incomodos.some((i) => VETOS[i].includes(id));
+
+/** A escada do plano que tem este exercício, para quem já consegue uma versão mais difícil começar por ela. null quando não há. */
+export function escadaNoPlano(estado, fichas, hoje, id) {
+  if (foraDoPlano(estado, id)) return null;
+  const vagas = planoCompleto(estado, fichas, hoje).flatMap(({ itens }) => itens.map((i) => i.vaga));
+  return vagas.find((v) => ESCADAS[v]?.includes(id)) ?? null;
+}
+
+/** As escadas em uso, na ordem em que são treinadas: [{ escada, atual, ids }]. Só com os degraus que a pessoa pode fazer. */
+export function escadasDoPlano(estado, fichas, hoje) {
+  const itens = planoCompleto(estado, fichas, hoje).flatMap((t) => t.itens).filter((i) => i.escada);
+  return itens.filter((i, n) => itens.findIndex((x) => x.escada === i.escada) === n)
+    .map((i) => ({ escada: i.escada, atual: i.id, ids: ESCADAS[i.escada].filter((id) => !foraDoPlano(estado, id)) }));
+}
+
 const podeTreinar = ({ perfil }) => avaliarSeguranca(perfil).podeTreinar;
 
 export function iniciarSessao(estado, fichas, agora) {

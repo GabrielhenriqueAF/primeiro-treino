@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { ESCADAS, EXTRAS, FOCOS, GRUPOS, NOME_TREINO, PLANOS, TITULOS, VETOS, focosDoLocal } from '../app/regras/catalogo.js';
 import { LIMITE_POR_DIA, ehComposto, letraDoTreino, montarTreino, nomeDoTreino, nomesDosTreinos, planoDaSemana, repeteMusculo, resumoDaDivisao, seriesPorMusculo } from '../app/regras/plano.js';
 
-const ZERO = { flexao: 0, agachamento: 0, quadril: 0, prancha: 0 };
+const ZERO = Object.fromEntries(Object.keys(ESCADAS).map((e) => [e, 0]));
 const COMBOS = [[], ['joelho'], ['lombar'], ['ombro'], ['joelho', 'lombar'], ['joelho', 'ombro'], ['lombar', 'ombro'], ['joelho', 'lombar', 'ombro']];
-const LOCAIS = [['A', [2, 3, 4, 5]], ['H', [2, 3, 4, 5]], ['N', [2, 3]]];
+const LOCAIS = [['A', [2, 3, 4, 5]], ['H', [2, 3, 4, 5]], ['B', [2, 3, 4, 5]], ['N', [2, 3, 4]]];
 const GRANDES = [['quad'], ['post', 'gluteo'], ['peito'], ['costas']];
 const escolhas = (ids) => [[], ...ids.map((x) => [x]), ...ids.flatMap((x) => ids.filter((y) => y !== x).map((y) => [x, y])), ...ids.flatMap((x, i) => ids.slice(i + 1).flatMap((y, j) => ids.slice(i + j + 2).map((z) => [x, y, z])))];
 const semana = (o) => {
@@ -75,7 +75,7 @@ test('cada foco e número de dias tem a divisão esperada', () => {
   assert.deepEqual(nomesDosTreinos('A', 5, ['gluteo', 'coxa']), ['I1', 'S1', 'I2', 'S2', 'G1']);
   assert.deepEqual(nomesDosTreinos('A', 5, ['peito']), ['S1', 'I1', 'E1', 'P1', 'I2']);
   assert.deepEqual(nomesDosTreinos('N', 3, ['gluteo']), ['T1', 'T2', 'T3']);
-  assert.deepEqual(nomesDosTreinos('N', 5, ['gluteo']), ['T1', 'T2', 'T3']);
+  assert.deepEqual(nomesDosTreinos('N', 4, ['gluteo']), ['I1', 'S1', 'I2', 'S2']);
 });
 
 test('o foco aparece em pelo menos 2 dias e recebe 10 séries ou mais a partir de 3 dias', () => {
@@ -184,7 +184,7 @@ test('na academia, o destaque nas coxas usa aparelhos: nada de agachamento com u
 });
 
 test('foco no glúteo tem elevação de quadril, agachamento ou leg press e abertura de perna', () => {
-  for (const local of ['A', 'H', 'N']) for (const dias of LOCAIS.find(([l]) => l === local)[1]) {
+  for (const local of ['A', 'H', 'B', 'N']) for (const dias of LOCAIS.find(([l]) => l === local)[1]) {
     const itens = semana({ local, dias, focos: ['gluteo'] }).flatMap((d) => d.itens);
     const tipo = (i) => GRUPOS[i.grupo].find((x) => x.id === i.id)?.foco ?? 'ponte';
     const tem = (g, t) => itens.some((i) => i.grupo === g && tipo(i) === t);

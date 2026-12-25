@@ -9,7 +9,7 @@ import { lerPeso, metaDeHoje, pesoSugerido } from '../regras/evolucao.js';
 import { proximaData, resumoSemana } from '../regras/frequencia.js';
 import { avaliarSeguranca } from '../regras/seguranca.js';
 import * as sessao from '../regras/sessao.js';
-import { AVISO_MENOR, SERIE_E_REPETICAO, dataPorExtenso, dicaDoDia, listaDeIncomodos, numero, plural } from '../textos.js';
+import { AVISO_MENOR, SERIE_E_REPETICAO, aquecimentoEm, dataPorExtenso, dicaDoDia, listaDeIncomodos, numero, plural, sensacoes } from '../textos.js';
 import { Animacao, Barra, Folha, Icone, Titulo, ir, irNoLugar } from './comum.js';
 import { Explicacao } from './ficha.js';
 import { Trocar } from './trocar.js';
@@ -64,13 +64,13 @@ function Topo({ emAndamento, aoSair }) {
   </header>`;
 }
 
-function Aquecimento({ retorno, menor, novato }) {
+function Aquecimento({ local, retorno, menor, novato, comPeso }) {
   return html`<${Animacao} id="walking" nome="Caminhada" />
     <div class="guiado-corpo"><${Titulo}>Aqueça por 5 minutos<//>
-      <p class="apoio">Esteira, bicicleta ou caminhada no lugar, num ritmo em que ainda dá para conversar.</p>
+      <p class="apoio">${aquecimentoEm(local)}</p>
       ${retorno && html`<p class="aviso">Faz mais de duas semanas desde o último treino. Hoje são menos séries, para você voltar com calma.</p>`}
       ${menor && html`<p class="aviso">${AVISO_MENOR}</p>`}
-      <p class="dica">Depois, antes de valer, faça umas 10 repetições bem leves do primeiro exercício. É o que melhor prepara o corpo para fazer força.</p>
+      <p class="dica">Depois, antes de valer, ${comPeso ? 'faça umas 10 repetições bem leves do primeiro exercício.' : 'faça umas 10 flexões na parede e uns 10 agachamentos rasos, sem pressa.'} É o que melhor prepara o corpo para fazer força.</p>
       ${novato && html`<p class="dica">${SERIE_E_REPETICAO}</p>`}</div>
     <footer class="guiado-pe"><button class="botao" onClick=${() => mudarTreino(sessao.comecarExercicios)}>Já aqueci</button></footer>`;
 }
@@ -145,11 +145,6 @@ function Serie({ estado, item, aoAbrir }) {
         <button onClick=${() => aoAbrir('dor', item.id)}>Senti dor</button></div></footer>`;
 }
 
-const SENSACOES = [
-  ['facil', 'Fácil', 'Dava para fazer várias a mais'],
-  ['medida', 'Na medida', 'Dava para fazer mais 2 ou 3'],
-  ['dificil', 'Difícil', 'Quase não terminei'],
-];
 function ComoFoi({ item, aoOferecer, aoAbrir }) {
   const escolher = (s) => {
     let oferta;
@@ -159,7 +154,7 @@ function ComoFoi({ item, aoOferecer, aoAbrir }) {
   return html`<${Animacao} id=${item.id} nome=${FICHAS[item.id].nome} />
     <div class="guiado-corpo"><${Titulo}>Como foi?<//>
       <p class="apoio">Sua resposta ajusta o próximo treino.</p>
-      <div class="escolhas">${SENSACOES.map(([s, nome, texto]) => html`<button key=${s} class="botao claro" onClick=${() => escolher(s)}>${nome}<small>${texto}</small></button>`)}</div>
+      <div class="escolhas">${sensacoes(item.tipo).map(([s, nome, texto]) => html`<button key=${s} class="botao claro" onClick=${() => escolher(s)}>${nome}<small>${texto}</small></button>`)}</div>
       <button class="botao texto" onClick=${() => aoAbrir('dor', item.id)}>Senti dor</button></div>`;
 }
 
@@ -239,7 +234,7 @@ export function TreinoGuiado() {
   const fechar = () => { setAberta(null); setOferta(null); };
 
   return html`<main class="guiado"><${Topo} emAndamento=${emAndamento} aoSair=${() => setAberta('sair')} />
-    ${passo < 0 && html`<${Aquecimento} retorno=${emAndamento.retorno} menor=${avisoMenor} novato=${estado.sessoes.length < 3} />`}
+    ${passo < 0 && html`<${Aquecimento} local=${emAndamento.local} retorno=${emAndamento.retorno} menor=${avisoMenor} novato=${estado.sessoes.length < 3} comPeso=${emAndamento.itens[0]?.tipo === 'peso'} />`}
     ${item && !falta && html`<${ComoFoi} key=${`c${item.id}`} item=${item} aoOferecer=${setOferta} aoAbrir=${abrir} />`}
     ${falta && descansando && html`<${Descanso} key=${descanso.em} descanso=${descanso} item=${item} aoPular=${() => setPulado(descanso.em)} aoSentirDor=${() => abrir('dor', sessao.ultimoFeito(emAndamento).id)} />`}
     ${falta && !descansando && html`<${Serie} key=${item.id + item.series.length} estado=${estado} item=${item} aoAbrir=${abrir} />`}

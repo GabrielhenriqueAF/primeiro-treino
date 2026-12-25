@@ -2,9 +2,9 @@
 
 O estudo completo sobre a divisão da semana, em texto corrido, está em [estudo-da-divisao-abc.md](estudo-da-divisao-abc.md). Esta página é a lista curta: cada regra, a fonte e o quanto dá para confiar.
 
-Consulta em 22/12/2026. Esta é a segunda versão: refiz a pesquisa sobre a divisão em treinos A, B e C e conferi de novo cada frase da primeira.
+Consulta em 22/12/2026. Esta é a segunda versão: refiz a pesquisa sobre a divisão em treinos A, B e C e conferi de novo cada frase da primeira. A parte de calistenia, com as fontes 60 a 85, entrou em 25/12/2026.
 
-**Como li.** As buscas e as leituras foram feitas por inteligência artificial. De parte dos estudos deu para ler o texto inteiro; de muitos, só o resumo que o site da revista deixa aberto. Conferi 56 das 59 fontes em uma base pública de artigos (Europe PMC), para ter certeza de que existem e são as citadas. As outras 3 (7, 9 e 27) não estão nessa base. Isto orienta regras gerais e **não substitui** a revisão de um profissional de educação física, de um fisioterapeuta e de um nutricionista.
+**Como li.** As buscas e as leituras foram feitas por inteligência artificial. De parte dos estudos deu para ler o texto inteiro; de muitos, só o resumo que o site da revista deixa aberto. Conferi 81 das 85 fontes em uma base pública de artigos (Europe PMC), para ter certeza de que existem e são as citadas. As outras 4 (7, 9, 27 e 64) não estão nessa base. Isto orienta regras gerais e **não substitui** a revisão de um profissional de educação física, de um fisioterapeuta e de um nutricionista.
 
 **Palavras usadas aqui**
 
@@ -26,7 +26,7 @@ Por isso o app usa as letras de outro jeito: cada treino tem um assunto principa
 | 4 | Dois de cima e dois de baixo | Dois de baixo e dois de cima, começando pelo de baixo | Dois de cima e dois de baixo |
 | 5 | Três de cima e dois de baixo | Três de baixo e dois de cima | Três de cima e dois de baixo |
 
-Quem treina sem nenhum peso faz sempre o corpo todo.
+Em casa, sem nada, o máximo é 4 dias: até 3, corpo todo; com 4, dois de cima e dois de baixo. Com barra fixa, a tabela vale quase igual, mas só glúteo, coxas, costas e abdômen podem ter destaque, e em 5 dias o terceiro treino é de costas e bíceps.
 
 **Limite importante:** cada peça desta tabela tem apoio em estudos, mas o conjunto montado assim **nunca foi testado**. Também não achei estudo comparando o "ABC feminino" com outra divisão.
 
@@ -66,6 +66,37 @@ Quem treina sem nenhum peso faz sempre o corpo todo.
 | Braços | O tríceps cresceu 19,9% com o braço acima da cabeça e 13,9% com ele ao lado, em 21 pessoas [6] | Um exercício de cada em 2 dias ou mais. O começo usa o cabo comum, mais leve para o ombro | Baixa |
 | Panturrilha | Com o joelho esticado cresceu mais: 5,6% contra 2,1%, em 14 iniciantes [5] | As opções usam o joelho quase esticado | Baixa |
 | Diminuir os seios | Treinar um braço ou uma perna não tirou gordura daquele lado: 13 estudos, 1.158 pessoas [27]. Em 320 mulheres após a menopausa, um ano de exercício aeróbico reduziu um pouco a gordura do seio, junto com a do corpo [28] | Explica antes de a pessoa escolher que não existe exercício para isso. Monta o corpo todo e sugere caminhar | Alta para braços e pernas; baixa para a barriga; moderada para a direção no seio, baixa para o quanto |
+
+## Calistenia: treinar em casa com o peso do corpo
+
+**Calistenia** é treinar usando o próprio corpo como peso: flexão, agachamento, barra. Ela funciona para quem está começando, com uma condição: **precisa ficar mais difícil aos poucos**. Na academia, a pessoa põe mais peso. Em casa, ela troca a versão do exercício.
+
+| Pergunta | O que a fonte diz | O que o app faz | Força da evidência |
+|---|---|---|---|
+| Flexão faz o músculo crescer como o supino? | Em 18 homens jovens, 8 semanas de flexão com carga ajustada deram o mesmo ganho de peito e tríceps que o supino leve. O bíceps só cresceu em quem fez supino [60]. Em 23 homens que já treinavam, 4 semanas de flexões cada vez mais difíceis aumentaram a força [61]. Em 30 estudantes experientes, flexão com elástico e supino deram ganho de força parecido [62] | Seis versões de flexão, da parede até a feita para um lado só | Moderada (estudos pequenos, quase só homens) |
+| E o agachamento? | Em 13 mulheres sedentárias, 6 semanas passando aos poucos de duas pernas para uma deram força e músculo parecidos com o agachamento com barra. A gordura só caiu no grupo da barra [63] | Cinco versões, de sentar e levantar até o agachamento em uma perna | Baixa a moderada (1 estudo pequeno) |
+| Um programa inteiro de calistenia funciona? | Um estudo dividiu 28 homens sem treino em dois grupos. Em 8 semanas, quem fez calistenia ganhou 16,4% na flexão e 39,2% na barra, com menos gordura [64]. Mas, em 35 mulheres, 10 semanas de calistenia com aeróbica melhoraram o salto e **não** mostraram ganho claro de força nas pernas; os autores chamam o efeito de duvidoso [65] | Oferece a próxima versão quando a pessoa chega à meta. É a nossa leitura do motivo: sem progressão, para de funcionar | Mista |
+| Com carga leve, quanto esforço? | Em 25 homens sem treino, com carga leve a coxa cresceu 7,8% indo até o limite e 2,8% parando bem antes. Com carga alta, isso não fez diferença [66]. Em 28 estudos com 747 adultos, cargas leves, médias e altas deram o mesmo crescimento quando a série foi até o limite; a força cresceu mais com carga média ou alta [67] | Sem peso, a dica pede para continuar até faltarem 1 ou 2 repetições. Se foi fácil, a meta sobe mais rápido | Moderada a alta |
+| Precisa chegar ao limite mesmo? | A vantagem de ir até o fim foi muito pequena em 15 estudos [68]. Quanto mais perto dele, maior tende a ser o crescimento; na força quase não muda [69] | Perto, mas sem passar do ponto em que a posição se perde | Moderada |
+| Aumentar repetições vale como aumentar peso? | Em 43 pessoas treinadas, os dois jeitos funcionaram em 8 semanas [70] | A meta sobe até o fim da faixa; só depois vem a versão mais difícil | Moderada |
+| Qual versão da flexão é mais fácil? | Em 23 pessoas, mãos no alto e joelhos no chão pesam menos do que a comum; pés no alto pesam mais [71] | É a ordem usada na progressão | Alta para a ordem |
+| E as costas? | Na remada com o peso do corpo, as costas trabalharam mais e a lombar recebeu menos carga do que na remada em pé, em 7 homens [72]. Na barra fixa, costas e bíceps trabalham muito [73] | Lugar novo, "Casa, com barra fixa", com puxada em 2 dias ou mais. Sem barra, o app avisa que não dá para dar destaque às costas | Moderada (mede ativação, não crescimento) |
+| Dá para treinar bíceps sem peso? | Em 13 pessoas, contrair o braço com toda a força, sem peso nenhum, aumentou o músculo tanto quanto treinar com carga alta. A força cresceu menos [74] | Rosca com o peso da perna | Baixa (1 estudo pequeno) |
+| E o glúteo? | Entre os exercícios sem carga, os que mais ativaram o glúteo são feitos com uma perna só [75]. Subir num degrau está entre os que mais ativam o glúteo [76] | Subir no banco, ponte e agachamentos de uma perna | Moderada (ativação) |
+| Agachamento búlgaro e passada trabalham a coxa? | Em 23 pessoas, ativaram a frente da coxa em nível parecido com um exercício bem mais difícil de fazer em casa [77] | Entram antes do agachamento em uma perna só | Baixa a moderada |
+| Funciona sem ninguém olhando? | Em 21 estudos com 4.053 pessoas de 60 anos ou mais, treinar força em casa sem supervisão melhorou a força das pernas, sem problema grave relatado. Em média, a pessoa fez 67% do combinado [82]. Com supervisão, a força tende a melhorar um pouco mais [83] | Explica cada movimento e conta as séries | Moderada |
+
+**O que a fisioterapia ensina aqui**
+
+- Em 181 atletas de calistenia da Holanda, 59% se machucaram em um ano: ombro, punho, cotovelo e costas. Treinar mais de uma vez no mesmo dia apareceu junto com mais lesões [80]. Em 93 praticantes de rua, 62%; o motivo mais citado foi exagero no treino [81]. São pessoas que fazem manobras avançadas, então o app **não ensina** manobras, balanços nem saltos na barra.
+- Subir as pernas esticadas, pendurado, põe cerca de 3.000 newtons (uns 300 kg) na coluna [78]. Quem marca incômodo na lombar não recebe exercício de subir pernas nem a canoa.
+- O tríceps no banco leva o ombro mais para trás do que a barra paralela [79]. Por isso os planos usam a flexão fechada, e quem marca incômodo no ombro não faz nenhum dos dois.
+- Fazer flexão com o punho reto, com as mãos fechadas ou em um apoio, provavelmente poupa os ligamentos do punho [84].
+- Incômodo no ombro tira tudo o que é pendurado. Incômodo no joelho tira o agachamento em uma perna, o búlgaro e o passo para o lado.
+
+**E os fisiculturistas?** Não achei estudo mostrando fisiculturistas construindo o corpo só com calistenia. Quando as academias fecharam na pandemia, 85 atletas da Suíça passaram de 2,3 para 1,6 hora de atividade por dia [85]. O que serve daqui para quem começa é a regra do volume e do esforço, que já está nas outras partes.
+
+**Limite importante:** a maioria destes estudos é curta e tem menos de 30 pessoas. Eles mostram que a calistenia funciona no começo. Para continuar crescendo por anos, sobretudo pernas, costas e braços, pesos deixam o caminho mais simples.
 
 ## Prazo, caminhada e hábito
 
@@ -109,7 +140,8 @@ Quem treina sem nenhum peso faz sempre o corpo todo.
 ## O que é escolha nossa, sem estudo direto
 
 - No máximo 3 partes em destaque, e no máximo 7 ou 8 exercícios por treino.
-- No máximo 3 dias para quem treina sem nenhum peso: não há exercícios suficientes para variar mais.
+- No máximo 4 dias para quem treina em casa sem nada: um quinto só repetiria exercício.
+- A ordem das versões em cada progressão da calistenia, os números de início e de meta, e pedir a mesma quantidade de dias para puxar e empurrar.
 - Pedir liberação médica a quem tem pressão alta, mesmo controlada, e a partir dos 70 anos. É mais rígido do que algumas diretrizes. Afrouxar isso só com um profissional junto.
 - Não montar treino automático na gravidez.
 
@@ -184,3 +216,29 @@ Quem treina sem nenhum peso faz sempre o corpo todo.
 57. Belfield e colegas, 2026. [Resumo](https://pubmed.ncbi.nlm.nih.gov/43119536/)
 58. Wang e colegas, 2026. [Resumo](https://pmc.ncbi.nlm.nih.gov/articles/PMC13600305/)
 59. Ochi e colegas, 2018. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC6036131/)
+60. Kikuchi e Nakazato, 2017. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC5812864/)
+61. Kotarsky e colegas, 2018. [Resumo](https://pubmed.ncbi.nlm.nih.gov/29466268/)
+62. Calatayud e colegas, 2015. [Resumo](https://pubmed.ncbi.nlm.nih.gov/24983847/)
+63. Wei e colegas, 2023. Universidade Normal de Pequim. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC10439966/)
+64. Thomas e colegas, 2017. [Página da revista](https://doi.org/10.3233/IES-170001)
+65. Tsourlou e colegas, 2003. [Resumo](https://pubmed.ncbi.nlm.nih.gov/12930192/)
+66. Lasevicius e colegas, 2022. Universidade de São Paulo. [Resumo](https://pubmed.ncbi.nlm.nih.gov/31895290/)
+67. Lopez e colegas, 2021. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC8126497/)
+68. Refalo e colegas, 2023. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC9935748/)
+69. Robinson e colegas, 2024. [Resumo](https://pubmed.ncbi.nlm.nih.gov/38970765/)
+70. Plotkin e colegas, 2022. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC9528903/)
+71. Ebben e colegas, 2011. [Resumo](https://pubmed.ncbi.nlm.nih.gov/21873902/)
+72. Fenwick e colegas, 2009. Universidade de Waterloo. [Resumo](https://pubmed.ncbi.nlm.nih.gov/19620925/). Sobre a remada numa barra portátil: [Youdas e colegas, 2016](https://pubmed.ncbi.nlm.nih.gov/26422610/)
+73. Youdas e colegas, 2010. Fisioterapia da Mayo Clinic. [Resumo](https://pubmed.ncbi.nlm.nih.gov/21068680/)
+74. Counts e colegas, 2016. [Resumo](https://pubmed.ncbi.nlm.nih.gov/27329807/)
+75. Macadam e Feser, 2019: 39 estudos. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC6350668/)
+76. Neto e colegas, 2020: 16 estudos, com carga. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC7039033/)
+77. Pereira e colegas, 2024. Universidade Federal do Rio Grande. [Resumo](https://pubmed.ncbi.nlm.nih.gov/39214520/)
+78. McGill e colegas, 2015: 14 homens. [Resumo](https://pubmed.ncbi.nlm.nih.gov/25111163/)
+79. McKenzie e colegas, 2022: 13 homens. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC9603242/)
+80. Mohammad e colegas, 2025. [Resumo](https://pubmed.ncbi.nlm.nih.gov/39652047/)
+81. Ngo e colegas, 2021. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC8209839/)
+82. Mañas e colegas, 2021. [Resumo](https://pubmed.ncbi.nlm.nih.gov/34022464/)
+83. Costa e colegas, 2023. Universidade Federal do Paraná. [Resumo](https://pubmed.ncbi.nlm.nih.gov/36623512/)
+84. Polovinets e colegas, 2018: 14 pessoas. [Resumo](https://pubmed.ncbi.nlm.nih.gov/28684196/)
+85. Iff e colegas, 2022. [Artigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC9110826/)

@@ -42,25 +42,26 @@ export const DIVISOES = [
   { id: 'gluteo', nome: 'Crescer o glúteo', texto: 'O glúteo ganha mais exercícios na semana', focos: ['gluteo'] },
   { id: 'pernas', nome: 'Glúteo e coxas', texto: 'A parte de baixo ganha mais dias e exercícios', focos: ['gluteo', 'coxa'] },
   { id: 'costas', nome: 'Costas largas', texto: 'Costas e ombros, para abrir a parte de cima', focos: ['costas', 'ombro'] },
+  { id: 'barra', nome: 'Costas fortes', texto: 'Mais exercícios para puxar, até você subir na barra', focos: ['costas'], so: 'B' },
   { id: 'peito', nome: 'Peito e braços', texto: 'Peito, bíceps e tríceps ganham destaque', focos: ['peito', 'braco'] },
   { id: 'cima', nome: 'Peito e costas', texto: 'Os dois músculos maiores da parte de cima', focos: ['peito', 'costas'] },
   { id: 'coxas', nome: 'Pernas fortes', texto: 'Frente e parte de trás das coxas', focos: ['coxa'] },
   { id: 'seios', nome: 'Diminuir os seios', texto: 'Veja antes o que o treino consegue fazer', focos: ['seios'] },
 ];
 const ORDEM = {
-  F: ['gluteo', 'pernas', 'tudo', 'seios', 'costas', 'coxas', 'peito', 'cima'],
-  M: ['costas', 'peito', 'cima', 'tudo', 'coxas', 'pernas', 'gluteo'],
-  X: ['tudo', 'gluteo', 'costas', 'pernas', 'peito', 'cima', 'coxas', 'seios'],
+  F: ['gluteo', 'pernas', 'tudo', 'seios', 'costas', 'barra', 'coxas', 'peito', 'cima'],
+  M: ['costas', 'barra', 'peito', 'cima', 'tudo', 'coxas', 'pernas', 'gluteo'],
+  X: ['tudo', 'gluteo', 'costas', 'barra', 'pernas', 'peito', 'cima', 'coxas', 'seios'],
 };
 const MAX_FOCOS = 3;
 
 /** Depende de emagrecer, então segue a mesma trava da meta de comida. */
 const podeSeios = (r) => r.sexo !== 'M' && podeTerMeta(r);
 const cabe = (r, focos) => focos.every((f) => (f === 'seios' ? podeSeios(r) : focosDoLocal(r.local).includes(f)));
-export const divisoesPara = (r) => ORDEM[r.sexo ?? 'X'].map((id) => DIVISOES.find((d) => d.id === id)).filter((d) => cabe(r, d.focos));
+export const divisoesPara = (r) => ORDEM[r.sexo ?? 'X'].map((id) => DIVISOES.find((d) => d.id === id)).filter((d) => cabe(r, d.focos) && (!d.so || d.so === r.local));
 
-/** Sem equipamento não há exercício para variar mais dias; antes dos 18, as recomendações falam em até 3 (docs/estudos.md). */
-export const maxDias = ({ local, idade }) => (local === 'N' || idade < 18 ? 3 : 5);
+/** Sem nada em casa, um quinto dia só repetiria exercício; antes dos 18, as recomendações falam em até 3 (docs/estudos.md). */
+export const maxDias = ({ local, idade }) => (idade < 18 ? 3 : local === 'N' ? 4 : 5);
 
 function focosValidos(r) {
   const validos = [...new Set(r.focos ?? [])].filter((f) => (FOCOS[f] || f === 'seios') && cabe(r, [f]));
@@ -69,6 +70,11 @@ function focosValidos(r) {
 }
 
 const mesmaLista = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+
+/** A divisão pronta que a pessoa já usa, se ela ainda existe no lugar escolhido. */
+export const divisaoAtual = (r) => (r.focos ? divisoesPara(r).find((d) => mesmaLista(d.focos, r.focos)) : undefined);
+/** A pessoa montou o destaque músculo por músculo, e tudo o que marcou ainda cabe no lugar escolhido. */
+export const focoMontadoAMao = (r) => !!r.focos?.length && !divisaoAtual(r) && cabe(r, r.focos);
 
 /** As respostas de quem volta a mexer no plano. O objetivo é o que a pessoa escolheu, não o que "diminuir os seios" pôs no lugar. */
 export const respostasDe = (perfil) => ({ ...perfil, objetivo: perfil.objetivoEscolhido ?? perfil.objetivo });

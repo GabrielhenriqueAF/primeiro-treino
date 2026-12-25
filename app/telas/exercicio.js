@@ -2,9 +2,10 @@ import { html, useState } from '../lib/preact-htm.js';
 import { FICHAS } from '../dados/exercicios.js';
 import { mudar, usarLoja } from '../loja.js';
 import { ESCADAS, VETOS, cuidados } from '../regras/catalogo.js';
+import { prescrever } from '../regras/evolucao.js';
 import { nomeDoTreino } from '../regras/plano.js';
 import { hojeLocal } from '../regras/datas.js';
-import { opcoesNoPlano, planoCompleto, preferir, sentiDor, vagasQueAceitam } from '../regras/sessao.js';
+import { escadaNoPlano, opcoesNoPlano, planoCompleto, preferir, sentiDor, vagasQueAceitam } from '../regras/sessao.js';
 import { listaDeIncomodos } from '../textos.js';
 import { Animacao, Folha, Icone, LinhaExercicio, Titulo, ir } from './comum.js';
 import { Explicacao } from './ficha.js';
@@ -20,6 +21,16 @@ function NoPlano({ estado, id }) {
   const fechar = () => setAberta(false);
   // Trocar muda o plano; a tela volta para ele, onde a mudança aparece.
   const usar = (vaga, novo) => { mudar((e) => preferir(e, vaga, novo)); ir('treino'); };
+
+  const escada = !onde.length && escadaNoPlano(estado, FICHAS, hojeLocal(), id);
+  if (escada) {
+    const degrau = estado.degraus[escada];
+    const maisDificil = ESCADAS[escada].indexOf(id) > degrau;
+    const { meta, tipo } = prescrever(FICHAS[id], undefined, 2);
+    return html`<p class="apoio no-plano">É uma versão ${maisDificil ? 'mais difícil' : 'mais fácil'} de um exercício do seu plano: ${FICHAS[ESCADAS[escada][degrau]].nome}.</p>
+      ${maisDificil && html`<p class="apoio pequeno">Escolha se você já consegue ${tipo === 'tempo' ? `ficar ${meta} segundos` : `fazer ${meta} repetições`} sem perder a posição.</p>`}
+      <button class="botao claro" onClick=${() => usar(escada, id)}>Usar esta no meu plano</button>`;
+  }
 
   if (!onde.length) {
     const vagas = vagasQueAceitam(estado, FICHAS, hojeLocal(), id);

@@ -3,12 +3,11 @@ import { html, useEffect, useRef, useState } from '../lib/preact-htm.js';
 import { avisosDaAgenda, DIAS_DA_SEMANA, agendaServe, sugestaoDeDias } from '../regras/agenda.js';
 import { FOCOS, focosDoLocal } from '../regras/catalogo.js';
 import { resumoDaDivisao } from '../regras/plano.js';
-import { divisoesPara, maxDias } from '../regras/respostas.js';
+import { divisaoAtual, divisoesPara, focoMontadoAMao, maxDias } from '../regras/respostas.js';
 import { comidaParaSeios, plural } from '../textos.js';
 import { Escolha, Folha, Icone } from './comum.js';
 
 const MAX_FOCOS = 3;
-const igual = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
 
 /** O que dá para esperar, dito antes de a pessoa escolher. */
 const SobreSeios = ({ r, aoUsar, aoFechar }) => html`<${Folha} titulo="O que o treino consegue fazer" aoFechar=${aoFechar}><div class="texto-longo">
@@ -29,11 +28,14 @@ function PorMusculo({ local, valores, aoContinuar, aoVoltar }) {
     <button class="botao texto" onClick=${aoVoltar}>Ver as divisões prontas</button>`;
 }
 
+const AVISO_DO_FOCO = {
+  N: 'Sem peso nem barra, não há exercício suficiente para dar destaque a costas, peito, ombros e braços. Uma barra fixa em casa já resolve as costas. Para os outros, volte e escolha halteres ou academia.',
+  B: 'Peito, ombros e braços treinam nas flexões e na barra. Mas, sem pesos, não há exercício suficiente para dar destaque a eles.',
+};
+
 export function Foco({ r, responder }) {
   const divisoes = divisoesPara(r);
-  const atuais = r.focos ?? null;
-  const pronta = atuais && divisoes.find((d) => igual(d.focos, atuais));
-  const [porMusculo, setPorMusculo] = useState(!!atuais && !pronta);
+  const [porMusculo, setPorMusculo] = useState(() => focoMontadoAMao(r));
   const [seios, setSeios] = useState(false);
   // Trocar de lista tira da tela o botão tocado: o foco volta ao título, para quem usa teclado ou leitor de tela.
   const abrindo = useRef(true);
@@ -46,10 +48,10 @@ export function Foco({ r, responder }) {
     if (id === 'seios') return setSeios(true);
     responder({ focos: divisoes.find((d) => d.id === id).focos });
   };
-  if (porMusculo) return html`<${PorMusculo} local=${r.local} valores=${atuais ?? []} aoContinuar=${(focos) => responder({ focos })} aoVoltar=${() => setPorMusculo(false)} />`;
-  return html`<${Escolha} valor=${pronta?.id} aoEscolher=${escolher}
+  if (porMusculo) return html`<${PorMusculo} local=${r.local} valores=${r.focos ?? []} aoContinuar=${(focos) => responder({ focos })} aoVoltar=${() => setPorMusculo(false)} />`;
+  return html`<${Escolha} valor=${divisaoAtual(r)?.id} aoEscolher=${escolher}
       opcoes=${[...divisoes.map((d) => [d.id, d.nome, d.texto]), ['musculo', 'Escolher músculo por músculo', `Até ${MAX_FOCOS} partes do corpo`]]} />
-    ${r.local === 'N' && html`<p class="aviso">Só com o peso do corpo não há exercício suficiente para dar destaque a costas, peito, ombros e braços. Para isso, volte e escolha academia ou halteres.</p>`}
+    ${AVISO_DO_FOCO[r.local] && html`<p class="aviso">${AVISO_DO_FOCO[r.local]}</p>`}
     <p class="apoio pequeno nota">Todas servem para qualquer pessoa. Nos estudos, homens e mulheres ganham músculo em proporção parecida. O resto do corpo continua no plano.</p>
     ${seios && html`<${SobreSeios} r=${r} aoFechar=${() => setSeios(false)} aoUsar=${() => responder({ focos: ['seios'] })} />`}`;
 }
@@ -61,7 +63,7 @@ export function Dias({ r, responder }) {
   return html`<${Escolha} opcoes=${opcoes} valor=${r.dias} aoEscolher=${(dias) => (dias === 5 ? setCinco(true) : responder({ dias }))} />
     <p class="apoio pequeno nota"><b>Nunca treinou?</b> Comece com 2 ou 3 dias. Já dá resultado, e é mais fácil não faltar. Cada letra é um treino diferente: você faz o A, depois o B, e assim por diante.</p>
     ${r.idade < 18 ? html`<p class="apoio pequeno nota">Antes dos 18 anos, o máximo é 3 dias, com um dia de descanso entre os treinos. É o que recomendam as entidades que estudam treino para jovens.</p>`
-      : maximo === 3 && html`<p class="apoio pequeno nota">Sem aparelho nem halteres, treinar mais dias só repetiria os mesmos exercícios. Por isso o máximo aqui é 3.</p>`}
+      : maximo === 4 && html`<p class="apoio pequeno nota">Sem pesos nem barra, um quinto dia só repetiria os mesmos exercícios. Por isso o máximo aqui é 4.</p>`}
     ${cinco && html`<${Folha} titulo="Antes de escolher 5 dias" aoFechar=${() => setCinco(false)}>
       <p>O que mais conta é o total de séries na semana, não o número de dias. Quando o total é igual, treinar mais vezes dá resultado parecido.</p>
       <ul class="lista-pontos"><li><b>Vale a pena</b> se você gosta de treinos divididos e consegue ir quase sempre.</li><li><b>Não vale</b> se você costuma faltar: com 5 dias, cada falta deixa uma parte do corpo para trás.</li><li>Dor forte, cansaço que não passa ou sono ruim são sinais para diminuir.</li></ul>
@@ -87,11 +89,12 @@ export function Quando({ r, responder }) {
     <button class="botao texto" onClick=${() => responder({ agenda: null })}>Prefiro não marcar dias</button>`;
 }
 
-const PRAZOS = [
-  [8, '8 semanas', 'Você já deve levantar mais peso e fazer melhor os exercícios. No espelho, ainda muda pouco.'],
+const semPesos = (local) => local === 'N' || local === 'B';
+const prazos = (local) => [
+  [8, '8 semanas', `Você já deve ${semPesos(local) ? 'aguentar mais repetições' : 'levantar mais peso'} e fazer melhor os exercícios. No espelho, ainda muda pouco.`],
   [12, '12 semanas', 'Muita gente já nota diferença, mais nos braços, peito e costas. As pernas demoram mais.'],
   [24, '24 semanas', 'O ganho continua, mais devagar do que no começo. Isso é normal.'],
   [null, 'Sem prazo', 'Treinar e ir vendo'],
 ];
-export const Prazo = ({ r, responder }) => html`<${Escolha} opcoes=${PRAZOS} valor=${r.prazo} aoEscolher=${(prazo) => responder({ prazo })} />
+export const Prazo = ({ r, responder }) => html`<${Escolha} opcoes=${prazos(r.local)} valor=${r.prazo} aoEscolher=${(prazo) => responder({ prazo })} />
   <p class="apoio pequeno nota">Escolher um prazo menor não faz o corpo mudar mais rápido. Cada pessoa responde num ritmo, e ir ao treino toda semana é o que mais conta.</p>`;

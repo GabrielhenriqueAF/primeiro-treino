@@ -31,8 +31,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -42,6 +44,8 @@ import java.util.Map;
 public final class Principal extends Activity {
     // Endereço de mentira, reservado pelo Google para arquivos de dentro do APK. Não mude: os treinos ficam guardados nele.
     private static final String CASA = "appassets.androidplatform.net";
+    /** Os únicos endereços da internet que o app usa: os do grupo de amigos (app/nuvem.js). */
+    private static final List<String> NUVEM = Arrays.asList("identitytoolkit.googleapis.com", "securetoken.googleapis.com", "firestore.googleapis.com");
     private static final String INICIO = "https://" + CASA + "/index.html";
     private static final int SALVAR = 1;
     private static final int ESCOLHER = 2;
@@ -248,12 +252,13 @@ public final class Principal extends Activity {
         }
     }
 
-    /** Entrega os arquivos de dentro do APK e manda para fora qualquer outro endereço. */
+    /** Entrega os arquivos de dentro do APK, deixa o grupo falar com o servidor dele e barra qualquer outro endereço. */
     private final class Paginas extends WebViewClient {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest pedido) {
             Uri u = pedido.getUrl();
             if (!"https".equals(u.getScheme()) && !"http".equals(u.getScheme())) return null;
+            if ("https".equals(u.getScheme()) && NUVEM.contains(u.getHost())) return null; // null: o navegador busca na internet
             String caminho = u.getPath() == null ? "" : u.getPath().substring(Math.min(1, u.getPath().length()));
             String tipo = TIPOS.get(caminho.substring(caminho.lastIndexOf('.') + 1));
             if (CASA.equals(u.getHost()) && tipo != null) {

@@ -1,6 +1,6 @@
 # Gymling
 
-App de treino para quem nunca treinou. Pergunta o que a pessoa quer desenvolver, em quantos dias e em quanto tempo, e monta a semana em treinos A, B, C..., com um calendário do que já foi e do que vem. Mostra qual aparelho usar, ensina o movimento com animação, conta as séries, marca a presença na academia, guarda fotos de antes e depois e calcula a proteína do dia. Funciona sem cadastro: os dados e as fotos ficam só no aparelho de cada pessoa.
+App de treino para quem nunca treinou. Pergunta o que a pessoa quer desenvolver, em quantos dias e em quanto tempo, e monta a semana em treinos A, B, C..., com um calendário do que já foi e do que vem. Serve para academia e para casa, com halteres, com barra fixa ou sem nada (calistenia). Mostra qual aparelho usar, ensina o movimento com animação, conta as séries, marca a presença na academia, guarda fotos de antes e depois e calcula a proteína do dia. Funciona sem cadastro: os dados e as fotos ficam no aparelho de cada pessoa. Quem entra em um grupo de amigos mostra para ele só o apelido e os dias de treino.
 
 ## Usar no celular
 
@@ -45,8 +45,12 @@ No fim deve aparecer `fail 0`. Se aparecer outro número, a linha com ✖ diz o 
 | O nome de cada treino ("peito, ombro e tríceps") | `app/regras/catalogo.js`, na parte `TITULOS` |
 | Quem precisa de liberação médica ou não recebe meta de comida | `app/regras/seguranca.js` |
 | As divisões prontas do quiz e a ordem delas | `app/regras/respostas.js`, na parte `DIVISOES` |
+| A ordem das versões na calistenia, da mais fácil à mais difícil | `app/regras/catalogo.js`, na parte `ESCADAS`. Versão nova entra sempre no fim |
+| Com quantas repetições cada exercício difícil começa e termina | `app/dados/exercicios.js`, na parte `FAIXAS`, no fim do arquivo |
 | Quais aparelhos aparecem na troca | `app/regras/catalogo.js`, na parte `GRUPOS` |
 | Que fotos o app sugere para cada destaque, e a idade mínima | `app/regras/fotos.js` |
+| As contas do grupo de amigos: ranking, limite de pessoas, idade mínima | `app/regras/grupo.js` |
+| Quem pode ver e mudar os grupos no servidor | `servidor/firestore.rules` |
 | O que sai para quem tem incômodo | `app/regras/catalogo.js`, na parte `VETOS` |
 | O texto que explica um exercício | `app/dados/exercicios.js` |
 | Nomes e medidas dos alimentos comuns | `ferramentas/alimentos-comuns.txt` (depois é preciso gerar a tabela de novo) |
@@ -58,6 +62,23 @@ Depois de mudar qualquer arquivo do app, rode o comando abaixo. Ele atualiza a l
 ```powershell
 npm run preparar
 ```
+
+## O grupo de amigos
+
+A aba **Grupo** mostra quem foi à academia e o ranking da semana e do mês. É a única parte que usa um servidor, porque um celular precisa saber do outro. Só o apelido e os dias de treino desta semana e deste mês saem do aparelho.
+
+**No seu computador**, ela funciona com um servidor de mentira. Abra a aba Grupo, toque em **Entrar com um convite** e use o código `turma-dagym`, que já tem quatro pessoas fictícias. Quando você desliga o `npm start`, os grupos de teste somem.
+
+**No site e no APK**, a aba só aparece depois de ligar o Firebase, o serviço do Google que guarda os grupos. É uma vez só, no plano grátis, chamado Spark:
+
+1. Entre em <https://console.firebase.google.com> com a sua conta do Google e crie um projeto. O Google Analytics não é necessário.
+2. Em **Firestore Database**, crie o banco de dados no **modo de produção**, no local **southamerica-east1 (São Paulo)**. O local não pode ser trocado depois.
+3. Na aba **Regras** do Firestore, apague o que estiver lá, cole o conteúdo de `servidor/firestore.rules` e publique. São elas que protegem os grupos.
+4. Em **Authentication**, ative o método de login **Anônimo**. Ele dá um número a cada aparelho, sem pedir e-mail nem senha.
+5. Nas configurações do projeto, adicione um app da **Web** e copie `projectId` e `apiKey` para `app/dados/firebase.js`. Esses dois dados podem ser públicos.
+6. Rode `npm run preparar`, teste e publique.
+
+Se mudar as regras, teste antes com o simulador do Google: `node ferramentas/testar-seguranca.mjs <caminho do cloud-firestore-emulator.jar>`.
 
 ## Publicar uma mudança
 
@@ -98,7 +119,7 @@ O arquivo `Gymling.apk` aparece nesta pasta. Mande para o celular e abra por lá
 - `app/regras`: as decisões (que treino montar, quando subir o peso, quanta proteína).
 - `app/telas`: o que aparece na tela.
 - `app/dados`: exercícios e alimentos.
-- `midia`: as 153 animações.
+- `midia`: as 171 animações.
 - `testes`: as conferências automáticas.
 - `docs`: os estudos usados e a conferência das animações.
 - `licencas`: as licenças do que usamos de outras pessoas.

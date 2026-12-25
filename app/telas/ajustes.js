@@ -2,6 +2,7 @@ import { html, useRef, useState } from '../lib/preact-htm.js';
 import { esteAparelho, instalar, temConvite } from '../aparelho.js';
 import { FICHAS } from '../dados/exercicios.js';
 import { apagarFotos, trazerFotos, useFotos } from '../fotos.js';
+import { participacao } from '../grupo.js';
 import { EXEMPLO, mudar, usarLoja } from '../loja.js';
 import { CHAVE_CORROMPIDO, estadoInicial, lerBackup } from '../regras/armazenamento.js';
 import { ESCADAS } from '../regras/catalogo.js';
@@ -11,12 +12,10 @@ import { TOTAL_ANIMACOES, guardarTodas, useSemInternet } from '../sem-internet.j
 import { TEMAS, mudarTema, temaAtual } from '../tema.js';
 import { plural } from '../textos.js';
 import { PassosDoIphone } from './boas-vindas.js';
-import { Folha, Icone, Titulo, ir } from './comum.js';
+import { ComAcao, Folha, Icone, Linha, Titulo, ir } from './comum.js';
 import { useCopia } from './copia.js';
 import { FolhaLembrete, textoDaAgenda } from './lembrete.js';
 
-const Linha = ({ nome, texto, aoTocar }) => html`<li><button onClick=${aoTocar}><span><b>${nome}</b>${texto && html`<small>${texto}</small>`}</span><${Icone} nome="avancar" /></button></li>`;
-const ComAcao = ({ nome, texto, acao, aoTocar }) => html`<li><div class="linha"><span><b>${nome}</b>${texto && html`<small>${texto}</small>`}</span>${acao && html`<button onClick=${aoTocar} aria-label=${`${acao}: ${nome}`}>${acao}</button>`}</div></li>`;
 
 const Saude = () => html`<div class="texto-longo"><p>Este app traz orientação geral para quem está começando. Ele não substitui médico, nutricionista, fisioterapeuta nem professor de educação física.</p>
   <h3>Pare o exercício se sentir</h3><ul><li>Dor aguda ou dor na articulação</li><li>Tontura ou enjoo</li></ul>
@@ -40,6 +39,9 @@ const Fontes = () => html`<div class="texto-longo"><h3>Treino</h3><ul>
     <li>Elevação lateral para o ombro: ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC12277279/', 'Larsen e colegas, 2025')}</li>
     <li>O que vem primeiro no treino: ${fora('https://pubmed.ncbi.nlm.nih.gov/32077380/', 'Nunes e colegas, 2021')}</li>
     <li>Como fisiculturistas dividem a semana: ${fora('https://pubmed.ncbi.nlm.nih.gov/33651737/', 'Hackett e colegas, 2022')} e ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC12345604/', 'da Silveira e colegas, 2025')}. Muitos usam substâncias para melhorar o desempenho, então o app aproveita a lógica da divisão, não a quantidade.</li>
+    <li>Calistenia, o treino com o peso do corpo: flexão e supino, ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC5812864/', 'Kikuchi e Nakazato, 2017')}; agachamento até uma perna só, ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC10439966/', 'Wei e colegas, 2023')}; barra fixa, ${fora('https://pubmed.ncbi.nlm.nih.gov/21068680/', 'Youdas e colegas, 2010')}</li>
+    <li>Com carga leve, chegar perto do limite: ${fora('https://pubmed.ncbi.nlm.nih.gov/31895290/', 'Lasevicius e colegas, 2022')} e ${fora('https://pmc.ncbi.nlm.nih.gov/articles/PMC8126497/', 'Lopez e colegas, 2021')}</li>
+    <li>Lesões na calistenia: ${fora('https://pubmed.ncbi.nlm.nih.gov/39652047/', 'Mohammad e colegas, 2025')}. São atletas que fazem manobras, que o app não ensina.</li>
     <li>Em quanto tempo aparece resultado: ${fora('https://pubmed.ncbi.nlm.nih.gov/10638374/', 'Abe e colegas, 2000')}</li>
     <li>Exercício não tira gordura de um lugar só: ${fora('https://doi.org/10.5114/HM.2022.110373', 'Ramirez-Campillo e colegas, 2022')}</li>
     <li>Caminhada e perda de peso: ${fora('https://pubmed.ncbi.nlm.nih.gov/39277776/', 'Colégio Americano de Medicina do Esporte, 2024')}</li>
@@ -95,14 +97,17 @@ export function Ajustes() {
     e.target.value = '';
     if (f) setCopia(lerBackup(await f.text()));
   };
-  const apagarTudo = () => {
+  /** O apelido e os dias também saem do grupo. Depois de apagar aqui, ninguém mais teria como tirar. */
+  const apagarTudo = async (mesmoSemSair = false) => {
+    try { await participacao?.sair(); } catch { if (!mesmoSemSair) return setAberta('naoSaiu'); }
     if (!EXEMPLO) localStorage.removeItem(CHAVE_CORROMPIDO);
     apagarFotos().catch(() => {}); // sem armário de fotos neste navegador, não há o que apagar
     mudar(estadoInicial);
     ir('hoje');
   };
   const usarCopia = () => {
-    mudar(() => encerrarSeParada(copia.estado, new Date()));
+    // O grupo deste aparelho continua: a cópia pode ser de antes de entrar nele.
+    mudar((e) => ({ ...encerrarSeParada(copia.estado, new Date()), grupo: e.grupo ?? copia.estado.grupo }));
     fechar();
     if (copia.fotos.length) trazerFotos(copia.fotos).catch(() => setAberta('semFotos'));
   };
@@ -125,7 +130,7 @@ export function Ajustes() {
       <${ComAcao} key=${id} nome=${FICHAS[id]?.nome ?? id} acao="Liberar" aoTocar=${() => mudar((e) => ({ ...e, bloqueados: e.bloqueados.filter((x) => x !== id) }))} />`)}</ul></section>`}
     ${trocas.length > 0 && html`<section class="cartao linhas-cartao"><h2 class="titulo-cartao">Aparelhos que você trocou</h2><ul class="linhas">${trocas.map(([vaga, id]) => html`
       <${ComAcao} key=${vaga} nome=${FICHAS[id]?.nome ?? id} texto=${`No lugar de ${FICHAS[ESCADAS[vaga]?.[0] ?? vaga]?.nome ?? vaga}`} acao="Desfazer" aoTocar=${() => mudar((e) => preferir(e, vaga, null))} />`)}</ul></section>`}
-    <section class="cartao linhas-cartao"><h2 class="titulo-cartao">Seus dados</h2><p class="apoio">Ficam só neste aparelho. Se ele quebrar ou for trocado, só a cópia traz tudo de volta.</p><ul class="linhas">
+    <section class="cartao linhas-cartao"><h2 class="titulo-cartao">Seus dados</h2><p class="apoio">${estado.grupo ? 'Ficam neste aparelho. O grupo vê só seu apelido e os dias em que você foi.' : 'Ficam só neste aparelho.'} Se ele quebrar ou for trocado, só a cópia traz tudo de volta.</p><ul class="linhas">
       <${Linha} nome="Salvar uma cópia" texto=${ultimoBackup ? `Última em ${ultimoBackup.split('-').reverse().join('/')}` : 'Você ainda não salvou nenhuma'} aoTocar=${pedirCopia} />
       <${Linha} nome="Trazer uma cópia" texto="Usar um arquivo que você salvou antes" aoTocar=${() => arquivo.current.click()} />
       <${Linha} nome="Apagar tudo" aoTocar=${() => setAberta('apagar')} /></ul>
@@ -138,8 +143,10 @@ export function Ajustes() {
     ${aberta === 'instalar' && html`<${Folha} titulo="Colocar na tela inicial" aoFechar=${fechar}><${Instalar} />${pronto}<//>`}
     ${aberta === 'saude' && html`<${Folha} titulo="Avisos de saúde" aoFechar=${fechar}><${Saude} />${pronto}<//>`}
     ${aberta === 'fontes' && html`<${Folha} titulo="De onde vêm as informações" aoFechar=${fechar}><${Fontes} />${pronto}<//>`}
-    ${aberta === 'apagar' && html`<${Folha} titulo="Apagar tudo?" aoFechar=${fechar}><p>Some tudo deste aparelho: ${juntar(plural(estado.sessoes.length, 'treino', 'treinos'), 'presenças', 'pesos', 'comida', asFotos(fotos))}. Não dá para desfazer.</p>
-      <div class="escolhas"><button class="botao" onClick=${fechar}>Não apagar</button><button class="botao claro" onClick=${apagarTudo}>Apagar tudo</button></div><//>`}
+    ${aberta === 'apagar' && html`<${Folha} titulo="Apagar tudo?" aoFechar=${fechar}><p>Some tudo deste aparelho: ${juntar(plural(estado.sessoes.length, 'treino', 'treinos'), 'presenças', 'pesos', 'comida', asFotos(fotos))}.${estado.grupo && ` Você também sai do grupo ${estado.grupo.nome}.`} Não dá para desfazer.</p>
+      <div class="escolhas"><button class="botao" onClick=${fechar}>Não apagar</button><button class="botao claro" onClick=${() => apagarTudo()}>Apagar tudo</button></div><//>`}
+    ${aberta === 'naoSaiu' && html`<${Folha} titulo="Você ainda está no grupo" aoFechar=${fechar}><p>Não consegui falar com o servidor para tirar seu apelido e seus dias do grupo. Nada foi apagado ainda. Veja a internet e tente de novo.</p>
+      <div class="escolhas"><button class="botao" onClick=${() => apagarTudo()}>Tentar de novo</button><button class="botao claro" onClick=${() => apagarTudo(true)}>Apagar e continuar no grupo</button></div><//>`}
     ${copia && !copia.ok && html`<${Folha} titulo="Não deu para usar o arquivo" aoFechar=${fechar}><p>${copia.erro} Seus dados atuais não mudaram.</p>${pronto}<//>`}
     ${copia?.ok && html`<${Folha} titulo="Usar esta cópia?" aoFechar=${fechar}><p>Ela tem ${juntar(plural(copia.resumo.treinos, 'treino', 'treinos'), plural(copia.resumo.presencas, 'presença', 'presenças'), `${plural(copia.resumo.diasDeComida, 'dia', 'dias')} de comida`, asFotos(copia.fotos))}.</p>
       <p class="aviso">Ela entra no lugar do que está no app agora: ${plural(estado.sessoes.length, 'treino', 'treinos')}.${fotos.length > 0 && ' As fotos que já estão aqui continuam.'}</p>

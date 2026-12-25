@@ -1,4 +1,4 @@
-// Perfil fictício para mostrar as telas: abra o app com ?exemplo no endereço.
+// Perfil fictício para mostrar as telas: abra o app com ?exemplo no endereço. A aba Grupo não aparece nele.
 // Nada daqui é salvo no aparelho.
 import { hojeLocal, segundaDaSemana, somarDias } from './regras/datas.js';
 import { estadoInicial } from './regras/armazenamento.js';

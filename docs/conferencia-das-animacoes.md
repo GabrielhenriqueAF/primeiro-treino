@@ -83,3 +83,40 @@ Uma pessoa usando o app mostrou que o **desenvolvimento na máquina** (`machine-
 - **Fundo transparente (todas):** o branco em volta foi tirado, para a mesma imagem servir no tema claro e no escuro. Em algumas sobra um pedacinho branco entre o braço e o corpo.
 
 Esta conferência continua sem ter sido feita por um profissional de educação física.
+
+## Quarta leva: calistenia (25/12/2026)
+
+Olhei 55 candidatas da mesma base e da mesma versão. Entraram 18, e agora são 171.
+
+- **Aprovadas (18):** decline-push-up, archer-push-up, pike-push-up, incline-close-grip-push-up, pistol-squat, lateral-lunge, wall-sit, donkey-kick, active-hang, scapular-pull-up, negative-pull-up, bent-knee-inverted-row, suspension-row, leg-resisted-concentration-curl, hollow-body-hold, kneeling-side-plank, mcgill-curl-up e reverse-crunch.
+- **Redesenhada por IA (1):** pike-push-up. A original pintava as costas, e o exercício é de ombro.
+- **Reprovadas por defeito:** superman-hold e swimming (coluna curvada demais), hanging-leg-raise (perspectiva torta e mancha no peito), lateral-step-up (cabeça cortada), single-leg-donkey-calf-raise e kneeling-close-grip-push-up (pintavam as costas), mountain-climber (pintava as costas), flexed-arm-hang (outro estilo de desenho) e dead-hang (as mãos soltavam da barra).
+- **As outras** ficaram de fora por repetir um exercício que o app já tem ou por serem avançadas demais.
+
+## Revisão geral de 25/12/2026
+
+Olhei as 171 animações (as 153 do app e as 18 de calistenia) contra o texto de cada ficha: postura, até onde o movimento vai, cor do músculo e cada quadro no tema escuro. Corrigi 58.
+
+**Movimento errado ou cortado (10)**
+
+| Exercício | Problema | Correção |
+|---|---|---|
+| cable-kneeling-crunch | Sentava nos calcanhares, que o texto chama de erro | Redesenhada por IA |
+| cable-standing-chest-fly | As mãos fechavam no quadril, não na altura do peito | Redesenhada por IA |
+| kneeling-plank | Joelhos no ar, peso na ponta dos pés | Redesenhada por IA |
+| chin-up | Cabeça cortada em cima e corpo balançando | Redesenhada por IA |
+| machine-chest-press | As alavancas mudavam de tamanho | Trocada por poses redesenhadas |
+| dumbbell-arnold-press, sit-to-stand | Halteres cortados no alto; fim do movimento com falha | Cortadas |
+| dumbbell-fly, standing-hip-abduction, floor-back-extension | Iam mais longe do que o texto manda | Cortadas |
+
+**Músculo com a cor errada (11):** bodyweight-standing-calf-raise, dumbbell-standing-calf-raise, single-leg-calf-raise, dumbbell-concentration-curl, dumbbell-incline-curl, hanging-knee-raise, dumbbell-romanian-deadlift, barbell-romanian-deadlift, dumbbell-stiff-leg-deadlift e machine-hip-abduction (redesenhada por IA). Em dumbbell-floor-fly saiu uma mancha solta. As cores de dumbbell-arnold-press e sit-to-stand também foram acertadas.
+
+**Parte do corpo que sumia num quadro, no tema escuro (11):** back-extension, barbell-bent-over-row, bird-dog, cable-hip-abduction, cable-pallof-press, dumbbell-fly, neutral-grip-lat-pulldown, pull-up, seated-calf-raise, smith-machine-seated-shoulder-press e wide-stance-leg-press. O contorno tinha uma falha, e a retirada do fundo entrava por ela.
+
+**Resto de fundo branco no tema escuro:** limpo em 33 animações, com a chave `furos` da montagem.
+
+**Texto:** em sit-to-stand, os pés ficam embaixo dos joelhos ou um pouco para trás, como no desenho.
+
+**O que ficou, só de aparência:** em alguns aparelhos a pilha de pesos não se mexe (single-leg-press, machine-decline-chest-press, cable-triceps-pushdown, cable-curl e outros de cabo); o topo do aparelho sai do quadro em lat-pulldown e leg-press-calf-raise; o boneco é pequeno em assisted-pull-up, machine-shoulder-press e dumbbell-seated-shoulder-press; em algumas ainda há pontinhos brancos entre colunas do aparelho.
+
+Esta revisão também não foi feita por um profissional de educação física.

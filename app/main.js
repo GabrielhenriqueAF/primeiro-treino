@@ -3,6 +3,7 @@ import { ligarAndroid } from './android.js';
 import { guardarConvite } from './aparelho.js';
 import { FICHAS } from './dados/exercicios.js';
 import { apagarFotos } from './fotos.js';
+import { ligarGrupo, participacao } from './grupo.js';
 import { estadoAtual, mudar, problemaAoAbrir, usarLoja } from './loja.js';
 import { estadoInicial, gerarBackup } from './regras/armazenamento.js';
 import { hojeLocal } from './regras/datas.js';
@@ -17,6 +18,7 @@ import { Comida, voltarParaHoje } from './telas/comida.js';
 import { Icone } from './telas/comum.js';
 import { Exercicio } from './telas/exercicio.js';
 import { Fotos } from './telas/fotos.js';
+import { Grupo } from './telas/grupo.js';
 import { Hoje } from './telas/hoje.js';
 import { Refazer } from './telas/perguntas.js';
 import { Plano } from './telas/plano.js';
@@ -32,9 +34,10 @@ const TELAS = {
   adicionar: AdicionarAlimento,
   ajustes: Ajustes,
   fotos: Fotos,
+  ...(participacao && { grupo: Grupo }),
   perguntas: Refazer,
 };
-const ABAS = [['hoje', 'Hoje'], ['treino', 'Treino'], ['comida', 'Comida']];
+const ABAS = [['hoje', 'Hoje'], ['treino', 'Treino'], ['comida', 'Comida'], ...(participacao ? [['grupo', 'Grupo']] : [])];
 const TELA_CHEIA = ['sessao', 'fim', 'exercicio', 'adicionar', 'perguntas'];
 
 /** O endereço depois do #: "treino" ou "exercicio/leg-press". */
@@ -61,7 +64,7 @@ function Protegido() {
     <p class="apoio">Seus dados continuam salvos neste aparelho. Abra de novo. Se repetir, baixe uma cópia e comece do zero.</p>
     <button class="botao" onClick=${recarregar}>Abrir de novo</button>
     <button class="botao claro" onClick=${() => entregarArquivo(gerarBackup(estadoAtual()), 'gymling-copia.json')}>Baixar uma cópia</button>
-    ${certeza ? html`<p class="aviso">Isso apaga treinos, presenças, comida e fotos deste aparelho. Não dá para desfazer.</p><button class="botao claro" onClick=${async () => { await apagarFotos().catch(() => {}); mudar(estadoInicial); recarregar(); }}>Apagar e começar do zero</button>`
+    ${certeza ? html`<p class="aviso">Isso apaga treinos, presenças, comida e fotos deste aparelho. Não dá para desfazer.</p><button class="botao claro" onClick=${async () => { await participacao?.sair().catch(() => {}); await apagarFotos().catch(() => {}); mudar(estadoInicial); recarregar(); }}>Apagar e começar do zero</button>`
       : html`<button class="botao texto" onClick=${() => setCerteza(true)}>Começar do zero</button>`}</main></div>`;
 }
 
@@ -108,6 +111,7 @@ ligarAndroid();
 iniciarTema();
 guardarConvite();
 ligar();
+ligarGrupo();
 const raiz = document.getElementById('app');
 raiz.replaceChildren();
 render(html`<${Protegido} />`, raiz);

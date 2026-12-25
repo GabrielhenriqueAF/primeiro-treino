@@ -86,7 +86,8 @@ const TELAS = {
   rotina: { titulo: 'Como é o seu dia, fora do treino?', apoio: 'Quem se mexe mais precisa comer mais.' },
 };
 const OBJETIVOS = [['gordura', 'Perder gordura'], ['musculo', 'Ganhar músculo'], ['saude', 'Ter mais saúde e disposição']];
-const LOCAIS = [['A', 'Academia', 'Aparelhos, cabos e halteres'], ['H', 'Casa, com halteres', 'Pesos de mão'], ['N', 'Casa, sem nada', 'Só o peso do corpo']];
+const LOCAIS = [['A', 'Academia', 'Aparelhos, cabos e halteres'], ['H', 'Casa, com halteres', 'Pesos de mão'],
+  ['B', 'Casa, com barra fixa', 'O peso do corpo e uma barra firme para se pendurar'], ['N', 'Casa, sem nada', 'Só o peso do corpo, a calistenia']];
 const ROTINAS = [['sentado', 'Mais tempo sentado', 'Escritório, estudo, direção'], ['pe', 'Parte do dia em pé', 'Loja, escola, casa'], ['pesado', 'Trabalho pesado', 'Obra, carga, limpeza']];
 const INCOMODOS = [{ id: 'joelho', nome: 'Joelho' }, { id: 'lombar', nome: 'Lombar (parte de baixo das costas)' }, { id: 'ombro', nome: 'Ombro' }];
 

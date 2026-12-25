@@ -28,6 +28,12 @@ test('os aparelhos que ajudam a subir o corpo estão marcados', () => {
   assert.deepEqual(comAjuda, Object.keys(FICHAS).filter((id) => id.startsWith('assisted-')).sort());
 });
 test('exercício de casa que usa apoio diz o que usar em casa', () => {
-  const deCasa = new Set(Object.values(GRUPOS).flat().filter((x) => /[HN]/.test(x.locais)).map((x) => x.id));
+  const deCasa = new Set(Object.values(GRUPOS).flat().filter((x) => /[HBN]/.test(x.locais)).map((x) => x.id));
   for (const id of deCasa) if (/\bbanco\b/i.test(FICHAS[id].achar)) assert.match(FICHAS[id].achar, /cadeira|sofá|degrau|chão|casa/i, id);
+});
+test('todo degrau de escada que é feito em casa diz o que usar em casa', () => {
+  for (const id of Object.values(ESCADAS).flat()) if (/\bbanco\b/i.test(FICHAS[id].achar)) assert.match(FICHAS[id].achar, /cadeira|sofá|degrau|chão|casa/i, id);
+});
+test('quem precisa de barra é avisado para conferir se ela aguenta', () => {
+  for (const id of ['active-hang', 'negative-pull-up', 'bent-knee-inverted-row', 'suspension-row']) assert.match(`${FICHAS[id].achar} ${FICHAS[id].ajuste}`, /firme|presa|aguent/i, id);
 });

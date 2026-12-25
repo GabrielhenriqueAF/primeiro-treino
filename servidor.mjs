@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ligarNuvemDeMentira } from './ferramentas/nuvem-de-mentira.mjs';
 
 const RAIZ = fileURLToPath(new URL('.', import.meta.url));
 const PORTA = Number(process.env.PORT) || 5173;
@@ -13,7 +14,10 @@ const TIPOS = {
   '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml',
 };
 
+const nuvem = ligarNuvemDeMentira(); // os grupos, só para testar aqui
+
 createServer(async (req, res) => {
+  if (req.url.startsWith('/nuvem/')) return nuvem(req, res);
   try {
     const caminho = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     const arquivo = normalize(join(RAIZ, caminho.endsWith('/') ? caminho + 'index.html' : caminho));

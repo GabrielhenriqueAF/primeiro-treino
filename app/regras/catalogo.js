@@ -1,5 +1,5 @@
 // Planos, substitutos, vetos e escadas. É aqui que se muda o treino.
-// Tabelas da seção 5 do projeto. Locais: A = academia, H = casa com halteres, N = casa sem nada.
+// Tabelas da seção 5 do projeto. Locais: A = academia, H = casa com halteres, B = casa com barra fixa, N = casa sem nada.
 
 // Cada exercício: [id, locais]. "foco" é o tipo de movimento: a troca prefere o mesmo foco.
 const lista = (foco, ...itens) => itens.map(([id, locais]) => ({ id, locais, foco }));
@@ -7,58 +7,61 @@ const lista = (foco, ...itens) => itens.map(([id, locais]) => ({ id, locais, foc
 // Substitutos por grupo muscular, na ordem de preferência. Os mais difíceis ficam no fim.
 export const GRUPOS = {
   quad: [
-    ...lista('agachar', ['leg-press', 'A'], ['dumbbell-goblet-squat', 'AH'], ['single-leg-press', 'A'], ['bodyweight-sumo-squat', 'AHN'], ['sit-to-stand', 'AHN'],
-      ['smith-machine-squat', 'A'], ['hack-squat', 'A'], ['pendulum-squat', 'A'], ['wide-stance-leg-press', 'A'], ['dumbbell-sumo-squat', 'AH'], ['smith-machine-sumo-squat', 'A'], ['barbell-back-squat', 'A']),
-    ...lista('passada', ['dumbbell-split-squat', 'AH'], ['split-squat', 'AHN'], ['dumbbell-forward-lunge', 'AH'], ['step-up', 'AHN'], ['dumbbell-step-up', 'AH'],
-      ['bulgarian-split-squat', 'AHN'], ['dumbbell-bulgarian-split-squat', 'AH']),
+    ...lista('agachar', ['leg-press', 'A'], ['dumbbell-goblet-squat', 'AH'], ['single-leg-press', 'A'], ['bodyweight-sumo-squat', 'AHBN'], ['sit-to-stand', 'AHBN'],
+      ['smith-machine-squat', 'A'], ['hack-squat', 'A'], ['pendulum-squat', 'A'], ['wide-stance-leg-press', 'A'], ['dumbbell-sumo-squat', 'AH'], ['smith-machine-sumo-squat', 'A'], ['wall-sit', 'AHBN'], ['barbell-back-squat', 'A']),
+    ...lista('passada', ['dumbbell-split-squat', 'AH'], ['split-squat', 'AHBN'], ['dumbbell-forward-lunge', 'AH'], ['step-up', 'AHBN'], ['dumbbell-step-up', 'AH'],
+      ['lateral-lunge', 'AHBN'], ['bulgarian-split-squat', 'AHBN'], ['dumbbell-bulgarian-split-squat', 'AH']),
     ...lista('estender', ['leg-extension', 'A'], ['single-leg-extension', 'A']),
   ],
   post: [
     ...lista('dobrar', ['seated-leg-curl', 'A'], ['lying-leg-curl', 'A'], ['kneeling-leg-curl', 'A'], ['dumbbell-lying-leg-curl', 'A']),
     ...lista('inclinar', ['dumbbell-stiff-leg-deadlift', 'AH'], ['dumbbell-romanian-deadlift', 'AH'], ['barbell-romanian-deadlift', 'A']),
-    ...lista('ponte', ['feet-elevated-glute-bridge', 'AHN']),
-    ...lista('dobrar', ['sliding-leg-curl', 'AHN']),
+    ...lista('ponte', ['feet-elevated-glute-bridge', 'AHBN']),
+    ...lista('dobrar', ['sliding-leg-curl', 'AHBN']),
   ],
   gluteo: [
-    ...lista('ponte', ['bodyweight-hip-thrust', 'AHN'], ['machine-hip-thrust', 'A'], ['dumbbell-hip-thrust', 'AH'], ['glute-bridge', 'AHN'], ['dumbbell-glute-bridge', 'AH'],
-      ['feet-elevated-glute-bridge', 'AHN'], ['smith-machine-hip-thrust', 'A'], ['barbell-hip-thrust', 'A'], ['single-leg-hip-thrust', 'AHN']),
-    ...lista('coice', ['machine-glute-kickback', 'A'], ['cable-glute-kickback', 'A'], ['cable-pull-through', 'A']),
-    ...lista('lateral', ['machine-hip-abduction', 'A'], ['cable-hip-abduction', 'A'], ['side-lying-hip-abduction', 'AHN'], ['standing-hip-abduction', 'AHN']),
+    ...lista('ponte', ['bodyweight-hip-thrust', 'AHBN'], ['machine-hip-thrust', 'A'], ['dumbbell-hip-thrust', 'AH'], ['glute-bridge', 'AHBN'], ['dumbbell-glute-bridge', 'AH'],
+      ['feet-elevated-glute-bridge', 'AHBN'], ['smith-machine-hip-thrust', 'A'], ['barbell-hip-thrust', 'A'], ['single-leg-hip-thrust', 'AHBN']),
+    ...lista('coice', ['machine-glute-kickback', 'A'], ['cable-glute-kickback', 'A'], ['cable-pull-through', 'A'], ['donkey-kick', 'AHBN']),
+    ...lista('lateral', ['machine-hip-abduction', 'A'], ['cable-hip-abduction', 'A'], ['side-lying-hip-abduction', 'AHBN'], ['standing-hip-abduction', 'AHBN']),
   ],
-  adutor: lista('fechar', ['machine-hip-adduction', 'A'], ['cable-hip-adduction', 'A'], ['side-lying-hip-adduction', 'AHN']),
+  adutor: lista('fechar', ['machine-hip-adduction', 'A'], ['cable-hip-adduction', 'A'], ['side-lying-hip-adduction', 'AHBN']),
   pant: lista('subir', ['machine-calf-press', 'A'], ['leg-press-calf-raise', 'A'], ['seated-calf-raise', 'A'], ['machine-standing-calf-raise', 'A'], ['smith-machine-standing-calf-raise', 'A'],
-    ['dumbbell-standing-calf-raise', 'AH'], ['bodyweight-standing-calf-raise', 'AHN'], ['single-leg-calf-raise', 'AHN']),
+    ['dumbbell-standing-calf-raise', 'AH'], ['bodyweight-standing-calf-raise', 'AHBN'], ['single-leg-calf-raise', 'AHBN']),
   peito: [
     ...lista('empurrar', ['machine-chest-press', 'A'], ['machine-decline-chest-press', 'A'], ['dumbbell-bench-press', 'A'], ['smith-machine-bench-press', 'A'],
-      ['dumbbell-incline-bench-press', 'A'], ['smith-machine-incline-bench-press', 'A'], ['assisted-chest-dip', 'A'], ['dumbbell-floor-press', 'H'], ['wall-push-up', 'AHN'],
+      ['dumbbell-incline-bench-press', 'A'], ['smith-machine-incline-bench-press', 'A'], ['assisted-chest-dip', 'A'], ['dumbbell-floor-press', 'H'], ['wall-push-up', 'AHBN'],
       ['barbell-bench-press', 'A'], ['barbell-incline-bench-press', 'A']),
     ...lista('abracar', ['pec-deck-fly', 'A'], ['cable-standing-chest-fly', 'A'], ['cable-high-to-low-fly', 'A'], ['cable-low-to-high-fly', 'A'], ['dumbbell-fly', 'A'],
       ['dumbbell-incline-fly', 'A'], ['dumbbell-floor-fly', 'AH']),
   ],
   costas: [
     ...lista('remar', ['machine-seated-row', 'A'], ['cable-seated-row', 'A'], ['machine-seated-close-grip-row', 'A'], ['machine-t-bar-row', 'A'], ['cable-standing-row', 'A'],
-      ['dumbbell-single-arm-row', 'AH'], ['dumbbell-bent-over-row', 'AH'], ['prone-y-t-w-raise', 'AHN'], ['cable-seated-wide-grip-row', 'A'], ['dumbbell-incline-row', 'A'],
-      ['inverted-row', 'A'], ['barbell-bent-over-row', 'A']),
+      ['dumbbell-single-arm-row', 'AH'], ['dumbbell-bent-over-row', 'AH'], ['prone-y-t-w-raise', 'AHBN'], ['cable-seated-wide-grip-row', 'A'], ['dumbbell-incline-row', 'A'],
+      ['barbell-bent-over-row', 'A'], ['bent-knee-inverted-row', 'AB'], ['inverted-row', 'AB'], ['suspension-row', 'AHB']),
     ...lista('puxar', ['lat-pulldown', 'A'], ['neutral-grip-lat-pulldown', 'A'], ['reverse-grip-lat-pulldown', 'A'], ['machine-lat-pulldown', 'A'], ['machine-high-row', 'A'],
-      ['assisted-pull-up', 'A'], ['machine-pullover', 'A'], ['cable-straight-arm-pulldown', 'A'], ['chin-up', 'A'], ['pull-up', 'A']),
-    ...lista('lombar', ['floor-back-extension', 'AHN'], ['back-extension', 'A']),
+      ['assisted-pull-up', 'A'], ['machine-pullover', 'A'], ['cable-straight-arm-pulldown', 'A'], ['active-hang', 'AB'], ['scapular-pull-up', 'AB'], ['negative-pull-up', 'AB'], ['chin-up', 'AB'], ['pull-up', 'AB']),
+    ...lista('lombar', ['floor-back-extension', 'AHBN'], ['back-extension', 'A']),
     ...lista('encolher', ['dumbbell-shrug', 'AH']),
   ],
   ombro: [
-    ...lista('empurrar', ['machine-shoulder-press', 'A'], ['dumbbell-seated-shoulder-press', 'AH'], ['smith-machine-seated-shoulder-press', 'A'], ['dumbbell-arnold-press', 'AH']),
+    ...lista('empurrar', ['machine-shoulder-press', 'A'], ['dumbbell-seated-shoulder-press', 'AH'], ['smith-machine-seated-shoulder-press', 'A'], ['dumbbell-arnold-press', 'AH'], ['pike-push-up', 'AHBN']),
     ...lista('lateral', ['dumbbell-lateral-raise', 'AH'], ['machine-lateral-raise', 'A'], ['cable-lateral-raise', 'A'], ['dumbbell-seated-lateral-raise', 'AH']),
-    ...lista('atras', ['reverse-pec-deck-fly', 'A'], ['cable-face-pull', 'A'], ['cable-high-reverse-fly', 'A'], ['prone-y-t-w-raise', 'AHN'], ['dumbbell-reverse-fly', 'AH']),
+    ...lista('atras', ['reverse-pec-deck-fly', 'A'], ['cable-face-pull', 'A'], ['cable-high-reverse-fly', 'A'], ['prone-y-t-w-raise', 'AHBN'], ['dumbbell-reverse-fly', 'AH']),
   ],
   triceps: lista('esticar', ['cable-triceps-pushdown', 'A'], ['cable-rope-triceps-pushdown', 'A'], ['machine-triceps-extension', 'A'], ['cable-overhead-triceps-extension', 'A'],
     ['dumbbell-overhead-triceps-extension', 'AH'], ['dumbbell-triceps-kickback', 'AH'], ['machine-triceps-dip', 'A'], ['assisted-triceps-dip', 'A'],
-    ['cable-single-arm-triceps-pushdown', 'A'], ['dumbbell-lying-triceps-extension', 'AH'], ['barbell-lying-triceps-extension', 'A'], ['bench-dip', 'AHN'], ['diamond-push-up', 'AHN']),
+    ['cable-single-arm-triceps-pushdown', 'A'], ['dumbbell-lying-triceps-extension', 'AH'], ['barbell-lying-triceps-extension', 'A'], ['incline-close-grip-push-up', 'AHBN'], ['bench-dip', 'AHBN'], ['diamond-push-up', 'AHBN']),
   biceps: lista('dobrar', ['dumbbell-curl', 'AH'], ['dumbbell-hammer-curl', 'AH'], ['machine-preacher-curl', 'A'], ['cable-single-arm-curl', 'A'], ['cable-hammer-curl', 'A'],
-    ['cable-curl', 'A'], ['cable-preacher-curl', 'A'], ['dumbbell-concentration-curl', 'AH'], ['dumbbell-incline-curl', 'A'], ['ez-bar-curl', 'A'], ['barbell-curl', 'A']),
+    ['cable-curl', 'A'], ['cable-preacher-curl', 'A'], ['dumbbell-concentration-curl', 'AH'], ['dumbbell-incline-curl', 'A'], ['ez-bar-curl', 'A'], ['barbell-curl', 'A'], ['leg-resisted-concentration-curl', 'AHBN']),
   abdomen: [
-    ...lista('firmar', ['kneeling-plank', 'AHN'], ['dead-bug', 'AHN'], ['bird-dog', 'AHN'], ['plank', 'AHN'], ['cable-pallof-press', 'A'], ['side-plank', 'AHN']),
-    ...lista('dobrar', ['machine-crunch', 'A'], ['cable-kneeling-crunch', 'A'], ['captains-chair-knee-raise', 'A'], ['lying-leg-raise', 'AHN'], ['hanging-knee-raise', 'A']),
+    ...lista('firmar', ['kneeling-plank', 'AHBN'], ['dead-bug', 'AHBN'], ['bird-dog', 'AHBN'], ['plank', 'AHBN'], ['cable-pallof-press', 'A'], ['kneeling-side-plank', 'AHBN'], ['side-plank', 'AHBN'], ['hollow-body-hold', 'AHBN']),
+    ...lista('dobrar', ['machine-crunch', 'A'], ['cable-kneeling-crunch', 'A'], ['captains-chair-knee-raise', 'A'], ['mcgill-curl-up', 'AHBN'], ['reverse-crunch', 'AHBN'], ['lying-leg-raise', 'AHBN'], ['hanging-knee-raise', 'AB']),
   ],
 };
+
+/** Pedem uma barra baixa ou uma fita, que nem todo mundo tem: só entram quando a pessoa escolhe. */
+export const SO_ESCOLHENDO = ['bent-knee-inverted-row', 'inverted-row', 'suspension-row'];
 
 export const NOME_GRUPO = {
   quad: 'Frente da coxa', post: 'Atrás da coxa', gluteo: 'Glúteo', adutor: 'Parte de dentro da coxa', pant: 'Panturrilha', peito: 'Peito', costas: 'Costas',
@@ -80,33 +83,36 @@ export const AJUDAM = {
 export const VETOS = {
   joelho: ['dumbbell-goblet-squat', 'leg-extension', 'bodyweight-sumo-squat', 'reverse-lunge', 'smith-machine-squat', 'hack-squat', 'pendulum-squat', 'dumbbell-sumo-squat',
     'smith-machine-sumo-squat', 'barbell-back-squat', 'split-squat', 'dumbbell-split-squat', 'dumbbell-forward-lunge', 'step-up', 'dumbbell-step-up', 'bulgarian-split-squat',
-    'dumbbell-bulgarian-split-squat', 'single-leg-extension'],
+    'dumbbell-bulgarian-split-squat', 'single-leg-extension', 'lateral-lunge', 'pistol-squat'],
   lombar: ['dumbbell-stiff-leg-deadlift', 'dumbbell-bent-over-row', 'floor-back-extension', 'back-extension', 'dumbbell-goblet-squat', 'dumbbell-triceps-kickback',
     'smith-machine-squat', 'smith-machine-standing-calf-raise', 'machine-crunch', 'cable-kneeling-crunch', 'dumbbell-romanian-deadlift', 'barbell-romanian-deadlift', 'cable-pull-through', 'dumbbell-sumo-squat',
-    'smith-machine-sumo-squat', 'barbell-back-squat', 'barbell-hip-thrust', 'barbell-bent-over-row', 'dumbbell-reverse-fly', 'machine-standing-calf-raise', 'lying-leg-raise', 'hanging-knee-raise'],
+    'smith-machine-sumo-squat', 'barbell-back-squat', 'barbell-hip-thrust', 'barbell-bent-over-row', 'dumbbell-reverse-fly', 'machine-standing-calf-raise', 'lying-leg-raise', 'hanging-knee-raise',
+    'reverse-crunch', 'hollow-body-hold', 'captains-chair-knee-raise'],
   ombro: ['machine-shoulder-press', 'dumbbell-seated-shoulder-press', 'smith-machine-seated-shoulder-press', 'dumbbell-lateral-raise', 'machine-lateral-raise', 'cable-lateral-raise',
     'dumbbell-bench-press', 'smith-machine-bench-press', 'dumbbell-incline-bench-press', 'smith-machine-incline-bench-press', 'assisted-chest-dip',
     'pec-deck-fly', 'cable-standing-chest-fly', 'dumbbell-overhead-triceps-extension', 'cable-overhead-triceps-extension', 'machine-triceps-dip', 'assisted-triceps-dip',
     'assisted-pull-up', 'machine-pullover', 'incline-push-up', 'kneeling-push-up', 'push-up', 'barbell-bench-press', 'barbell-incline-bench-press',
     'cable-high-to-low-fly', 'cable-low-to-high-fly', 'dumbbell-fly', 'dumbbell-incline-fly', 'dumbbell-floor-fly', 'pull-up', 'chin-up', 'dumbbell-arnold-press',
-    'dumbbell-seated-lateral-raise', 'bench-dip', 'diamond-push-up', 'hanging-knee-raise', 'side-plank', 'barbell-back-squat', 'dumbbell-incline-curl'],
+    'dumbbell-seated-lateral-raise', 'bench-dip', 'diamond-push-up', 'hanging-knee-raise', 'side-plank', 'barbell-back-squat', 'dumbbell-incline-curl',
+    'decline-push-up', 'archer-push-up', 'pike-push-up', 'incline-close-grip-push-up', 'kneeling-side-plank', 'active-hang', 'scapular-pull-up', 'negative-pull-up'],
 };
 
 // Continuam permitidos, com um aviso na tela.
 const MEIO_CAMINHO = 'Por causa do joelho, desça só até a metade. Se doer, pare.';
 const SEM_DESGRUDAR = 'Por causa da lombar, não deixe o quadril desgrudar do encosto.';
 export const CUIDADOS = {
-  joelho: { 'leg-press': MEIO_CAMINHO, 'wide-stance-leg-press': MEIO_CAMINHO, 'single-leg-press': MEIO_CAMINHO, 'sit-to-stand': 'Por causa do joelho, use um assento mais alto. Se doer, pare.' },
+  joelho: { 'leg-press': MEIO_CAMINHO, 'wide-stance-leg-press': MEIO_CAMINHO, 'single-leg-press': MEIO_CAMINHO, 'wall-sit': MEIO_CAMINHO, 'sit-to-stand': 'Por causa do joelho, use um assento mais alto. Se doer, pare.' },
   lombar: { 'leg-press': SEM_DESGRUDAR, 'single-leg-press': SEM_DESGRUDAR, 'wide-stance-leg-press': SEM_DESGRUDAR },
 };
 export const cuidados = (incomodos, id) => incomodos.map((i) => CUIDADOS[i]?.[id]).filter(Boolean);
 
-// Do mais fácil para o mais difícil.
+// Do mais fácil para o mais difícil. Degrau novo entra sempre no fim: o que fica guardado é a posição da pessoa na lista.
 export const ESCADAS = {
-  flexao: ['wall-push-up', 'incline-push-up', 'kneeling-push-up', 'push-up'],
-  agachamento: ['sit-to-stand', 'bodyweight-sumo-squat', 'reverse-lunge'],
-  quadril: ['bodyweight-hip-thrust', 'single-leg-glute-bridge'],
-  prancha: ['kneeling-plank', 'plank'],
+  flexao: ['wall-push-up', 'incline-push-up', 'kneeling-push-up', 'push-up', 'decline-push-up', 'archer-push-up'],
+  agachamento: ['sit-to-stand', 'bodyweight-sumo-squat', 'reverse-lunge', 'bulgarian-split-squat', 'pistol-squat'],
+  quadril: ['bodyweight-hip-thrust', 'single-leg-glute-bridge', 'single-leg-hip-thrust'],
+  prancha: ['kneeling-plank', 'plank', 'hollow-body-hold'],
+  puxar: ['active-hang', 'scapular-pull-up', 'negative-pull-up', 'chin-up', 'pull-up'],
 };
 
 const fixo = (grupo, id) => ({ grupo, id });
@@ -115,6 +121,7 @@ const FLEXAO = escada('peito', 'flexao');
 const AGACHAMENTO = escada('quad', 'agachamento');
 const QUADRIL = escada('gluteo', 'quadril');
 const PRANCHA = escada('abdomen', 'prancha');
+const PUXAR = escada('costas', 'puxar');
 
 // Os dias de treino. Cada dia tem um código; a letra que a pessoa vê (A, B, C...) é a posição dele na semana.
 //   A, B ........ corpo todo, para 2 dias
@@ -166,6 +173,29 @@ export const PLANOS = {
     T1: [AGACHAMENTO, FLEXAO, QUADRIL, fixo('costas', 'prone-y-t-w-raise'), fixo('pant', 'bodyweight-standing-calf-raise'), PRANCHA],
     T2: [fixo('quad', 'split-squat'), FLEXAO, fixo('post', 'feet-elevated-glute-bridge'), fixo('costas', 'floor-back-extension'), fixo('gluteo', 'side-lying-hip-abduction'), fixo('abdomen', 'dead-bug')],
     T3: [AGACHAMENTO, FLEXAO, fixo('gluteo', 'glute-bridge'), fixo('costas', 'prone-y-t-w-raise'), fixo('pant', 'single-leg-calf-raise'), fixo('abdomen', 'bird-dog')],
+    S1: [FLEXAO, fixo('costas', 'prone-y-t-w-raise'), fixo('triceps', 'incline-close-grip-push-up'), fixo('biceps', 'leg-resisted-concentration-curl'), fixo('pant', 'bodyweight-standing-calf-raise'), PRANCHA],
+    I1: [AGACHAMENTO, QUADRIL, fixo('quad', 'step-up'), fixo('gluteo', 'side-lying-hip-abduction'), fixo('adutor', 'side-lying-hip-adduction')],
+    S2: [fixo('costas', 'prone-y-t-w-raise'), FLEXAO, fixo('costas', 'floor-back-extension'), fixo('triceps', 'incline-close-grip-push-up'), fixo('biceps', 'leg-resisted-concentration-curl'), fixo('pant', 'single-leg-calf-raise'), fixo('abdomen', 'kneeling-side-plank')],
+    I2: [fixo('quad', 'split-squat'), fixo('post', 'feet-elevated-glute-bridge'), fixo('gluteo', 'donkey-kick'), fixo('pant', 'bodyweight-standing-calf-raise'), fixo('abdomen', 'bird-dog')],
+  },
+  // Com a barra, as costas puxam o peso do corpo em pelo menos 2 dias. Sem ela, só sobram os exercícios de chão.
+  // Não há E1: sem pesos, um dia só de empurrar ficaria quase vazio.
+  B: {
+    A: [AGACHAMENTO, PUXAR, FLEXAO, QUADRIL, fixo('pant', 'bodyweight-standing-calf-raise'), PRANCHA],
+    B: [PUXAR, FLEXAO, fixo('quad', 'split-squat'), fixo('post', 'feet-elevated-glute-bridge'), fixo('biceps', 'leg-resisted-concentration-curl'), fixo('abdomen', 'dead-bug')],
+    T1: [AGACHAMENTO, PUXAR, FLEXAO, QUADRIL, fixo('pant', 'bodyweight-standing-calf-raise'), PRANCHA],
+    T2: [fixo('quad', 'split-squat'), fixo('costas', 'prone-y-t-w-raise'), FLEXAO, fixo('post', 'feet-elevated-glute-bridge'), fixo('gluteo', 'side-lying-hip-abduction'), fixo('biceps', 'leg-resisted-concentration-curl'), fixo('abdomen', 'dead-bug')],
+    T3: [PUXAR, AGACHAMENTO, FLEXAO, fixo('gluteo', 'glute-bridge'), fixo('triceps', 'incline-close-grip-push-up'), fixo('pant', 'single-leg-calf-raise'), fixo('abdomen', 'bird-dog')],
+    E3: [FLEXAO, AGACHAMENTO, fixo('ombro', 'prone-y-t-w-raise'), fixo('triceps', 'incline-close-grip-push-up'), PRANCHA, fixo('abdomen', 'mcgill-curl-up')],
+    P3: [PUXAR, fixo('costas', 'prone-y-t-w-raise'), fixo('post', 'feet-elevated-glute-bridge'), fixo('biceps', 'leg-resisted-concentration-curl'), fixo('pant', 'single-leg-calf-raise'), fixo('abdomen', 'dead-bug')],
+    L3: [fixo('quad', 'split-squat'), QUADRIL, PUXAR, FLEXAO, fixo('pant', 'bodyweight-standing-calf-raise'), fixo('abdomen', 'bird-dog')],
+    S1: [PUXAR, FLEXAO, fixo('costas', 'prone-y-t-w-raise'), fixo('triceps', 'incline-close-grip-push-up'), fixo('biceps', 'leg-resisted-concentration-curl'), fixo('pant', 'bodyweight-standing-calf-raise'), PRANCHA],
+    I1: [AGACHAMENTO, QUADRIL, fixo('quad', 'step-up'), fixo('gluteo', 'side-lying-hip-abduction'), fixo('adutor', 'side-lying-hip-adduction')],
+    S2: [PUXAR, FLEXAO, fixo('triceps', 'incline-close-grip-push-up'), fixo('biceps', 'leg-resisted-concentration-curl'), fixo('pant', 'single-leg-calf-raise'), fixo('abdomen', 'kneeling-side-plank')],
+    I2: [fixo('quad', 'split-squat'), fixo('post', 'feet-elevated-glute-bridge'), fixo('gluteo', 'donkey-kick'), fixo('pant', 'bodyweight-standing-calf-raise'), fixo('abdomen', 'bird-dog')],
+    M: [AGACHAMENTO, PUXAR, FLEXAO, fixo('post', 'feet-elevated-glute-bridge'), fixo('gluteo', 'side-lying-hip-abduction'), fixo('abdomen', 'mcgill-curl-up')],
+    P1: [PUXAR, fixo('ombro', 'prone-y-t-w-raise'), fixo('biceps', 'leg-resisted-concentration-curl'), fixo('pant', 'single-leg-calf-raise'), fixo('abdomen', 'dead-bug'), fixo('abdomen', 'mcgill-curl-up')],
+    G1: [QUADRIL, fixo('quad', 'lateral-lunge'), fixo('gluteo', 'standing-hip-abduction'), fixo('adutor', 'side-lying-hip-adduction'), fixo('abdomen', 'mcgill-curl-up')],
   },
 };
 
@@ -208,21 +238,25 @@ export const EXTRAS = {
   gluteo: {
     A: ['machine-hip-thrust', 'machine-hip-abduction', 'machine-glute-kickback', 'cable-hip-abduction', 'cable-glute-kickback', 'dumbbell-hip-thrust', 'glute-bridge', 'side-lying-hip-abduction'],
     H: ['dumbbell-hip-thrust', 'side-lying-hip-abduction', 'dumbbell-glute-bridge', 'standing-hip-abduction', 'feet-elevated-glute-bridge', 'glute-bridge'],
-    N: ['glute-bridge', 'side-lying-hip-abduction', 'feet-elevated-glute-bridge', 'standing-hip-abduction', 'single-leg-hip-thrust'],
+    B: ['glute-bridge', 'side-lying-hip-abduction', 'donkey-kick', 'feet-elevated-glute-bridge', 'standing-hip-abduction'],
+    N: ['glute-bridge', 'side-lying-hip-abduction', 'feet-elevated-glute-bridge', 'standing-hip-abduction', 'donkey-kick'],
   },
   quad: {
     A: ['leg-extension', 'single-leg-press', 'leg-press', 'hack-squat', 'single-leg-extension', 'sit-to-stand'],
     H: ['dumbbell-sumo-squat', 'dumbbell-split-squat', 'dumbbell-goblet-squat', 'dumbbell-step-up', 'dumbbell-forward-lunge', 'bodyweight-sumo-squat', 'sit-to-stand'],
-    N: ['split-squat', 'step-up', 'bodyweight-sumo-squat', 'sit-to-stand'],
+    B: ['split-squat', 'step-up', 'wall-sit', 'lateral-lunge', 'bodyweight-sumo-squat', 'sit-to-stand'],
+    N: ['split-squat', 'step-up', 'wall-sit', 'lateral-lunge', 'bodyweight-sumo-squat', 'sit-to-stand'],
   },
   post: {
     A: ['lying-leg-curl', 'seated-leg-curl', 'dumbbell-romanian-deadlift', 'kneeling-leg-curl', 'feet-elevated-glute-bridge', 'sliding-leg-curl'],
     H: ['dumbbell-romanian-deadlift', 'sliding-leg-curl', 'dumbbell-stiff-leg-deadlift', 'feet-elevated-glute-bridge'],
+    B: ['feet-elevated-glute-bridge', 'sliding-leg-curl'],
     N: ['feet-elevated-glute-bridge', 'sliding-leg-curl'],
   },
   costas: {
     A: ['neutral-grip-lat-pulldown', 'machine-seated-row', 'lat-pulldown', 'cable-seated-row', 'machine-high-row', 'machine-seated-close-grip-row', 'machine-lat-pulldown', 'dumbbell-single-arm-row'],
     H: ['dumbbell-bent-over-row', 'dumbbell-single-arm-row', 'prone-y-t-w-raise', 'floor-back-extension'],
+    B: ['prone-y-t-w-raise', 'floor-back-extension', 'scapular-pull-up'],
   },
   peito: {
     A: ['dumbbell-incline-bench-press', 'cable-standing-chest-fly', 'machine-decline-chest-press', 'pec-deck-fly', 'dumbbell-bench-press', 'machine-chest-press', 'cable-low-to-high-fly', 'wall-push-up'],
@@ -243,8 +277,9 @@ export const EXTRAS = {
   abdomen: {
     A: ['machine-crunch', 'cable-pallof-press', 'bird-dog', 'captains-chair-knee-raise', 'side-plank', 'dead-bug', 'kneeling-plank'],
     H: ['lying-leg-raise', 'bird-dog', 'side-plank', 'dead-bug', 'kneeling-plank'],
-    N: ['lying-leg-raise', 'side-plank', 'bird-dog', 'dead-bug', 'kneeling-plank'],
+    B: ['reverse-crunch', 'kneeling-side-plank', 'mcgill-curl-up', 'bird-dog', 'dead-bug', 'lying-leg-raise', 'kneeling-plank'],
+    N: ['lying-leg-raise', 'side-plank', 'bird-dog', 'dead-bug', 'mcgill-curl-up', 'reverse-crunch', 'kneeling-side-plank', 'kneeling-plank'],
   },
 };
-/** Sem peso nem aparelho não há exercício suficiente para dar destaque a costas, peito, ombro e braço. */
+/** Só com o peso do corpo não há exercício suficiente para dar destaque a peito, ombro e braço. Costas, só com uma barra. */
 export const focosDoLocal = (local) => Object.keys(FOCOS).filter((f) => FOCOS[f].grupos.every((g) => EXTRAS[g][local]));

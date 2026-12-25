@@ -2,6 +2,7 @@
 // tipo: 'peso' (anota quilos), 'corpo' (só repetições), 'tempo' (segundos)
 // ajuda: true quando o peso facilita em vez de dificultar
 // lado: true quando as repetições valem para cada lado
+// faixa: onde a meta começa e onde termina, quando não é a de sempre (veja o fim do arquivo)
 // Textos adaptados do Open Exercises Dataset, de Laurent Wu (CC BY 4.0).
 
 const f = (tipo, nome, achar, ajuste, passos, erros, sentir, lado = false) => ({ tipo, nome, achar, ajuste, passos, erros, sentir, lado });
@@ -22,7 +23,7 @@ export const FICHAS = {
     ['Deixar os joelhos caírem para dentro.', 'Inclinar o tronco demais.'], 'Coxas, parte de dentro da coxa e glúteos.'),
   'sit-to-stand': f('corpo', 'Sentar e levantar', 'Uma cadeira firme, encostada na parede para não escorregar.',
     'Quanto mais alta a cadeira, mais fácil.',
-    ['Sente na metade da frente da cadeira, com os pés atrás dos joelhos.', 'Cruze os braços no peito.', 'Incline o tronco à frente e levante até ficar em pé.', 'Sente de novo devagar, sem se jogar.'],
+    ['Sente na metade da frente da cadeira, com os pés embaixo dos joelhos ou um pouco mais para trás.', 'Cruze os braços no peito.', 'Incline o tronco à frente e levante até ficar em pé.', 'Sente de novo devagar, sem se jogar.'],
     ['Cair sentado em vez de descer com controle.', 'Empurrar as coxas com as mãos.'], 'Coxas e glúteos.'),
   'leg-extension': f('peso', 'Cadeira extensora', 'Cadeira com um rolo acolchoado na frente das canelas.',
     'O joelho deve ficar na direção do eixo do aparelho, e o rolo, logo acima do pé.',
@@ -581,11 +582,11 @@ export const FICHAS = {
     ['Segure a barra com as mãos um pouco mais abertas que os ombros.', 'Puxe a barra na direção do umbigo.', 'Junte as escápulas por 1 segundo.', 'Desça devagar, sem mexer o tronco.'],
     ['Arredondar as costas.', 'Levantar o tronco para ajudar.'], 'Meio das costas.'),
   'chin-up': f('corpo', 'Barra fixa com as palmas para você', 'Uma barra alta e firme.',
-    'Mãos na largura dos ombros. É difícil: se ainda não sobe, use o gráviton ou a puxada.',
+    'Mãos na largura dos ombros. É difícil: se ainda não sobe, treine antes a descida lenta na barra. Na academia, o gráviton e a puxada também ajudam.',
     ['Pendure-se com os braços esticados.', 'Puxe até o queixo passar da barra.', 'Desça devagar até esticar os braços.'],
     ['Balançar as pernas.', 'Soltar o corpo de uma vez na descida.'], 'Costas e frente do braço.'),
   'pull-up': f('corpo', 'Barra fixa com as palmas para a frente', 'Uma barra alta e firme.',
-    'Mãos mais abertas que os ombros. É difícil: se ainda não sobe, use o gráviton ou a puxada.',
+    'Mãos mais abertas que os ombros. É difícil: se ainda não sobe, treine antes a descida lenta na barra. Na academia, o gráviton e a puxada também ajudam.',
     ['Pendure-se com os braços esticados.', 'Puxe os cotovelos para baixo até o queixo passar da barra.', 'Desça devagar até esticar os braços.'],
     ['Balançar as pernas.', 'Fazer só metade do caminho.'], 'Costas.'),
   'dumbbell-shrug': f('peso', 'Encolher os ombros com halteres', 'Dois halteres.',
@@ -669,10 +670,97 @@ export const FICHAS = {
     ['Aperte a lombar contra o chão.', 'Suba as pernas juntas até apontarem para o teto.', 'Desça devagar, só até onde a lombar continuar no chão.'],
     ['Deixar a lombar desgrudar do chão.', 'Descer rápido.'], 'Barriga e frente do quadril.'),
   'hanging-knee-raise': f('corpo', 'Subir os joelhos, pendurado', 'Uma barra alta e firme.',
-    'Mãos na largura dos ombros. Se a mão cansar antes da barriga, use a cadeira romana.',
+    'Mãos na largura dos ombros. Se a mão cansar antes da barriga, descanse mais ou, na academia, use a cadeira romana.',
     ['Pendure-se com os braços esticados.', 'Suba os joelhos na direção do peito.', 'Desça devagar, sem balançar.'],
     ['Pegar embalo.', 'Soltar as pernas de uma vez.'], 'Barriga e frente do quadril.'),
+
+  // ---------- Calistenia: empurrar ----------
+  'decline-push-up': f('corpo', 'Flexão com os pés no apoio', 'Um banco na academia. Em casa, um sofá ou uma cadeira firme, encostada na parede.',
+    'Quanto mais alto o apoio dos pés, mais difícil. Comece com um baixo.',
+    ['Ponha as mãos no chão, um pouco mais abertas que os ombros, e suba os pés no apoio.', 'Deixe o corpo reto, da cabeça aos pés.', 'Desça o peito até perto do chão.', 'Empurre de volta.'],
+    ['Deixar a barriga cair.', 'Descer só a cabeça.'], 'Peito, ombro e atrás do braço.'),
+  'archer-push-up': f('corpo', 'Flexão para um lado só', 'Não precisa de aparelho.',
+    'Mãos bem mais abertas que na flexão comum.',
+    ['Fique na posição de flexão, com o corpo reto.', 'Desça o peito na direção de uma das mãos, dobrando só esse braço.', 'Deixe o outro braço esticado, ajudando pouco.', 'Empurre de volta. Termine um lado e depois troque.'],
+    ['Girar o quadril.', 'Descer sem controle.'], 'Peito e atrás do braço do lado que dobra.', true),
+  'pike-push-up': f('corpo', 'Flexão com o quadril no alto', 'Não precisa de aparelho. Use um piso que não escorregue.',
+    'Mãos na largura dos ombros. Quanto mais perto delas ficarem os pés, mais difícil.',
+    ['Comece na posição de flexão e suba o quadril, formando um V de cabeça para baixo.', 'Dobre os cotovelos e leve a cabeça até perto do chão, um pouco à frente das mãos.', 'Empurre até esticar os braços, sem baixar o quadril.'],
+    ['Bater a cabeça no chão.', 'Baixar o quadril e fazer uma flexão comum.'], 'Ombros e atrás do braço.'),
+  'incline-close-grip-push-up': f('corpo', 'Flexão fechada com as mãos no apoio', 'Banco na academia. Em casa, sofá ou mesa firme encostada na parede.',
+    'Mãos na largura dos ombros. Quanto mais alto o apoio, mais fácil. Dá para começar com as mãos na parede.',
+    ['Apoie as mãos na borda e deixe o corpo reto.', 'Desça com os cotovelos perto do corpo.', 'Pare com o peito perto do apoio.', 'Empurre até esticar os braços.'],
+    ['Abrir os cotovelos para os lados.', 'Usar um apoio que escorrega.'], 'Atrás do braço e peito.'),
+
+  // ---------- Calistenia: pernas e glúteo ----------
+  'pistol-squat': f('corpo', 'Agachamento em uma perna só', 'Não precisa de aparelho. Fique perto de uma parede para se apoiar.',
+    'É muito difícil. Para aprender, sente numa cadeira firme usando uma perna só e levante.',
+    ['Fique em pé numa perna, com a outra à frente, fora do chão, e os braços esticados para a frente.', 'Desça devagar, sem tirar o calcanhar do chão.', 'Vá só até onde conseguir controlar.', 'Suba empurrando com o pé inteiro. Termine um lado e depois troque.'],
+    ['Deixar o joelho cair para dentro.', 'Tirar o calcanhar do chão.'], 'Glúteo e coxa da perna de apoio.', true),
+  'lateral-lunge': f('corpo', 'Passo para o lado', 'Não precisa de aparelho.',
+    'Comece em pé, com os pés na largura do quadril.',
+    ['Dê um passo largo para o lado.', 'Dobre só o joelho dessa perna e leve o quadril para trás.', 'Deixe a outra perna esticada, com o pé no chão.', 'Empurre o chão e volte. Termine um lado e depois troque.'],
+    ['Deixar o joelho cair para dentro.', 'Curvar as costas para a frente.'], 'Coxa, parte de dentro da coxa e glúteo.', true),
+  'wall-sit': f('tempo', 'Sentar na parede', 'Uma parede lisa e um piso que não escorregue.',
+    'Os joelhos ficam em cima dos pés. Quanto mais alto você parar, mais fácil.',
+    ['Encoste as costas na parede e leve os pés um passo à frente.', 'Escorregue até as coxas ficarem quase na horizontal.', 'Fique parado até o tempo acabar, respirando normalmente.', 'Suba empurrando o chão.'],
+    ['Apoiar as mãos nas coxas.', 'Prender a respiração.'], 'Frente da coxa.'),
+  'donkey-kick': f('corpo', 'Coice no chão', 'Um colchonete ou tapete para os joelhos.',
+    'Mãos embaixo dos ombros e joelhos embaixo do quadril.',
+    ['Apoie as mãos e os joelhos no chão, com as costas retas.', 'Suba uma perna para trás, com o joelho dobrado, até a coxa ficar na linha das costas.', 'Aperte o glúteo por 1 segundo.', 'Desça devagar. Termine um lado e depois troque.'],
+    ['Empinar a lombar para subir mais.', 'Girar o quadril para o lado.'], 'Glúteo.', true),
+
+  // ---------- Calistenia: puxar ----------
+  'active-hang': f('tempo', 'Pendurar na barra', 'Uma barra fixa firme. Em casa, confira antes se ela está bem presa e aguenta o seu peso.',
+    'Mãos um pouco mais abertas que os ombros. Se for difícil, deixe os pés tocando o chão ou uma cadeira firme.',
+    ['Segure a barra com os pés ainda no chão.', 'Puxe os ombros para baixo, para longe das orelhas.', 'Tire os pés do chão e fique parado até o tempo acabar.', 'Volte os pés ao chão com controle.'],
+    ['Deixar os ombros subirem até as orelhas.', 'Pular para pegar a barra ou se soltar de repente.'], 'Costas, braços e mãos.'),
+  'scapular-pull-up': f('corpo', 'Puxada curta com os braços esticados', 'Uma barra fixa firme, que aguente o seu peso.',
+    'O movimento é pequeno: o corpo sobe só alguns centímetros.',
+    ['Pendure-se com os braços esticados.', 'Sem dobrar os cotovelos, puxe os ombros para baixo e junte as escápulas (os ossos das costas, perto dos ombros).', 'Segure 1 segundo.', 'Solte devagar.'],
+    ['Dobrar os cotovelos.', 'Balançar o corpo.'], 'Costas.'),
+  'negative-pull-up': f('corpo', 'Descida lenta na barra', 'Uma barra fixa firme, que aguente o seu peso, e uma cadeira firme embaixo dela.',
+    'A cadeira leva você até em cima. Aqui, só a descida conta.',
+    ['Suba na cadeira e segure a barra com as palmas para a frente.', 'Comece com o queixo acima da barra e tire os pés da cadeira.', 'Desça contando até 5, até esticar os braços.', 'Volte para a cadeira e repita.'],
+    ['Cair de uma vez no meio do caminho.', 'Pular para chegar em cima.'], 'Costas e frente do braço.'),
+  'bent-knee-inverted-row': f('corpo', 'Remada embaixo da barra, joelhos dobrados', 'Uma barra firme e presa, na altura da cintura. Pode ser a barra guiada (Smith) da academia ou uma barra baixa de praça.',
+    'Quanto mais alta a barra, mais fácil. Não improvise com mesa nem cabo de vassoura: podem virar ou quebrar.',
+    ['Fique embaixo da barra, com os pés no chão e os joelhos dobrados.', 'Segure com os braços esticados e o quadril no alto.', 'Puxe o peito até perto da barra.', 'Desça devagar.'],
+    ['Deixar o quadril cair.', 'Puxar com o pescoço para a frente.'], 'Meio das costas e frente do braço.'),
+  'suspension-row': f('corpo', 'Remada na fita', 'Uma fita de treino com duas alças, presa num ponto firme que aguente o seu peso.',
+    'Quanto mais em pé, mais fácil. Se prender na porta, use a peça própria da fita e tranque a porta.',
+    ['Segure as alças e incline o corpo para trás, com os braços esticados.', 'Deixe o corpo reto, da cabeça aos pés.', 'Puxe até as mãos chegarem ao lado do peito.', 'Volte devagar.'],
+    ['Deixar o quadril cair.', 'Subir os ombros até as orelhas.'], 'Meio das costas e frente do braço.'),
+  'leg-resisted-concentration-curl': f('corpo', 'Rosca com o peso da perna', 'Uma cadeira firme.',
+    'A sua perna é o peso. Quanto mais ela empurrar para baixo, mais difícil.',
+    ['Sente, incline o tronco para a frente e apoie o cotovelo na parte de dentro da coxa.', 'Com a mão desse braço, segure a outra perna por baixo, perto do joelho.', 'Dobre o braço e levante a perna.', 'Desça devagar, com a perna fazendo força para baixo. Termine um lado e depois troque.'],
+    ['Levantar a perna sozinha, sem o braço trabalhar.', 'Jogar o tronco para trás.'], 'Frente do braço.', true),
+
+  // ---------- Calistenia: abdômen ----------
+  'hollow-body-hold': f('tempo', 'Canoa', 'Um colchonete ou tapete.',
+    'Quanto mais altos os braços e as pernas, mais fácil. Dobrar os joelhos também ajuda.',
+    ['Deite de costas, com os braços esticados para trás.', 'Aperte a lombar contra o chão.', 'Suba os ombros, os braços e as pernas, formando uma canoa.', 'Fique parado e continue respirando.'],
+    ['Deixar a lombar desgrudar do chão.', 'Prender a respiração.'], 'Barriga.'),
+  'kneeling-side-plank': f('tempo', 'Prancha de lado com os joelhos no chão', 'Um colchonete ou tapete.',
+    'Mão embaixo do ombro, com o braço esticado. Se o punho incomodar, apoie o antebraço.',
+    ['Deite de lado, com os joelhos dobrados, um em cima do outro.', 'Apoie a mão e suba o quadril até formar uma linha dos joelhos à cabeça.', 'Fique parado e respire normalmente.', 'Troque de lado.'],
+    ['Deixar o quadril cair.', 'Prender a respiração.'], 'Lateral da barriga.', true),
+  'mcgill-curl-up': f('corpo', 'Abdominal curto, uma perna dobrada', 'Um colchonete ou tapete.',
+    'Deite de costas, com uma perna dobrada e a outra esticada. Deixe as mãos embaixo da lombar, para ela não se mexer.',
+    ['Aperte a barriga.', 'Tire a cabeça e os ombros do chão, só alguns centímetros.', 'Segure 2 segundos.', 'Desça devagar. Na série seguinte, troque a perna.'],
+    ['Puxar o queixo para o peito.', 'Subir o máximo possível: pouco já basta.'], 'Barriga.'),
+  'reverse-crunch': f('corpo', 'Abdominal subindo o quadril', 'Um colchonete ou tapete.',
+    'Deite de costas, com as mãos ao lado do corpo, as pernas no ar e os joelhos dobrados.',
+    ['Aperte a barriga.', 'Traga os joelhos na direção do peito até o quadril sair do chão.', 'Desça devagar, até o quadril encostar de novo.'],
+    ['Pegar embalo com as pernas.', 'Empurrar o chão com o pescoço.'], 'Barriga.'),
 };
+
+// Quem está começando não faz 8 repetições destes. [início, meta para a versão seguinte], em repetições ou segundos.
+const FAIXAS = {
+  'negative-pull-up': [3, 6], 'chin-up': [3, 8], 'pull-up': [3, 8], 'pistol-squat': [4, 10], 'archer-push-up': [5, 12], 'pike-push-up': [5, 12],
+  'active-hang': [10, 30], 'hollow-body-hold': [10, 30],
+};
+for (const [id, [inicio, teto]] of Object.entries(FAIXAS)) FICHAS[id].faixa = { inicio, teto };
 
 // No gráviton, mais peso no pino significa mais ajuda.
 for (const id of ['assisted-chest-dip', 'assisted-triceps-dip', 'assisted-pull-up']) FICHAS[id].ajuda = true;

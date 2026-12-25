@@ -2,6 +2,7 @@ import { diaDaSemana } from './regras/agenda.js';
 import { FOCOS, NOME_GRUPO } from './regras/catalogo.js';
 import { diasEntre, paraDate } from './regras/datas.js';
 import { PARTES, VISTAS, apareceEm, vistasDoFoco } from './regras/fotos.js';
+import { formatarCodigo } from './regras/grupo.js';
 import { segundosDeDescanso } from './regras/sessao.js';
 
 const SEGUNDOS_POR_SERIE = 40;
@@ -59,8 +60,21 @@ export function dicaDoDia(item, progresso, retorno) {
   }
   if (dica === 'devagar') return item.tipo === 'tempo' ? 'Você já domina este. Capriche na posição e respire devagar.' : 'Você já domina este. Agora desça contando até 3.';
   if (item.tipo === 'tempo') return 'Fique parado na posição e continue respirando.';
-  return dica === 'inicio' ? 'Faça sem pressa. Se não chegar ao número, tudo bem: anote quantas fez.' : 'Sem pressa: suba e desça com controle.';
+  if (dica === 'inicio') return 'Faça sem pressa. Se não chegar ao número, tudo bem: anote quantas fez.';
+  if (retorno) return 'Faz um tempo que você não treina. Hoje faça com calma e pare quando começar a pesar.';
+  // Com carga leve, o músculo só cresce bem quando a série chega perto do cansaço (docs/estudos.md, calistenia).
+  return 'Chegou ao número e ainda sobra? Continue até faltarem 1 ou 2 para o seu limite e anote quantas fez.';
 }
+
+const FOLGA = {
+  peso: ['Dava para fazer várias a mais', 'Dava para fazer mais 2 ou 3'],
+  corpo: ['Dava para fazer várias a mais', 'Dava para fazer mais 1, 2 ou 3'],
+  tempo: ['Dava para segurar muito mais', 'Dava para segurar mais um pouco'],
+};
+/** As respostas de "Como foi?". Sem peso, a dica pede para chegar mais perto do limite, e a resposta do meio acompanha. */
+export const sensacoes = (tipo) => [['facil', 'Fácil', FOLGA[tipo][0]], ['medida', 'Na medida', FOLGA[tipo][1]], ['dificil', 'Difícil', 'Quase não terminei']];
+
+export const aquecimentoEm = (local) => `${local === 'A' ? 'Esteira, bicicleta ou caminhada no lugar' : 'Caminhe pela casa ou sem sair do lugar, mexendo os braços'}, num ritmo em que ainda dá para conversar.`;
 
 const CONTA = { musculo: 'somamos 10%, para ganhar músculo', saude: 'não tiramos nem somamos nada' };
 /** O que a meta de comida fez com as calorias, em palavras. Usa o corte de verdade: o piso e o teto podem mudar os 15%. */
@@ -132,6 +146,21 @@ export function tempoEntre(antes, depois) {
   return dias < 14 ? plural(dias, 'dia', 'dias') : `${Math.floor(dias / 7)} semanas`;
 }
 export const dataCurta = (data) => data.split('-').reverse().join('/');
+
+/** "Hoje: você, Ana e Caio." */
+export function quemFoiHoje(lista) {
+  const nomes = lista.filter((p) => p.foiHoje).sort((a, b) => b.eu - a.eu).map((p) => (p.eu ? 'você' : p.apelido));
+  return nomes.length ? `Hoje: ${new Intl.ListFormat('pt-BR').format(nomes)}.` : 'Ninguém foi hoje ainda.';
+}
+export const conviteParaMandar = ({ nome, codigo }, link) => `Entra no meu grupo "${nome}" no Gymling, para a gente ver quem vai mais à academia: ${link}\nJá tem o app? Abra a aba Grupo e use o código ${formatarCodigo(codigo)}`;
+const ERROS_DO_GRUPO = {
+  semInternet: 'Sem internet agora. Suas presenças continuam guardadas aqui e vão para o grupo quando a conexão voltar.',
+  limite: 'O servidor dos grupos chegou ao limite de uso de hoje. Tente de novo amanhã. Suas presenças continuam guardadas aqui.',
+  naoExiste: 'Não achei esse grupo. Confira o convite com quem mandou.',
+  cheio: 'Este grupo já está com o máximo de pessoas.',
+  fora: 'Você não está mais neste grupo. Seus treinos continuam aqui.',
+};
+export const textoDoErro = (tipo) => (Object.hasOwn(ERROS_DO_GRUPO, tipo) ? ERROS_DO_GRUPO[tipo] : 'O grupo não respondeu direito. Tente de novo daqui a pouco.');
 
 const NOME_CURTO = { ...NOME_GRUPO, quad: 'Coxa', post: 'Coxa', adutor: 'Coxa', triceps: 'Tríceps', biceps: 'Bíceps' };
 /** Os músculos de um treino, na ordem em que aparecem. No máximo 4. */

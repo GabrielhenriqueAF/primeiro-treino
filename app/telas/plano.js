@@ -7,14 +7,15 @@ import { agendaVisivel } from '../regras/agenda.js';
 import { hojeLocal } from '../regras/datas.js';
 import { avaliarSeguranca } from '../regras/seguranca.js';
 import { nomeDoTreino, proximoTreino, seriesPorMusculo } from '../regras/plano.js';
-import { planoCompleto } from '../regras/sessao.js';
+import { escadasDoPlano, planoCompleto } from '../regras/sessao.js';
 import { nomeDoFoco, numero, plural, resumoDoDia, resumoDoItem } from '../textos.js';
 import { AvisoDePoucos, Barra, LinhaExercicio, ir } from './comum.js';
 import { CartaoFotos } from './fotos.js';
 import { FolhaLembrete } from './lembrete.js';
 import { Semana } from './semana.js';
 
-const GRUPO_DA_ESCADA = { flexao: 'peito', agachamento: 'quad', quadril: 'gluteo', prancha: 'abdomen' };
+const GRUPO_DA_ESCADA = { flexao: 'peito', agachamento: 'quad', quadril: 'gluteo', prancha: 'abdomen', puxar: 'costas' };
+const NOME_DA_ESCADA = { flexao: 'Flexão', agachamento: 'Agachamento', quadril: 'Quadril', prancha: 'Prancha', puxar: 'Barra fixa' };
 const idsDoGrupo = (g) => [...new Set([...GRUPOS[g].map((x) => x.id), ...Object.keys(ESCADAS).filter((e) => GRUPO_DA_ESCADA[e] === g).flatMap((e) => ESCADAS[e])])];
 const BIBLIOTECA = [...Object.keys(GRUPOS).map((g) => [NOME_GRUPO[g], idsDoGrupo(g)]), ['Aquecimento', ['walking', 'rowing-machine']]];
 
@@ -57,6 +58,17 @@ function CartaoSeries({ perfil, plano }) {
     <ul class="musculos">${linhas.map(([g, s]) => html`<li key=${g} class=${destaque.includes(g) ? 'foco' : ''}><span>${NOME_GRUPO[g].split(' (')[0]}</span><i style=${{ '--parte': `${(s.total / maior) * 100}%` }} /><b>${redondo(s.total)}</b></li>`)}</ul></details></section>`;
 }
 
+/** Com o peso do corpo, evoluir é trocar de versão. Aqui a pessoa vê o caminho e onde está nele. */
+function Progressoes({ estado }) {
+  const escadas = escadasDoPlano(estado, FICHAS, hojeLocal()).filter((e) => e.ids.length > 1);
+  if (escadas.length < 2) return null;
+  const onde = (i, atual) => (i === atual ? 'Você está nesta' : i < atual ? 'Mais fácil' : i === atual + 1 ? 'A próxima' : 'Mais difícil');
+  return html`<h2 class="titulo-parte">Suas progressões</h2>
+    <p class="apoio">Sem pesos para aumentar, o treino fica mais difícil trocando a versão do exercício. O app oferece a próxima quando você chega à meta. Já consegue uma mais difícil? Toque nela.</p>
+    <section class="cartao biblioteca">${escadas.map(({ escada, atual, ids }) => html`<details key=${escada} open=${abertos.has(escada)} onToggle=${(e) => abertos[e.target.open ? 'add' : 'delete'](escada)}>
+      <summary><b>${NOME_DA_ESCADA[escada]}</b><span>${ids.indexOf(atual) + 1} de ${ids.length}</span></summary><${Lista} ids=${ids} texto=${(i) => onde(i, ids.indexOf(atual))} /></details>`)}</section>`;
+}
+
 const CartaoSeios = () => html`<section class="cartao"><h2>Por que o treino é do corpo todo</h2>
   <p class="apoio" style="margin-top:6px">Não existe exercício que diminua os seios. Eles podem diminuir quando a pessoa emagrece no corpo todo, e isso varia muito. O que ajuda: estes treinos, a meta da aba Comida e caminhar mais, chegando a 150 minutos por semana: uns 20 a 30 por dia.</p></section>`;
 
@@ -72,10 +84,11 @@ export function Plano() {
     <${CartaoSeries} perfil=${estado.perfil} plano=${plano} />
     <${CartaoFotos} perfil=${estado.perfil} />
     <h2 class="titulo-parte">Seus treinos</h2>
-    <p class="apoio">Toque num exercício para ver como faz ou trocar de aparelho.</p>
+    <p class="apoio">Toque num exercício para ver como faz ou ${estado.perfil.local === 'A' ? 'trocar de aparelho' : 'trocar por outro'}.</p>
     ${plano.map(({ treino, itens }) => html`<section key=${treino} class="cartao"><div class="linha-titulo"><h2>${nomeDoTreino(estado.perfil, treino)}</h2>${treino === proximo && html`<b class="marca">O próximo</b>`}</div>
       <p class="apoio pequeno">${resumoDoDia(nomeDoTreino(estado.perfil, treino), itens, FICHAS)}</p>
       <${Lista} ids=${itens.map((i) => i.id)} texto=${(i) => texto(itens[i])} /><${AvisoDePoucos} itens=${itens} /></section>`)}
+    <${Progressoes} estado=${estado} />
     <h2 class="titulo-parte">Todos os aparelhos e exercícios</h2>
     <p class="apoio">Viu um aparelho e não sabe para que serve? Procure pela parte do corpo.</p>
     <section class="cartao biblioteca">${BIBLIOTECA.map(([nome, ids]) => html`<details key=${nome} open=${abertos.has(nome)} onToggle=${(e) => abertos[e.target.open ? 'add' : 'delete'](nome)}>

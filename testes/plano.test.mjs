@@ -3,16 +3,16 @@ import assert from 'node:assert/strict';
 import { VETOS, ESCADAS, GRUPOS, PLANOS, cuidados } from '../app/regras/catalogo.js';
 import { nomesDosTreinos, montarTreino, substituto, alternativas, proximoTreino } from '../app/regras/plano.js';
 
-const ZERO = { flexao: 0, agachamento: 0, quadril: 0, prancha: 0 };
+const ZERO = Object.fromEntries(Object.keys(ESCADAS).map((e) => [e, 0]));
 const COMBOS = [[], ['joelho'], ['lombar'], ['ombro'], ['joelho', 'lombar'], ['joelho', 'ombro'], ['lombar', 'ombro'], ['joelho', 'lombar', 'ombro']];
 const montar = (o) => montarTreino({ local: 'A', dias: 2, treino: 'A', incomodos: [], bloqueados: [], degraus: ZERO, ...o });
 const ids = (r) => r.itens.map((i) => i.id);
 
 test('simulação: todo local, dias e combinação de incômodo gera treino válido', () => {
-  for (const [local, diasPossiveis] of [['A', [2, 3, 4, 5]], ['H', [2, 3, 4, 5]], ['N', [2, 3]]])
+  for (const [local, diasPossiveis] of [['A', [2, 3, 4, 5]], ['H', [2, 3, 4, 5]], ['B', [2, 3, 4, 5]], ['N', [2, 3, 4]]])
     for (const dias of diasPossiveis)
       for (const incomodos of COMBOS)
-        for (const nivel of [0, 1, 2, 3]) {
+        for (const nivel of [0, 1, 2, 3, 4, 5]) {
           const caso = `${local}/${dias}/${incomodos}/${nivel}`;
           const vetados = new Set(incomodos.flatMap((i) => VETOS[i]));
           const degraus = Object.fromEntries(Object.entries(ESCADAS).map(([k, v]) => [k, Math.min(nivel, v.length - 1)]));
@@ -68,7 +68,7 @@ test('preferido vetado, bloqueado ou de outro local é ignorado', () => {
   assert.ok(!ids(montar({ local: 'N', preferidos: { agachamento: 'hack-squat' } })).includes('hack-squat'));
 });
 test('simulação: qualquer troca fixa mantém o treino completo e sem repetição', () => {
-  for (const [local, dias] of [['A', 3], ['A', 4], ['H', 3], ['N', 3]]) for (const incomodos of COMBOS)
+  for (const [local, dias] of [['A', 3], ['A', 4], ['H', 3], ['B', 3], ['B', 4], ['N', 3], ['N', 4]]) for (const incomodos of COMBOS)
     for (const treino of nomesDosTreinos(local, dias)) for (const v of montar({ local, dias, treino, incomodos }).itens) {
       const { parecidos, outros } = alternativas({ local, incomodos, bloqueados: [] }, v.grupo, [v.id], v.id);
       for (const para of [...parecidos, ...outros]) for (const t2 of nomesDosTreinos(local, dias)) {
@@ -86,7 +86,7 @@ test('ombro segura a flexão na parede mesmo com a escada no topo', () => {
   assert.ok(ids(r).includes('wall-push-up'));
 });
 test('exercício bloqueado por dor não volta em nenhum treino', () => {
-  for (const treino of ['A', 'B']) for (const local of ['A', 'H', 'N'])
+  for (const treino of ['A', 'B']) for (const local of ['A', 'H', 'B', 'N'])
     assert.ok(!ids(montar({ local, treino, bloqueados: ['wall-push-up', 'leg-press', 'dead-bug'] })).some((i) => ['wall-push-up', 'leg-press', 'dead-bug'].includes(i)));
 });
 test('substituto devolve null quando nada do grupo serve', () => {
@@ -103,10 +103,10 @@ test('próximo treino alterna só por sessão concluída', () => {
   assert.equal(proximoTreino(p, [s('A', 'concluida')]), 'T1', 'quem vem do plano antigo recomeça pelo primeiro');
   assert.equal(proximoTreino({ local: 'A', dias: 4 }, [s('B', 'concluida')]), 'S1');
 });
-test('quatro dias divide em superior e inferior; sem equipamento continua corpo todo', () => {
+test('quatro dias divide em superior e inferior, também em casa sem nada', () => {
   assert.deepEqual(nomesDosTreinos('A', 4), ['S1', 'I1', 'S2', 'I2']);
   assert.deepEqual(nomesDosTreinos('H', 4), ['S1', 'I1', 'S2', 'I2']);
-  assert.deepEqual(nomesDosTreinos('N', 4), ['T1', 'T2', 'T3']);
+  assert.deepEqual(nomesDosTreinos('N', 4), ['S1', 'I1', 'S2', 'I2']);
 });
 test('todo exercício dos planos pertence ao grupo informado', () => {
   for (const treinos of Object.values(PLANOS)) for (const itens of Object.values(treinos)) for (const i of itens)
@@ -115,7 +115,7 @@ test('todo exercício dos planos pertence ao grupo informado', () => {
 test('troca feita para a academia não atrapalha o plano de casa', () => {
   const preferidos = { 'dumbbell-goblet-squat': 'hack-squat', 'dumbbell-curl': 'machine-preacher-curl', prancha: 'machine-crunch', 'dead-bug': 'cable-pallof-press' };
   const degraus = { ...ZERO, prancha: 1 };
-  for (const local of ['H', 'N']) for (const treino of ['A', 'B'])
+  for (const local of ['H', 'B', 'N']) for (const treino of ['A', 'B'])
     assert.deepEqual(montar({ local, treino, degraus, preferidos }).itens, montar({ local, treino, degraus }).itens);
 });
 test('lombar: nada de barra apoiada nas costas', () => {

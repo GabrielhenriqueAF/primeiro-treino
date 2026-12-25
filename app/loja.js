@@ -47,6 +47,9 @@ document.addEventListener('visibilitychange', () => document.visibilityState ===
 addEventListener('pageshow', (e) => e.persisted && conferirAgora());
 addEventListener('storage', (e) => (e.key === CHAVE || e.key === null) && conferirAgora());
 
+/** Para quem precisa saber das mudanças sem ser uma tela. */
+export const ouvir = (fn) => { ouvintes.add(fn); };
+
 export function usarLoja() {
   const [, avisar] = useState({});
   useEffect(() => {
