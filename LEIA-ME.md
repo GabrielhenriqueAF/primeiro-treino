@@ -1,6 +1,6 @@
 # Gymling
 
-App de treino para quem nunca treinou. Pergunta o que a pessoa quer desenvolver, em quantos dias e em quanto tempo, e monta a semana em treinos A, B, C..., com um calendário do que já foi e do que vem. Serve para academia e para casa, com halteres, com barra fixa ou sem nada (calistenia). Mostra qual aparelho usar, ensina o movimento com animação, conta as séries, marca a presença na academia, guarda fotos de antes e depois e calcula a proteína do dia. Funciona sem cadastro: os dados e as fotos ficam no aparelho de cada pessoa. Quem entra em um grupo de amigos mostra para ele só o apelido e os dias de treino.
+App de treino para quem nunca treinou. Pergunta o que a pessoa quer desenvolver, em quantos dias e em quanto tempo, e monta a semana em treinos A, B, C..., com um calendário do que já foi e do que vem. Serve para academia e para casa, com halteres, com barra fixa ou sem nada (calistenia). Mostra qual aparelho usar, ensina o movimento com animação, conta as séries, mostra em um gráfico a evolução de cada exercício, marca a presença na academia, guarda fotos de antes e depois e calcula a proteína do dia. Funciona sem cadastro: os dados e as fotos ficam no aparelho de cada pessoa. Quem entra em um grupo de amigos mostra para ele só o apelido e os dias de treino.
 
 ## Usar no celular
 
@@ -48,6 +48,8 @@ No fim deve aparecer `fail 0`. Se aparecer outro número, a linha com ✖ diz o 
 | A ordem das versões na calistenia, da mais fácil à mais difícil | `app/regras/catalogo.js`, na parte `ESCADAS`. Versão nova entra sempre no fim |
 | Com quantas repetições cada exercício difícil começa e termina | `app/dados/exercicios.js`, na parte `FAIXAS`, no fim do arquivo |
 | Quais aparelhos aparecem na troca | `app/regras/catalogo.js`, na parte `GRUPOS` |
+| Que número o gráfico de evolução mostra em cada tipo de exercício | `app/regras/historico.js` |
+| As frases que explicam a evolução | `app/textos.js`, em `fraseDaEvolucao` |
 | Que fotos o app sugere para cada destaque, e a idade mínima | `app/regras/fotos.js` |
 | As contas do grupo de amigos: ranking, limite de pessoas, idade mínima | `app/regras/grupo.js` |
 | Quem pode ver e mudar os grupos no servidor | `servidor/firestore.rules` |

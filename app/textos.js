@@ -114,6 +114,56 @@ export function resumoFeito({ tipo, ajuda, series }) {
   return `${quantas}, ${maior > Math.min(...valores) ? 'até ' : ''}${unidade}`;
 }
 
+/** O que a linha do gráfico mostra. */
+export const NOME_DA_MEDIDA = { peso: 'Maior peso em cada treino', ajuda: 'Menor ajuda em cada treino', reps: 'Mais repetições em uma série', tempo: 'Maior tempo em uma série' };
+const UNIDADE = { peso: ['kg', 'kg'], ajuda: ['kg de ajuda', 'kg de ajuda'], reps: ['repetição', 'repetições'], tempo: ['segundo', 'segundos'] };
+export const valorDaMedida = (n, medida) => `${numero(n)} ${UNIDADE[medida][n === 1 ? 0 : 1]}`;
+
+/** A linha embaixo do número: "12 repetições" ou "melhor de 3 séries". */
+export function detalheDoDia({ reps, series }, medida) {
+  if (medida === 'peso' || medida === 'ajuda') return valorDaMedida(reps, 'reps');
+  return series > 1 ? `melhor de ${series} séries` : '1 série';
+}
+
+const JA_FAZ = { peso: 'já usa', ajuda: 'já usa', reps: 'já faz', tempo: 'já segura' };
+const melhorQue = (medida, a, b) => (medida === 'ajuda' ? a < b : a > b);
+const comecoEAgora = ({ pontos }) => [pontos[0], pontos.at(-1)];
+
+/** O que mudou desde o primeiro treino. Número que cai não é cobrança: o corpo varia de um dia para o outro. */
+export function fraseDaEvolucao(h) {
+  const { medida, pontos } = h;
+  if (pontos.length < 2) return 'É o primeiro registro deste exercício. No próximo treino com ele, o gráfico aparece aqui.';
+  const [antes, agora] = comecoEAgora(h);
+  const melhor = pontos.reduce((a, b) => (melhorQue(medida, b.valor, a.valor) ? b : a));
+  const lembrete = melhorQue(medida, melhor.valor, agora.valor) && melhorQue(medida, melhor.valor, antes.valor) ? ` Seu melhor até aqui: ${valorDaMedida(melhor.valor, medida)}, em ${dataCurta(melhor.data)}.` : '';
+  return mudanca(medida, antes, agora) + lembrete;
+}
+
+function mudanca(medida, antes, agora) {
+  const comPeso = medida === 'peso' || medida === 'ajuda';
+  const kg = comPeso ? ' kg' : '';
+  if (melhorQue(medida, agora.valor, antes.valor)) {
+    const diferenca = Math.round(Math.abs(agora.valor - antes.valor) * 100) / 100; // 12,5 − 10,2 no computador dá 2,3000000000000007
+    return `Você começou com ${valorDaMedida(antes.valor, medida)} e ${JA_FAZ[medida]} ${numero(agora.valor)}${kg}: ${numero(diferenca)}${kg} a ${medida === 'ajuda' ? 'menos. Nesta máquina, menos ajuda é mais força' : 'mais'}.`;
+  }
+  if (agora.valor !== antes.valor) return `No último treino, ${valorDaMedida(agora.valor, medida)}. No primeiro, ${valorDaMedida(antes.valor, medida)}. Variar de um dia para o outro é normal, ainda mais depois de uma pausa.`;
+  if (!comPeso) return 'O número é o mesmo do primeiro treino.';
+  const igual = medida === 'ajuda' ? 'A ajuda é a mesma do começo' : 'O peso é o mesmo do começo';
+  if (agora.reps > antes.reps) return `${igual}, mas você passou de ${antes.reps} para ${agora.reps} repetições. Isso também é evoluir.`;
+  return `${igual}. O app avisa quando for hora de ${medida === 'ajuda' ? 'diminuir' : 'aumentar'}.`;
+}
+
+/** A evolução em uma linha, para a lista: "De 20 para 35 kg". */
+export function evolucaoCurta(h) {
+  const { medida, pontos } = h;
+  const [antes, agora] = comecoEAgora(h);
+  const valor = valorDaMedida(agora.valor, medida);
+  if (pontos.length < 2) return `1 treino, com ${valor}`;
+  if (antes.valor !== agora.valor) return `De ${numero(antes.valor)} para ${valor}`;
+  const subiuReps = (medida === 'peso' || medida === 'ajuda') && agora.reps > antes.reps;
+  return subiuReps ? `${valor}, de ${antes.reps} para ${agora.reps} repetições` : `${valor}, como no começo`;
+}
+
 const NOME_INCOMODO = { joelho: 'do joelho', lombar: 'da lombar', ombro: 'do ombro' };
 /** "do joelho e da lombar" */
 export const listaDeIncomodos = (incomodos) => new Intl.ListFormat('pt-BR').format(incomodos.map((i) => NOME_INCOMODO[i]));

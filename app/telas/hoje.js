@@ -8,6 +8,7 @@ import { semanaDoPlano } from '../regras/agenda.js';
 import { ciclo, renovarCiclo } from '../regras/ciclo.js';
 import { hojeLocal } from '../regras/datas.js';
 import { motivoDoDescanso, proximaData, situacaoHoje } from '../regras/frequencia.js';
+import { temEvolucao } from '../regras/historico.js';
 import { calcularMetas } from '../regras/nutricao.js';
 import { nomeDoTreino } from '../regras/plano.js';
 import { avaliarSeguranca } from '../regras/seguranca.js';
@@ -78,6 +79,7 @@ function CartaoPrazo({ estado, hoje }) {
   if (!c?.acabou) return null;
   return html`<section class="cartao"><h2>Suas ${c.total} semanas terminaram</h2>
     <p class="apoio" style="margin-top:6px">Destaque até aqui: ${nomeDoFoco(perfil.focos).toLowerCase()}. Compare os pesos que você usa hoje com os do começo. Gostou do resultado? Siga igual. Quer outra parte? Mude o destaque.</p>
+    ${temEvolucao(estado.sessoes) && html`<button class="botao claro" onClick=${() => ir('evolucao')}>Ver minha evolução</button>`}
     ${fotos.length > 0 && html`<button class="botao claro" onClick=${() => ir('fotos')}>Comparar as fotos</button>`}
     <button class="botao claro" onClick=${() => mudar((e) => ({ ...e, perfil: renovarCiclo(e.perfil, hoje) }))}>Mais ${c.total} semanas igual</button>
     <button class="botao texto" onClick=${() => ir('perguntas/foco')}>Mudar o destaque</button></section>`;

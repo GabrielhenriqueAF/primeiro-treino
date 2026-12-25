@@ -16,6 +16,7 @@ import { entregarArquivo } from './telas/arquivo.js';
 import { BoasVindas } from './telas/boas-vindas.js';
 import { Comida, voltarParaHoje } from './telas/comida.js';
 import { Icone } from './telas/comum.js';
+import { Evolucao } from './telas/evolucao.js';
 import { Exercicio } from './telas/exercicio.js';
 import { Fotos } from './telas/fotos.js';
 import { Grupo } from './telas/grupo.js';
@@ -30,6 +31,7 @@ const TELAS = {
   fim: FimDoTreino,
   treino: Plano,
   exercicio: Exercicio,
+  evolucao: Evolucao,
   comida: Comida,
   adicionar: AdicionarAlimento,
   ajustes: Ajustes,
@@ -73,15 +75,16 @@ function App() {
   const { estado, salvando } = usarLoja();
   useEffect(() => {
     let atual = rotaAtual();
-    let alturaDoPlano = 0;
+    const alturas = {}; // onde cada lista estava quando a pessoa saiu dela
     const mudou = () => {
       const antes = atual;
       atual = rotaAtual();
-      if (antes.tela === 'treino') alturaDoPlano = scrollY;
+      if (!antes.id) alturas[antes.tela] = scrollY;
       if (!['comida', 'adicionar'].includes(atual.tela)) voltarParaHoje();
-      setRota(atual);
-      // Ao voltar de uma explicação, a lista continua onde estava.
-      const altura = antes.tela === 'exercicio' && atual.tela === 'treino' ? alturaDoPlano : 0;
+      // Ao voltar de uma explicação ou de um gráfico, a lista continua onde estava.
+      const voltou = !atual.id && ((antes.tela === 'exercicio' && atual.tela === 'treino') || (antes.id && antes.tela === 'evolucao' && atual.tela === 'evolucao'));
+      const altura = voltou ? alturas[atual.tela] ?? 0 : 0;
+      setRota({ ...atual, de: antes.tela, altura });
       setTimeout(() => scrollTo(0, altura));
     };
     addEventListener('hashchange', mudou);
@@ -98,11 +101,11 @@ function App() {
   if (comDefeito) return html`<div class="coluna"><${DadosComDefeito} bruto=${problemaAoAbrir.bruto} aoSeguir=${() => setComDefeito(false)} /></div>`;
   const semSalvar = !salvando && html`<p class="aviso" role="alert">O celular não está deixando salvar seus dados. O app funciona, mas o que você fizer agora pode se perder.</p>`;
   if (!estado.perfil) return html`<div class="coluna">${semSalvar}<${BoasVindas} /></div>`;
-  const { tela, id } = rota;
+  const { tela, id, de, altura } = rota;
   const Tela = TELAS[tela];
   return html`<div class="coluna">
     ${semSalvar}
-    <${Tela} key=${id} id=${id} />
+    <${Tela} key=${id} id=${id} de=${de} altura=${altura} />
     ${!TELA_CHEIA.includes(tela) && html`<nav class="abas"><ul>${ABAS.map(([r, nome]) => html`<li key=${r}><a class="aba" href=${`#${r}`} aria-current=${r === tela ? 'page' : undefined}><${Icone} nome=${r} />${nome}</a></li>`)}</ul></nav>`}
   </div>`;
 }

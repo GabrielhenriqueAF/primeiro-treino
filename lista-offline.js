@@ -1,5 +1,5 @@
 // Gerado por "npm run preparar". Não edite.
-self.VERSAO = '5016e1226d31';
+self.VERSAO = '4eea0d93fb51';
 self.VERSAO_MIDIA = 'fd6319cdba79';
 self.CASCA = [
  "app/android.js",
@@ -26,6 +26,7 @@ self.CASCA = [
  "app/regras/fotos.js",
  "app/regras/frequencia.js",
  "app/regras/grupo.js",
+ "app/regras/historico.js",
  "app/regras/nutricao.js",
  "app/regras/plano.js",
  "app/regras/respostas.js",
@@ -40,6 +41,7 @@ self.CASCA = [
  "app/telas/comida.js",
  "app/telas/comum.js",
  "app/telas/copia.js",
+ "app/telas/evolucao.js",
  "app/telas/exercicio.js",
  "app/telas/ficha.js",
  "app/telas/fotos.js",

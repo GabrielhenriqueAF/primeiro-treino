@@ -10,6 +10,7 @@ import { nomeDoTreino, proximoTreino, seriesPorMusculo } from '../regras/plano.j
 import { escadasDoPlano, planoCompleto } from '../regras/sessao.js';
 import { nomeDoFoco, numero, plural, resumoDoDia, resumoDoItem } from '../textos.js';
 import { AvisoDePoucos, Barra, LinhaExercicio, ir } from './comum.js';
+import { CartaoEvolucao } from './evolucao.js';
 import { CartaoFotos } from './fotos.js';
 import { FolhaLembrete } from './lembrete.js';
 import { Semana } from './semana.js';
@@ -82,6 +83,7 @@ export function Plano() {
     <${CartaoDivisao} estado=${estado} plano=${plano} />
     ${estado.perfil.focos.includes('seios') && html`<${CartaoSeios} />`}
     <${CartaoSeries} perfil=${estado.perfil} plano=${plano} />
+    <${CartaoEvolucao} sessoes=${estado.sessoes} />
     <${CartaoFotos} perfil=${estado.perfil} />
     <h2 class="titulo-parte">Seus treinos</h2>
     <p class="apoio">Toque num exercício para ver como faz ou ${estado.perfil.local === 'A' ? 'trocar de aparelho' : 'trocar por outro'}.</p>

@@ -7,6 +7,7 @@ import { VETOS, cuidados } from '../regras/catalogo.js';
 import { nomeDoTreino } from '../regras/plano.js';
 import { lerPeso, metaDeHoje, pesoSugerido } from '../regras/evolucao.js';
 import { proximaData, resumoSemana } from '../regras/frequencia.js';
+import { temEvolucao } from '../regras/historico.js';
 import { avaliarSeguranca } from '../regras/seguranca.js';
 import * as sessao from '../regras/sessao.js';
 import { AVISO_MENOR, SERIE_E_REPETICAO, aquecimentoEm, dataPorExtenso, dicaDoDia, listaDeIncomodos, numero, plural, sensacoes } from '../textos.js';
@@ -262,7 +263,8 @@ export function FimDoTreino() {
   const inteira = ultima.status === 'concluida';
   return html`<main class="tela"><section class="cartao"><${Titulo}>${inteira ? 'Treino feito!' : 'Treino encerrado'}<//>
       <p class="apoio">${inteira ? `${plural(feitos, 'treino', 'treinos')} nesta semana, de uma meta de ${meta}.` : `Você foi, e isso conta. Como faltou mais da metade, o “${nomeDoTreino(perfil, ultima.treino)}” volta na próxima vez.`}</p>
-      <ul class="numeros"><li><b>${exercicios}</b> ${exercicios === 1 ? 'exercício' : 'exercícios'}</li><li><b>${series}</b> ${series === 1 ? 'série' : 'séries'}</li><li><b>${minutos}</b> min</li></ul></section>
+      <ul class="numeros"><li><b>${exercicios}</b> ${exercicios === 1 ? 'exercício' : 'exercícios'}</li><li><b>${series}</b> ${series === 1 ? 'série' : 'séries'}</li><li><b>${minutos}</b> min</li></ul>
+      ${temEvolucao(sessoes) && html`<button class="botao claro" onClick=${() => ir('evolucao')}>Ver minha evolução</button>`}</section>
     ${inteira && perfil.objetivo !== 'musculo' && html`<section class="cartao"><h2>Ainda com energia?</h2><p class="apoio" style="margin-top:6px">Se quiser, caminhe ou pedale de 10 a 15 minutos. É opcional.</p></section>`}
     <section class="cartao"><h2>Próximo treino</h2>
       ${inteira && html`<p class="data-proxima">${dataPorExtenso(proximaData(perfil, ultima.data, ultima))}</p>`}

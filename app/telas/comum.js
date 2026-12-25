@@ -24,10 +24,10 @@ const DESENHOS = {
 };
 export const Icone = ({ nome }) => html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${DESENHOS[nome]} /></svg>`;
 
-/** Título que recebe o foco quando a tela muda, para o leitor de tela anunciar. */
-export function Titulo({ children }) {
+/** Título que recebe o foco quando a tela muda, para o leitor de tela anunciar. `altura` é onde a tela deve abrir. */
+export function Titulo({ altura = 0, children }) {
   const ref = useRef();
-  useEffect(() => { scrollTo(0, 0); ref.current.focus({ preventScroll: true }); }, []);
+  useEffect(() => { scrollTo(0, altura); ref.current.focus({ preventScroll: true }); }, []);
   return html`<h1 ref=${ref} tabindex="-1">${children}</h1>`;
 }
 

@@ -6,6 +6,7 @@
   --tinta-2: #59616b;
   --linha: #d8dce1;
   --destaque: #d23a1e;
+  --grafico: #d23a1e;
   --destaque-escuro: #b02d14;
   --destaque-claro: #fdece7;
   --sobre-tinta: #ffffff;
@@ -27,6 +28,7 @@
   --tinta-2: #b8bec5;
   --linha: #42464c;
   --destaque: #ff8068;
+  --grafico: #f56a50;
   --destaque-escuro: #b02d14;
   --destaque-claro: #432722;
   --sobre-tinta: #191d22;
@@ -49,6 +51,7 @@
     --tinta-2: #b8bec5;
     --linha: #42464c;
     --destaque: #ff8068;
+    --grafico: #f56a50;
     --destaque-escuro: #b02d14;
     --destaque-claro: #432722;
     --sobre-tinta: #191d22;
@@ -188,7 +191,7 @@ a.botao { text-decoration: none; }
 .exercicio:active { background: var(--fundo); }
 .folha h3 { margin-top: 22px; font-size: 17px; }
 .titulo-aba { padding-top: 10px; }
-.titulo-aba + .apoio, .titulo-parte + .apoio { margin-top: 6px; }
+.titulo-aba + .apoio, .titulo-parte + .apoio, .tela > h1 + .apoio { margin-top: 6px; }
 .titulo-parte { margin-top: 36px; font-size: 24px; font-weight: 800; }
 .marca { color: var(--destaque); white-space: nowrap; }
 .biblioteca { padding: 4px 20px; }
@@ -345,6 +348,26 @@ main.pergunta { min-height: 100dvh; padding-top: calc(48px + env(safe-area-inset
 .escolhas[aria-busy="true"] { opacity: .5; pointer-events: none; }
 .caixa.dia { max-width: 230px; }
 .caixa.dia input { font-size: 20px; }
+
+/* ---------- Evolução em cada exercício ---------- */
+.evolucao-numero { margin-top: 2px; font-size: 38px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; }
+.evolucao .dica { margin-top: 18px; }
+.evolucao .explica { margin-bottom: -6px; }
+.grafico { margin-top: 26px; padding-left: calc(var(--rotulo) + 12px); padding-right: 8px; font-size: 14px; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.grafico-area { position: relative; height: 180px; touch-action: pan-y; cursor: pointer; }
+.grafico-area:focus-visible { outline-offset: 12px; border-radius: 4px; }
+.grafico-marca { position: absolute; left: calc(-12px - var(--rotulo)); right: -8px; height: 1px; background: linear-gradient(var(--linha) 0 0) no-repeat right / calc(100% - var(--rotulo) - 6px) 100%; line-height: 1px; }
+.grafico-fio { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -.5px; background: var(--tinta-2); opacity: .5; }
+.grafico-ajuda { margin-top: 8px; text-align: center; }
+.grafico svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.grafico polyline { fill: none; stroke: var(--grafico); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.grafico i { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--grafico); box-shadow: 0 0 0 2px var(--papel); }
+.grafico i.escolhido { width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+.grafico-datas { display: flex; justify-content: space-between; margin-top: 10px; }
+.evolucao-dias li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 10px 0; border-top: 1px solid var(--linha); font-variant-numeric: tabular-nums; }
+.evolucao-dias small { grid-column: 2; font-size: 15px; color: var(--tinta-2); text-align: right; }
+.evolucao-dias b { text-align: right; }
+.linha-evolucao { margin-top: 16px; border-block: 1px solid var(--linha); }
 
 /* ---------- Grupo ---------- */
 .titulo-aba.linha-titulo { align-items: center; margin-right: -11px; }

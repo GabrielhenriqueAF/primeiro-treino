@@ -8,6 +8,7 @@ import { hojeLocal } from '../regras/datas.js';
 import { escadaNoPlano, opcoesNoPlano, planoCompleto, preferir, sentiDor, vagasQueAceitam } from '../regras/sessao.js';
 import { listaDeIncomodos } from '../textos.js';
 import { Animacao, Folha, Icone, LinhaExercicio, Titulo, ir } from './comum.js';
+import { LinhaEvolucao } from './evolucao.js';
 import { Explicacao } from './ficha.js';
 import { Trocar } from './trocar.js';
 
@@ -66,5 +67,6 @@ export function Exercicio({ id }) {
       ${vetam.length > 0 && html`<p class="aviso">Fica fora do seu treino por causa ${listaDeIncomodos(vetam)}. Só faça com um professor por perto.</p>`}
       ${cuidados(incomodos, id).map((c) => html`<p key=${c} class="aviso">${c}</p>`)}
       <${NoPlano} estado=${estado} id=${id} />
+      <${LinhaEvolucao} sessoes=${estado.sessoes} id=${id} />
       <${Explicacao} id=${id} /></div></main>`;
 }
